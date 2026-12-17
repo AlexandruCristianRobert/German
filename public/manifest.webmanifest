@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Sprachwerk • Deutsch B2",
+  "short_name": "Sprachwerk",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#006352",
+  "background_color": "#f6f8f8",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

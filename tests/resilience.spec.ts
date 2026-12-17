@@ -1,0 +1,117 @@
+import { test, expect } from '@playwright/test'
+import { byTrack, steps, deck, lessons } from '../src/content'
+import { initial, storageKey, keyFor } from '../src/learning'
+
+test.use({launchOptions:{args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}})
+
+test('two tabs sync bookmarks and settings without losing either', async ({ context, page })=>{
+  await page.goto('./#settings')
+  const other=await context.newPage()
+  await other.goto('./#home')
+  await page.getByPlaceholder('Vorname (optional)').fill('Mara')
+  await expect(other.locator('h1')).toContainText('Mara')
+  await other.getByRole('button',{name:'Wort merken'}).click()
+  await page.getByRole('combobox',{name:'Tagesziel'}).selectOption('8')
+  await expect(other.getByRole('heading',{name:'0 von 8 Übungen'})).toBeVisible()
+  await other.reload()
+  await expect(other.getByRole('button',{name:'Aus Merkliste entfernen'})).toBeVisible()
+})
+
+test('repeating a finished lesson still leads through the whole sequence',async ({page})=>{
+  const l=byTrack('alltag')[0]
+  const data=initial()
+  for(const skill of steps(l))data.done[keyFor(l,skill)]=true
+  await page.addInitScript(([key,value])=>localStorage.setItem(key,value),[storageKey,JSON.stringify(data)])
+  await page.goto('./#lesson/'+l.id)
+  await page.getByRole('button',{name:l.read.choices[l.read.correct]}).click()
+  await page.getByRole('button',{name:'Weiter'}).click()
+  await expect(page.getByRole('heading',{name:'Hören'})).toBeVisible()
+})
+
+test('local tutor waits for submit, retains turn context and can forget it', async ({page})=>{
+  const requests:{messages: {role:string;text:string}[];lesson:string}[]=[]
+  await page.route('**/api/tutor',async r=>{
+    requests.push(r.request().postDataJSON())
+    await r.fulfill({json:{reply:'Wie gefällt dir Berlin?',correction:'Ich bin in Berlin.',explanation:'Hier steht der Dativ.'}})
+  })
+  await page.goto('./#drill/alltag-01/writing')
+  test.skip(!await page.locator('a[href^="#tutor"]').count(),'Public build')
+  await page.getByRole('textbox').fill('Ich bin im Berlin.')
+  await page.getByRole('link',{name:'Text mit KI besprechen'}).click()
+  await page.getByRole('button',{name:'Entwurf einsetzen'}).click()
+  expect(requests).toHaveLength(0)
+  await page.getByRole('button',{name:'Senden'}).click()
+  await expect(page.getByText('Hier steht der Dativ.')).toBeVisible()
+  await page.getByRole('button',{name:'Original und Korrektur lokal merken'}).click()
+  await page.getByRole('button',{name:'Im Korrekturheft'}).click()
+  await page.getByRole('textbox').fill('Ich bin in Berlin.')
+  await page.getByRole('button',{name:'Vergleichen'}).click()
+  await expect(page.getByRole('heading',{name:'Wie im Vorschlag!'})).toBeVisible()
+  await page.getByRole('button',{name:'Zum Gespräch'}).click()
+  await page.reload()
+  await expect(page.getByRole('button',{name:'Korrekturheft (1)'})).toBeVisible()
+  await page.getByRole('textbox').fill('Berlin ist wunderschön.')
+  await page.getByRole('textbox').press('Enter')
+  await expect(page.getByText('Hier steht der Dativ.')).toHaveCount(2)
+  expect(requests[1].lesson).toBe('alltag-01')
+  expect(requests[1].messages.map(m=>m.role)).toEqual(['user','assistant','user'])
+  page.once('dialog',d=>d.accept())
+  await page.getByRole('button',{name:'Gespräch löschen'}).click()
+  await page.reload()
+  await expect(page.getByText('Hier steht der Dativ.')).toHaveCount(0)
+  await page.getByRole('link',{name:'Zurück zur Lektion'}).click()
+  await expect(page.getByRole('textbox')).toHaveValue('Ich bin im Berlin.')
+})
+
+test('public app has no tutor and plays downloaded German audio after disconnect',async({page,context})=>{
+  test.setTimeout(150000)
+  await page.goto('./#settings')
+  test.skip(!process.env.STATIC_TEST,'Set STATIC_TEST=1 for a local preview of the production build')
+  await expect(page.locator('a[href^="#tutor"]')).toHaveCount(0)
+  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
+  await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBeTruthy()
+  await page.getByRole('button',{name:'Alle Audios speichern'}).click()
+  await expect(page.getByText(/Audiodateien sind offline verfügbar/)).toBeVisible({timeout:110000})
+  await context.setOffline(true)
+  await page.reload()
+  await page.goto('./#drill/'+deck.at(-1)!.lesson.id+'/listening')
+  await expect.poll(()=>page.locator('audio').evaluate((audio:HTMLAudioElement)=>audio.duration)).toBeGreaterThan(1)
+  await page.locator('audio').evaluate((audio:HTMLAudioElement)=>{audio.currentTime=2})
+  await expect.poll(()=>page.locator('audio').evaluate((audio:HTMLAudioElement)=>audio.currentTime)).toBeGreaterThan(1)
+  const files=lessons.flatMap(l=>['listening','reading','speaking',...l.words.map((_,i)=>'word-'+i)].map(key=>l.id+'-'+key+'.mp3'))
+  const failures=await page.evaluate(async list=>{
+    const ctx=new OfflineAudioContext(1,22050,22050)
+    const errors:string[]=[]
+    while(list.length){
+      const file=list.pop()!
+      try{
+        const clip=await fetch('./audio/'+file)
+        const buffer=await ctx.decodeAudioData(await clip.arrayBuffer())
+        const minimum=file.includes('-word-')?0.25:3
+        if(buffer.duration<minimum||!buffer.getChannelData(0).some(sample=>Math.abs(sample)>.02))errors.push(file)
+      }catch{errors.push(file)}
+    }
+    return errors
+  },files)
+  expect(failures).toEqual([])
+})
+
+test.describe('speaking practice with a simulated microphone',()=>{
+  test('record, play back and discard when leaving the exercise',async({page})=>{
+    await page.goto('./#drill/code-01/speaking')
+    await page.getByRole('button',{name:'Aufnehmen'}).click()
+    const stop=page.getByRole('button',{name:/Stopp/})
+    await expect(stop).toContainText('1 s')
+    await stop.click()
+    const audio=page.locator('audio[src^=blob]')
+    const played=await audio.evaluate(async (a:HTMLAudioElement)=>{
+      const ended=new Promise(resolve=>a.onended=resolve)
+      await a.play()
+      await ended
+      return a.currentTime
+    })
+    expect(played).toBeGreaterThan(.6)
+    await page.getByRole('link',{name:'Heute'}).click()
+    await expect(audio).toHaveCount(0)
+  })
+})

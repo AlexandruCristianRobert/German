@@ -1,0 +1,92 @@
+import type { Lesson, Skill, Track } from './types'
+import { byTrack, deck, findLesson, lessons, steps, trackKeys } from './content'
+
+export type Rating = 'again' | 'good' | 'easy'
+type Memory = { due: number; level: number }
+export interface State {
+  version: 1
+  check?: {answers:number[];day:string}
+  goal: number
+  name: string
+  focus: Track | 'mix'
+  last: string
+  days: Record<string, number>
+  done: Record<string, boolean>
+  missed: Record<string, boolean>
+  drafts: Record<string, string>
+  reviews: Record<string, Memory>
+  bookmarks: Record<string, boolean>
+}
+export const initial = (): State => ({
+  version: 1, goal: 5, name: '', focus: 'mix', last: '', days: {},
+  done: {}, missed: {}, drafts: {}, reviews: {}, bookmarks: {},
+})
+export const keyFor = (lesson: Lesson, skill: Skill) => lesson.id + '/' + skill
+export const complete = (s: State, l: Lesson) => steps(l).filter(k => s.done[keyFor(l, k)]).length
+export const finished = (s: State, l: Lesson) => complete(s, l) === steps(l).length
+export const nextStep = (s: State, l: Lesson) => steps(l).find(k => !s.done[keyFor(l, k)]) ?? 'reading'
+export function recommended(s: State) {
+  const prior = findLesson(s.last)
+  if (prior && !finished(s, prior) && (s.focus === 'mix' || prior.track === s.focus)) return prior
+  const queue = s.focus === 'mix' ?
+    [...lessons].sort((a,b) => byTrack(a.track).indexOf(a) - byTrack(b.track).indexOf(b)) : byTrack(s.focus)
+  return queue.find(l => !finished(s, l)) ?? queue[0]
+}
+export const localDay = (d = new Date()) =>
+  [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-')
+export function offset(date: Date, count: number) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()+count, 12)
+}
+export function streak(s: State, now = new Date()) {
+  let n = 0
+  let i = s.days[localDay(now)] ? 0 : -1
+  while (s.days[localDay(offset(now,i--))]) n++
+  return n
+}
+export function record(s: State, now = new Date()): State {
+  const day = localDay(now)
+  return {...s, days: {...s.days, [day]: (s.days[day] || 0) + 1}}
+}
+export function assess(s: State, l: Lesson, skill: Skill, success: boolean, now = new Date()): State {
+  const id = keyFor(l,skill)
+  return {...record(s, now), done: {...s.done,[id]: true}, missed: {...s.missed, [id]: !success}}
+}
+export function schedule(s: State, id: string, rating: Rating, now = Date.now()): State {
+  if (rating !== 'again' && s.reviews[id]?.due > now) return s
+  const level = rating === 'again' ? 0 : Math.min(7, (s.reviews[id]?.level ?? 0) + (rating === 'easy' ? 2 : 1))
+  const due = now + (level ? [0,1,3,7,14,30,60,120][level] * 86400000 : 600000)
+  return {...s, reviews: {...s.reviews, [id]: {level, due}}}
+}
+export const dueCards = (s: State, now = Date.now()) => deck.filter(c => s.reviews[c.id]?.due <= now)
+  .sort((a,b) => s.reviews[a.id].due - s.reviews[b.id].due)
+export const normalize = (value: string) => value.trim().normalize('NFC').replace(/\s+/gu,' ').toLocaleLowerCase('de')
+export const accepted = (value: string, list: string[]) => list.some(v => normalize(v) === normalize(value))
+export const dayCard = (date: Date) => deck[Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000) % deck.length]
+
+export const storageKey = 'sprachwerk.b2.v1'
+function mapOf(obj: unknown, accept: (v: unknown) => boolean, validKey: (k: string) => boolean) {
+  return obj && typeof obj === 'object' && !Array.isArray(obj) &&
+    Object.entries(obj).every(([k,v]) => validKey(k) && accept(v))
+}
+export function decode(text: string): State {
+  const s = JSON.parse(text)
+  const isBool = (v: unknown) => typeof v === 'boolean'
+  const isStep = (k: string) => lessons.some(l => steps(l).some(a => keyFor(l,a) === k))
+  const isCard = (k: string) => deck.some(c => c.id === k)
+  if (s?.version !== 1 || ![3,5,8,12].includes(s.goal) || typeof s.name !== 'string' || s.name.length > 32 ||
+    (s.check!==undefined && (!Array.isArray(s.check?.answers) || s.check.answers.length!==9 ||
+      !s.check.answers.every((v:unknown)=>[0,1,2].includes(v as number)) ||
+      typeof s.check.day!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.check.day))) ||
+    !['mix', ...trackKeys].includes(s.focus) || !(s.last === '' || findLesson(s.last)) ||
+    !mapOf(s.days, v => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 1e9,
+      k => /^\d{4}-\d{2}-\d{2}$/.test(k) && localDay(new Date(k+'T12:00:00')) === k) ||
+    !mapOf(s.done, isBool, isStep) || !mapOf(s.missed, isBool, isStep) ||
+    !mapOf(s.drafts, v => typeof v === 'string' && v.length <= 8000, k => Boolean(findLesson(k))) ||
+    !mapOf(s.bookmarks, isBool, isCard) ||
+    !mapOf(s.reviews, v => {
+      const m = v as Memory
+      return !!m && Number.isInteger(m.level) && m.level >= 0 && m.level <= 7 &&
+        Number.isSafeInteger(m.due) && m.due >= 0 && m.due < 8640000000000000
+    },isCard)) throw new Error('Ungültige Sicherung')
+  return s
+}

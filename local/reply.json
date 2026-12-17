@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "reply": {"type": "string"},
+    "correction": {"type": "string"},
+    "explanation": {"type": "string"}
+  },
+  "required": ["reply", "correction", "explanation"],
+  "additionalProperties": false
+}

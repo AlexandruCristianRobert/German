@@ -1,0 +1,38 @@
+import { BookOpen, Braces, Headphones, Languages, Mic, NotebookPen, SpellCheck, Bookmark, GitBranch, CodeXml, AudioLines, ChevronRight } from 'lucide-react'
+import type { Skill, Track } from './types'
+import { type Card, skills } from './content'
+import { useStudy } from './store'
+
+export const localTutor = import.meta.env.DEV && location.hostname === '127.0.0.1'
+const workshops = {
+  alltag: {icon:AudioLines,title:'Diktat',label:'Hör zu und vergleiche Wort für Wort.',link:'dictation'},
+  code: {icon:CodeXml,title:'Code-Werkstatt',label:'Behebe Fehler und prüfe deine Lösung.',link:'workshop'},
+  azure: {icon:GitBranch,title:'Pipeline-Labor',label:'Teste deine YAML-Regeln an echten Beispielen.',link:'pipelines'},
+}
+export function ActivityLink({track}:{track:Track}){
+  const {icon:Icon,title,label,link}=workshops[track]
+  return <a className="activity-link row" href={'#'+link}>
+    <span className={'row tile '+track}><Icon/></span>
+    <div className="grow"><strong>{title}</strong><p className="muted">{label}</p></div>
+    <ChevronRight/>
+  </a>
+}
+export const icons = {
+  reading: BookOpen, listening: Headphones, grammar: SpellCheck, lab: Braces, writing: NotebookPen, speaking: Mic, words: Languages,
+}
+export function SkillIcon({skill}:{skill:Skill}){
+  const Icon=icons[skill]
+  return <Icon aria-hidden="true"/>
+}
+export function SkillLinks(){
+  return <div className="skill-links">
+    {(Object.keys(skills) as Skill[]).filter(s=>s!=='words').map(skill=>
+      <a key={skill} href={'#practice/'+skill}><SkillIcon skill={skill}/>{skills[skill]}</a>)}
+  </div>
+}
+export function SaveWord({card}:{card:Card}){
+  const {state,set}=useStudy()
+  const saved=!!state.bookmarks[card.id]
+  return <button className="icon" aria-label={saved?'Aus Merkliste entfernen':'Wort merken'} title={saved?'Von Merkliste entfernen':'Wort merken'} aria-pressed={saved}
+    onClick={()=>set(s=>({...s,bookmarks:{...s.bookmarks,[card.id]:!saved}}))}><Bookmark fill={saved?'currentColor':'none'}/></button>
+}

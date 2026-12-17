@@ -1,0 +1,80 @@
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BookOpen, ChartNoAxesColumn, House, Layers, MessagesSquare, Settings as Gear } from 'lucide-react'
+import { Provider } from './store'
+import { findLesson, skills, steps, trackKeys } from './content'
+import type { Skill, Track } from './types'
+import { localTutor } from './ui'
+import { Home } from './Home'
+import { Checkup } from './Checkup'
+import { Workshop } from './Workshop'
+import { Pipelines } from './Pipelines'
+import { Dictation } from './Dictation'
+import { Courses } from './Courses'
+import { LessonView } from './Lesson'
+import { Vocabulary } from './Vocabulary'
+import { Progress, Settings } from './Personal'
+import '@fontsource-variable/dm-sans'
+import './styles.css'
+
+const Tutor=import.meta.env.DEV?lazy(()=>import('./Tutor')):null
+const routes=[
+  {id:'home',label:'Heute',Icon:House},
+  {id:'courses',label:'Lektionen',Icon:BookOpen},
+  {id:'words',label:'Wortschatz',Icon:Layers},
+  {id:'progress',label:'Fortschritt',Icon:ChartNoAxesColumn},
+  ...(localTutor?[{id:'tutor',label:'KI-Tutor',Icon:MessagesSquare}]:[]),
+]
+function Page({path}:{path:string}){
+  const [section,id,option]=path.split('/')
+  const lesson=findLesson(id)
+  const filter=(section==='courses'?id:option) as Track
+  const track=trackKeys.includes(filter)?filter:undefined
+  if(section==='check')return <Checkup/>
+  if(section==='workshop')return <Workshop/>
+  if(section==='pipelines')return <Pipelines/>
+  if(section==='dictation')return <Dictation lessonId={id}/>
+  if(section==='courses')return <Courses track={track}/>
+  if(section==='practice'&&Object.hasOwn(skills,id))return <Courses skill={id as Skill} track={track}/>
+  if(section==='lesson'&&lesson)return <LessonView lesson={lesson} resume={steps(lesson).find(k=>k===option)}/>
+  if(section==='drill'&&lesson&&steps(lesson).includes(option as Skill))return <LessonView lesson={lesson} only={option as Skill}/>
+  if(section==='words')return <Vocabulary filter={id||''}/>
+  if(section==='progress')return <Progress/>
+  if(section==='settings')return <Settings/>
+  if(section==='tutor'&&localTutor&&Tutor)return <Suspense fallback={<main>KI-Tutor wird geladen …</main>}><Tutor lesson={option} mode={id}/></Suspense>
+  return <Home/>
+}
+const route=()=>location.hash.slice(1)||'home'
+function App(){
+  const [path,setPath]=useState(route)
+  const section=path.split('/')[0]
+  const active=['lesson','drill','practice','check','pipelines','workshop','dictation'].includes(section)?'courses':section
+  useEffect(()=>{
+    function navigate(){setPath(route());window.scrollTo(0,0)}
+    window.addEventListener('hashchange',navigate)
+    return ()=>window.removeEventListener('hashchange',navigate)
+  },[])
+  useEffect(()=>{
+    document.querySelector<HTMLElement>('#content')?.focus({preventScroll:true})
+    document.title=(routes.find(r=>r.id===active)?.label??'Sprachwerk')+' · Sprachwerk B2'
+  },[active,path])
+  return <>
+    <header className="site-head">
+      <div className="shell">
+        <a className="logo" href="#home"><img src="./mark.svg" alt=""/>Sprachwerk</a>
+        <nav className="main-nav" aria-label="Hauptmenü">
+          {routes.map(({id,label,Icon})=><a href={'#'+id} key={id} aria-current={active===id?'page':undefined}><Icon/>{label}</a>)}
+        </nav>
+        <div className="tools row">
+          <span className="level row"><i role="img" aria-label="Deutsch"/>B2</span>
+          <a className="icon" aria-label="Einstellungen" title="Einstellungen" href="#settings"><Gear/></a>
+        </div>
+      </div>
+    </header>
+    <div id="content" tabIndex={-1}><Page key={path} path={path}/></div>
+  </>
+}
+createRoot(document.getElementById('root')!).render(<Provider><App/></Provider>)
+if(import.meta.env.PROD&&'serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))
+}

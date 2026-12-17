@@ -1,0 +1,77 @@
+# Sprachwerk
+
+[Open the German trainer](https://alexandrucristianrobert.github.io/German/)
+
+Sprachwerk helps a returning B2 speaker practice real conversations, technical work and precise German. The interface and exercises are in German. English vocabulary cues let you practice in both directions.
+
+## Your first session
+
+1. Open **Heute** and choose **Lektion starten**. Read a neighborhood invitation, listen for a changed meeting place and write a reply.
+2. Use **Sprechen** to record yourself, play it back and compare it with a sample response. Recording is optional. Leaving the exercise discards the recording.
+3. Recall the six expressions. **Nochmal** brings a card back in ten minutes. Successful reviews increase the wait, up to 120 days. Practicing before a card is due preserves its interval.
+4. Open **Fortschritt** to revisit mistakes and saved texts. Adjust the daily target and preferred learning path with the gear icon.
+
+A lesson counts one exercise per step. A standalone vocabulary session counts each card. Completion tracks practice. It does not certify proficiency.
+
+## Learning paths
+
+Take **B2-Kurzcheck** for a nine-question warm-up with targeted practice suggestions. **Diktat** compares your transcript with a recording and distinguishes omissions from spelling and capitalization. **Code-Werkstatt** has five guided repair exercises with test cases and a German review task. **Pipeline-Labor** simulates four Azure Pipelines challenges with YAML previews and 21 test cases.
+
+| Path | Lessons | Focus |
+| --- | ---: | --- |
+| Alltag | 12 | Appointments, complaints, disagreements, opinions and everyday speech |
+| Programmieren | 12 | Explain a bug, review TypeScript or C#, discuss SQL and reason about Python |
+| Azure AZ-400 | 15 | Git, automation, delivery, identity, security and observability in German |
+
+The technical labs ask you to reason about short code, configuration or query examples. Each has an explanation. The app does not execute learner code or provision cloud resources. The independent Azure material links to Microsoft Learn. [Microsoft’s AZ-400 guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-400) lists February 1, 2027 as the retirement date.
+
+## Run locally with the AI tutor
+
+On the configured Windows PC, double-click **Start German.cmd**. Keep the terminal open while using the tutor. To start manually from the project directory, use Node.js 24 or 26 and npm.
+
+```powershell
+npm.cmd ci
+codex login status
+npm.cmd start
+```
+
+Open [the local tutor](http://127.0.0.1:5178/#tutor). For a new installation, install the [Codex CLI](https://developers.openai.com/codex/cli/) and use `codex login` first. The server expects the native `codex` executable on PATH. The CLI flags were tested on Windows with Codex 0.162.0. There is no API key in the browser.
+
+Choose **Freies Gespräch**, **Rollenspiel**, **Textkorrektur**, **Tech-Interview** or **AZ-400**. Select a lesson to ground the exchange. Try “Ich würde die Änderung lieber zurücknehmen. Spiel bitte meinen Kollegen und frag nach den Risiken.” Ask for English explanations if helpful. In a writing exercise, choose **Text mit KI besprechen**, then **Entwurf einsetzen**, edit if needed, and press **Senden**. Shift+Enter adds a line. AI feedback can be wrong.
+
+### Local access and privacy
+
+Use **Original und Korrektur lokal merken** to keep specific corrections and the corresponding messages in your **Korrekturheft**. Rewrite a message from memory, compare it with the suggestion, or delete an entry. The notebook is device-local and stays separate from tab history and learning backups. Clearing a chat does not delete notebook entries.
+
+- The development server binds to `127.0.0.1:5178`. Requests to its two local endpoints require that exact loopback origin, a JSON POST and a custom header. Use the fixed address. Do not tunnel it or expose it to other machines. Anyone with access to the local account and running app can use the tutor.
+- The tutor calls [Codex in non-interactive mode](https://developers.openai.com/codex/noninteractive/) with your existing sign-in, an ephemeral session, a temporary working directory and a read-only sandbox. Shell tools, app integrations, external search, plugins and additional agents are disabled for the tutoring call. Only fixed process arguments are used. Learner text goes through standard input.
+- The AI model runs online. Sending a message uses the signed-in account’s allowance and sends the current message, up to ten recent exchanges and selected lesson context to OpenAI. Leave sensitive code and personal data out. The app does not read other Codex conversations. Each topic and mode has a separate history in this tab, with a clear button.
+- Optional browser dictation can use the browser vendor’s online speech service. Review the transcript before sending it. A tutor receiving a transcript cannot evaluate pronunciation. **Vorlesen** uses local Piper, with a fallback to an installed local German browser voice.
+- The public Pages build excludes the tutor UI and server. Settings, drafts and review schedules use browser storage. Local and hosted origins have separate progress. Use **Einstellungen** to transfer a JSON backup. Imports replace the current progress after confirmation. Backups exclude conversations and microphone audio.
+- On the hosted app, use **Einstellungen → Alle Audios speichern** to cache every recording. First open the site online. Check for the success message before going offline. Browser storage can be evicted. Close all tabs and reopen after a deployment to activate the latest service worker.
+
+## Optional local speech setup on a new Windows machine
+
+The German lesson audio is bundled. Only dynamic tutor read-aloud needs the following optional setup. Run in PowerShell in the project directory.
+
+```powershell
+py -3.11 -m venv .voice
+.\.voice\Scripts\python.exe -m pip install piper-tts==1.9.2 imageio-ffmpeg==0.8.2
+.\.voice\Scripts\python.exe -m piper.download_voices --data-dir .voice de_DE-thorsten-high
+$dir = (Resolve-Path .voice).Path.Replace('\','/')
+Set-Content .env.local @("SPRACHWERK_PYTHON=$dir/Scripts/python.exe","SPRACHWERK_VOICE=$dir/de_DE-thorsten-high.onnx")
+```
+
+Restart the server. Keep `.voice` and `.env.local` out of Git. Audio is synthesized with [Piper](https://github.com/OHF-Voice/piper1-gpl) and [Thorsten High](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/high/MODEL_CARD). Technical terms and English names may sound approximate. Regenerate changed lesson audio with the following command.
+
+```powershell
+.\node_modules\.bin\tsx.cmd scripts/speech.ts .voice/Scripts/python.exe .voice/de_DE-thorsten-high.onnx
+```
+
+## Verification and release
+
+- `npm test` checks curriculum consistency, scheduling, backup validation and tutor request boundaries.
+- `npm run build` type-checks, bundles the static app and builds its offline manifest. The build rejects local tutor endpoints in the browser bundle.
+- With Chrome installed and the local server running, `npm run test:browser` runs the browser tests. Tutor interactions in the suite use a simulated response. The suite does not spend Codex usage.
+- To test static caching, run `npm run preview -- --port 5189`, then set `$env:APP_URL='http://127.0.0.1:5189/'` and `$env:STATIC_TEST='1'` in the test terminal before running the browser suite.
+- A push to main runs the GitHub Pages workflow, which tests and builds before deploying only `dist`. DM Sans ships with its [font license](public/dm-sans-license.txt).

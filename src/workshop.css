@@ -1,0 +1,85 @@
+.workshop-heading strong {
+  color: var(--green);
+  font-size: .94rem;
+}
+.workshop-picker select, .workshop-controls select {
+  min-height: 48px;
+  cursor: pointer;
+}
+.workshop-task pre {
+  padding: clamp(14px, 3vw, 23px);
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.workshop-task mark {
+  color: #ffe198;
+  background: #39483e;
+  border-bottom: 2px solid #ffc45b;
+  border-radius: 3px;
+  padding: 1px 2px;
+}
+.workshop-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.workshop-controls select {
+  font: 1rem/1.5 ui-monospace, Consolas, monospace;
+  text-overflow: ellipsis;
+}
+.workshop-note {
+  scroll-margin-block: 90px;
+}
+.workshop-note.feedback {
+  font-weight: 600;
+  padding: 14px 16px;
+}
+.workshop-results {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.workshop-results :is(th,td) {
+  text-align: left;
+  font-weight: 500;
+  padding: 11px 6px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.workshop-results thead th {
+  font-size: .9rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+.workshop-results thead th:first-child { width: 40%; }
+.workshop-results td span {
+  display: flex;
+  align-items: center;
+  font-weight: 650;
+  gap: 7px;
+}
+.workshop-results .pass { color: var(--green); }
+.workshop-results .fail { color: #973821; }
+.workshop-sentence {
+  line-height: 2.1;
+  font-size: 1.12rem;
+}
+.workshop-sentence input[aria-label] {
+  width: min(9em, 100%);
+  padding: 8px;
+  text-align: center;
+}
+.workshop-review .workshop-empty { margin-top: -20px; }
+.workshop-task summary, .workshop-review summary { padding-block: 7px; }
+.workshop-footer { gap: 18px; }
+@media (max-width: 640px) {
+  .workshop-controls { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .workshop-task pre { font-size: .84rem; }
+  .workshop-results :is(th,td) { font-size: .85rem; padding: 10px 3px; }
+  .workshop-results thead th:first-child { width: 36%; }
+  .workshop-results td span { flex-wrap: wrap; gap: 4px; }
+  .workshop-sentence { font-size: 1rem; padding: 14px; }
+  .workshop-footer .primary { width: 100%; }
+}

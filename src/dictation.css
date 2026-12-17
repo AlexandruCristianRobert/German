@@ -1,0 +1,26 @@
+.dict-select { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; }
+.dict-select label { grid-template-columns: minmax(0,1fr); }
+.dictation h2 svg { color: var(--green); margin-right: 6px; flex-shrink: 0; }
+.dict-recording > .row + .row { margin-top: 6px; gap: 6px 22px; }
+.dict-recording .text-button, .dict-issues .text-button { min-height: 36px; }
+.dict-caption { margin-bottom: 8px; }
+.dict-caption label { font-weight: 700; }
+.dictation textarea { line-height: 1.65; }
+.dict-letters { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 5px; max-width: 324px; margin: 3px 0 9px; }
+.dict-letters .secondary { width: 100%; padding: 4px; min-height: 37px; border-radius: 9px; }
+.dictation details p { line-height: 1.7; }
+.dict-hints { display: flex; flex-wrap: wrap; gap: 10px 38px; padding-left: 22px; margin-bottom: 0; }
+.dict-hints li { padding-left: 2px; }
+.dict-hints li::marker { color: var(--muted); }
+.dict-result h2 { scroll-margin-block: 36px; }
+.dict-result h2 + p { margin-top: 9px; }
+.dict-issues { list-style: none; padding: 0; margin: 0; }
+.dict-issues li { border-top: 1px solid var(--line); padding-block: 13px 18px; }
+.dict-issues li:last-child { padding-bottom: 0; }
+.dict-issues li > p { line-height: 1.7; font-size: 1.06rem; margin-block: 4px; }
+.dict-issues mark { color: var(--ink); background: var(--gold); padding-inline: 3px; border-radius: 3px; font-weight: 650; }
+@media (max-width: 580px) {
+  .dict-select { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .dict-issues li > .row { gap: 0 15px; }
+  .dictation .sound audio { min-width: 100%; }
+}

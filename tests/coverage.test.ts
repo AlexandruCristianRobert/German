@@ -1,0 +1,33 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { lessons, findLesson, steps } from '../src/content'
+import { checkItems, results } from '../src/check'
+import { initial, decode } from '../src/learning'
+
+test('all recordings are present and have a nontrivial MPEG audio payload',()=>{
+  const names = lessons.flatMap(l=>['listening','speaking','reading',...l.words.map((_,i)=>'word-'+i)].map(part=>l.id+'-'+part+'.mp3'))
+  assert.deepEqual(readdirSync('public/audio').filter(n=>n.endsWith('.mp3')).sort(),names.sort())
+  for(const name of names){
+    const file=readFileSync('public/audio/'+name)
+    assert.ok(file.length>1000,name)
+    assert.ok(file.subarray(0,3).toString()==='ID3'||file[0]===255,name)
+  }
+})
+
+test('the B2 warm-up recommends a real task in the weakest area and preserves results',()=>{
+  const correct=checkItems.map(q=>q.answer)
+  assert.equal(results(correct).score,checkItems.length)
+  for(const [i,item] of checkItems.entries()){
+    if(item.audio)assert.ok(findLesson(item.audio))
+    const [l,k]=item.target
+    assert.ok(steps(findLesson(l)!).includes(k))
+    assert.ok(item.options[item.answer])
+    const wrong=[...correct]
+    wrong[i]=(wrong[i]+1)%item.options.length
+    const saved=decode(JSON.stringify({...initial(),check:{answers:wrong,day:'2026-03-10'}}))
+    const result=results(saved.check!.answers)
+    assert.equal(result.areas[0].area,item.area)
+    assert.deepEqual(result.mistakes,[item])
+  }
+})
