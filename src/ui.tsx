@@ -13,6 +13,13 @@ export function SyntaxLink({track}:{track?:Track}){
     <ChevronRight/>
   </a>
 }
+export function SqlLink(){
+  return <a className="activity-link row" href="#sql">
+    <span className="row tile code"><Braces/></span>
+    <div className="grow"><strong>SQL-Labor</strong><p className="muted">Schreibe Abfragen und erkläre die Ergebnisse.</p></div>
+    <ChevronRight/>
+  </a>
+}
 const workshops = {
   alltag: {icon:AudioLines,title:'Diktat',label:'Hör zu und vergleiche Wort für Wort.',link:'dictation'},
   code: {icon:CodeXml,title:'Code-Werkstatt',label:'Behebe Fehler und prüfe deine Lösung.',link:'workshop'},

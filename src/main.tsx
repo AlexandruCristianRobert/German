@@ -19,6 +19,7 @@ import './styles.css'
 
 const Tutor=import.meta.env.DEV?lazy(()=>import('./Tutor')):null
 const Syntax=lazy(()=>import('./Syntax'))
+const SqlLab=lazy(()=>import('./SqlLab'))
 const routes=[
   {id:'home',label:'Heute',Icon:House},
   {id:'courses',label:'Lektionen',Icon:BookOpen},
@@ -27,13 +28,14 @@ const routes=[
   ...(localTutor?[{id:'tutor',label:'KI-Tutor',Icon:MessagesSquare}]:[]),
 ]
 function Page({path}:{path:string}){
-  const [section,id,option]=path.split('/')
+  const [section,id,option,sqlId]=path.split('/')
   const lesson=findLesson(id)
   const filter=(section==='courses'?id:option) as Track
   const track=trackKeys.includes(filter)?filter:undefined
   if(section==='check')return <Checkup/>
   if(section==='syntax')return <Suspense fallback={<main>Satzbau wird geladen …</main>}><Syntax filter={id}/></Suspense>
   if(section==='workshop')return <Workshop/>
+  if(section==='sql')return <Suspense fallback={<main>SQL-Labor wird geladen …</main>}><SqlLab exercise={id}/></Suspense>
   if(section==='pipelines')return <Pipelines/>
   if(section==='dictation')return <Dictation lessonId={id}/>
   if(section==='courses')return <Courses track={track}/>
@@ -43,14 +45,14 @@ function Page({path}:{path:string}){
   if(section==='words')return <Vocabulary filter={id||''}/>
   if(section==='progress')return <Progress/>
   if(section==='settings')return <Settings/>
-  if(section==='tutor'&&localTutor&&Tutor)return <Suspense fallback={<main>KI-Tutor wird geladen …</main>}><Tutor lesson={option} mode={id}/></Suspense>
+  if(section==='tutor'&&localTutor&&Tutor)return <Suspense fallback={<main>KI-Tutor wird geladen …</main>}><Tutor lesson={option} mode={id} sqlId={sqlId}/></Suspense>
   return <Home/>
 }
 const route=()=>location.hash.slice(1)||'home'
 function App(){
   const [path,setPath]=useState(route)
   const section=path.split('/')[0]
-  const active=['lesson','drill','practice','check','pipelines','workshop','dictation','syntax'].includes(section)?'courses':section
+  const active=['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','sql'].includes(section)?'courses':section
   useEffect(()=>{
     function navigate(){setPath(route());window.scrollTo(0,0)}
     window.addEventListener('hashchange',navigate)

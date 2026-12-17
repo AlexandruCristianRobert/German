@@ -4,7 +4,7 @@ import type { Lesson, Skill, Track } from './types'
 import { lessons, skills, steps, studyGuide, trackKeys, tracks } from './content'
 import { complete, finished, keyFor, normalize } from './learning'
 import { useStudy } from './store'
-import { ActivityLink, SkillIcon, SyntaxLink } from './ui'
+import { ActivityLink, SkillIcon, SqlLink, SyntaxLink } from './ui'
 
 export function LessonLink({lesson:l,skill,repeat=false}:{lesson:Lesson;skill?:Skill;repeat?:boolean}){
   const {state}=useStudy()
@@ -33,6 +33,7 @@ export function Courses({track,skill}:{track?:Track;skill?:Skill}){
     {track&&<p>{tracks[track].description} {track==='azure'&&<>Die Prüfung AZ-400 endet am 1. Februar 2027. <a className="text-button" target="_blank" rel="noreferrer" href={studyGuide}>Microsoft Learn</a></>}</p>}
     {((track&&!skill)||skill==='listening'||skill==='lab')&&<div className="panel rows">
       {skill==='listening'?<ActivityLink track="alltag"/>:track?<ActivityLink track={track}/>:<><ActivityLink track="code"/><ActivityLink track="azure"/></>}
+      {skill!=='listening'&&track!=='alltag'&&<SqlLink/>}
     </div>}
     {skill==='grammar'&&<div className="panel rows"><SyntaxLink track={track}/></div>}
     <label className="search row"><Search/><input placeholder="Thema, Wort oder Code suchen" aria-label="Lektionen durchsuchen" type="search" value={query} onChange={e=>change(e.target.value)}/></label>

@@ -1,4 +1,5 @@
 import type { Lesson, Skill, Track } from './types'
+import { sqlLessons } from './sqlLinks'
 import { byTrack, deck, findLesson, lessons, steps, trackKeys } from './content'
 
 export type Rating = 'again' | 'good' | 'easy'
@@ -18,6 +19,7 @@ export interface State {
   writingOriginals?: Record<string, string>
   reviews: Record<string, Memory>
   syntax?: Record<string, SentenceReview>
+  sql?: Record<string, {query:string;day?:string}>
   bookmarks: Record<string, boolean>
 }
 export const initial = (): State => ({
@@ -71,11 +73,24 @@ export const accepted = (value: string, list: string[]) => list.some(v => normal
 export const dayCard = (date: Date) => deck[Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000) % deck.length]
 
 export const storageKey = 'sprachwerk.b2.v1'
+export const sqlLimit=4000
+export function saveQuery(s:State,id:string,query:string):State{
+  return {...s,sql:{...s.sql,[id]:{...s.sql?.[id],query}}}
+}
+export function creditSql(s:State,id:string,query:string,now=new Date()):State{
+  const day=localDay(now)
+  if(s.sql?.[id]?.day===day||s.sql?.[id]?.query!==query)return s
+  return {...record(s,now),sql:{...s.sql,[id]:{query,day}}}
+}
 const validDay = (k: string) => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && localDay(new Date(k+'T12:00:00')) === k
 function validReview(v: unknown) {
   const m = v as Memory
   return !!m && Number.isInteger(m.level) && m.level >= 0 && m.level <= 7 &&
     Number.isSafeInteger(m.due) && m.due >= 0 && m.due < 8640000000000000
+}
+function validSql(value:unknown){
+  const v=value as {query:string;day?:string}
+  return !!v&&typeof v.query==='string'&&v.query.length<=sqlLimit&&(v.day===undefined||validDay(v.day))
 }
 function mapOf(obj: unknown, accept: (v: unknown) => boolean, validKey: (k: string) => boolean) {
   return obj && typeof obj === 'object' && !Array.isArray(obj) &&
@@ -97,6 +112,7 @@ export function decode(text: string): State {
     !validDrafts(s.drafts) || (s.writingOriginals!==undefined&&!validDrafts(s.writingOriginals)) ||
     !mapOf(s.bookmarks, isBool, isCard) ||
     (s.syntax!==undefined && !mapOf(s.syntax,v=>validReview(v) && validDay((v as SentenceReview).day),k=>!!findLesson(k))) ||
+    (s.sql!==undefined && !mapOf(s.sql,validSql,k=>Object.hasOwn(sqlLessons,k))) ||
     !mapOf(s.reviews,validReview,isCard)) throw new Error('Ungültige Sicherung')
   return s
 }

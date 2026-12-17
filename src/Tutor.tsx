@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, BookMarked, Bookmark, MessagesSquare, Mic, Square, Trash2 } from 'lucide-react'
 import { Notebook, useNotes, sameNote, type Note } from './Notebook'
 import { findLesson, lessons, tracks } from './content'
+import { sqlExercises } from './content/sql'
 import { ReadReply } from './Media'
 import { useStudy } from './store'
 
@@ -55,13 +56,15 @@ function Formatted({text}:{text:string}){
     return part
   })}</>
 }
-export default function Tutor({lesson,mode}:{lesson?:string;mode?:string}){
+export default function Tutor({lesson,mode,sqlId}:{lesson?:string;mode?:string;sqlId?:string}){
   const {notes,save:remember,forget,unavailable}=useNotes()
   const [notebook,openBook]=useState<Note|boolean>(false)
   const {state}=useStudy()
   const topic=findLesson(lesson||'')
   const type:Mode=mode && Object.hasOwn(modes,mode)?mode as Mode:'conversation'
-  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')
+  const task=type==='code'?sqlExercises.find(x=>x.id===sqlId&&x.lesson===topic?.id):undefined
+  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(task?'.sql.'+task.id:'')
+  const sqlQuestion=task?['Ich übe SQL auf Deutsch. Stelle mir zuerst eine Rückfrage zu meiner Abfrage. Bitte gib mir einen Hinweis, ohne die Lösung vorwegzunehmen.',task.goal,task.schema,state.sql?.[task.id]?.query??task.starter].join('\n\n'):undefined
   const [history,save]=useState<Turn[]>(()=>saved(id))
   const [text,change]=useState('')
   const [pending,wait]=useState('')
@@ -137,7 +140,10 @@ export default function Tutor({lesson,mode}:{lesson?:string;mode?:string}){
         </div>)}
         {pending&&<><div className="bubble user">{pending}</div><div className="muted">Codex antwortet …</div></>}
       </div>
-      {(!history.length||writingDraft)&&!pending&&<div className="row wrap">
+      {sqlQuestion&&!pending?<div className="row wrap">
+        <button className="secondary" onClick={()=>insert(sqlQuestion)}>SQL-Frage einsetzen</button>
+        <small>Aufgabe, Schema und deine Abfrage</small>
+      </div>:(!history.length||writingDraft)&&!pending&&<div className="row wrap">
         {!history.length&&<button className="secondary" onClick={()=>insert(modes[type][2])}>Vorschlag einsetzen</button>}
         {topic && <button className="secondary" onClick={()=>insert(writingDraft??(type==='writing'?topic.writing.task:topic.speaking.task+' Bitte spiele mein Gegenüber.'))}>{writingDraft?'Entwurf einsetzen':'Aufgabe einsetzen'}</button>}
       </div>}
@@ -155,6 +161,7 @@ export default function Tutor({lesson,mode}:{lesson?:string;mode?:string}){
         <button disabled={!!pending} className="text-button" onClick={()=>openBook(true)}><BookMarked/>Korrekturheft ({notes.length})</button>
       </div>
     </div>}
-    {topic && <a className="text-button" href={'#lesson/'+topic.id+'/'+(type==='role'?'speaking':type==='writing'?'writing':type==='conversation'?'reading':'lab')}>Zurück zur Lektion</a>}
+    {task?<a className="text-button" href={'#sql/'+task.id}>Zurück ins SQL-Labor</a>:
+      topic&&<a className="text-button" href={'#lesson/'+topic.id+'/'+(type==='role'?'speaking':type==='writing'?'writing':type==='conversation'?'reading':'lab')}>Zurück zur Lektion</a>}
   </main>
 }

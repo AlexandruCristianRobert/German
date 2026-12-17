@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto'
 import { readdir, readFile, writeFile } from 'node:fs/promises'
 
+await writeFile('dist/sql-js-license.txt',await readFile('node_modules/sql.js/LICENSE'))
+
 const app = []
 const voice = {}
 const hash = createHash('sha256')

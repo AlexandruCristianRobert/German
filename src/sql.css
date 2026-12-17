@@ -1,0 +1,38 @@
+.sql-lab{gap:16px}
+.sql-picker{gap:14px}
+.sql-picker select{flex:1 1 270px;min-height:48px;font-weight:650}
+.sql-workspace{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start;gap:20px}
+.sql-workspace>*{min-width:0}
+.sql-data{grid-column:2;grid-row:1}
+.sql-main{grid-column:1;grid-row:1}
+.sql-data>summary{font-size:1.15rem;letter-spacing:-.02em;color:var(--ink);font-weight:750}
+.sql-data>.stack{gap:14px}
+.sql-difference{margin:0 0 12px}
+.sql-data svg,.sql-ok{color:var(--green)}
+.sql-label{margin-bottom:10px}
+.sql-label button:disabled{opacity:.79}
+.sql-main textarea{display:block;color:#f8fbff;background:#182e41;border:0;padding:17px 19px;font:1rem/1.6 Consolas,monospace;caret-color:#94ffe1;tab-size:2;margin-bottom:8px;white-space:pre-wrap}
+.sql-main textarea::selection{background:#34786b;color:#fff}
+.sql-scroll{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:11px;background:white;max-height:360px}
+.sql-scroll table{border-collapse:collapse;min-width:100%;text-align:left;font: .94rem/1.5 Consolas,monospace}
+.sql-scroll caption{text-align:left;padding:10px 12px;color:var(--green);font:700 .95rem/1.45 'DM Sans Variable',sans-serif}
+.sql-scroll th,.sql-scroll td{padding:7px 12px;white-space:pre;border-top:1px solid var(--line)}
+.sql-scroll em{color:var(--muted)}
+.sql-scroll th{background:#eff5f5}
+.sql-scroll tr:nth-child(even){background:#f8fafb}
+.sql-miss{color:#8f4129}
+.sql-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:12px}
+.sql-lab details details,.sql-lab details h3{margin-top:14px}
+.sql-lab details pre{margin:8px 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px}
+.sql-lab .sentence input:not([type=checkbox]){width:195px}
+@media(max-width:900px){
+  .sql-workspace{grid-template-columns:minmax(0,1fr)}
+  .sql-data,.sql-main{grid-area:auto}
+  .sql-picker .secondary{flex:1 1 auto}
+}
+@media(max-width:560px){
+  .sql-main textarea{padding:13px;font-size:1rem}
+  .sql-lab .panel{padding:17px}
+  .sql-lab .sentence{font-size:1.04rem}
+  .sql-data>summary{font-size:1rem}
+}
