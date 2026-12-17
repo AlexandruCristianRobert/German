@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { GermanKeys } from './GermanKeys'
+import { dialogLessons } from './dialogIndex'
 import { relatedSql } from './sqlLinks'
 import { ArrowRight, Check, ChevronLeft, CircleCheck, Info, MessagesSquare, RotateCcw } from 'lucide-react'
 import { deck, skills, steps, tracks } from './content'
@@ -91,6 +92,7 @@ function Production({lesson:l,speaking,answer}:{lesson:Lesson;speaking:boolean;a
     </div>}
     {localTutor&&<a onClick={keepVersion} href={'#tutor/'+(speaking?'role':'writing')+'/'+l.id} className="text-button"><MessagesSquare/>{speaking?'Rollenspiel mit KI':'Text mit KI besprechen'}</a>}
     {speaking&&<a className="text-button" href={'#shadow/'+l.id}>Sprechtraining zur Lektion</a>}
+    {speaking&&dialogLessons.includes(l.id)&&<a className="text-button" href={'#dialog/'+l.id}>Dialogtraining zur Lektion</a>}
   </div>
 }
 

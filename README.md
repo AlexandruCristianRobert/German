@@ -17,6 +17,10 @@ A lesson counts one exercise per step. A standalone vocabulary session counts ea
 
 ## Learning paths
 
+**Dialogtraining** offers 15 two-voice conversations about everyday situations, software development and Azure delivery. Listen through or choose either role right away. For example, take the tester’s side when free shipping suddenly costs five euros, then switch to the developer’s role. Each of the 90 turns has a speaking goal, a sentence starter and a language tip. You can listen or reveal the transcript, record up to 30 seconds, type a reply, compare it with a suggested answer and revise.
+
+The dialogue is scripted, so the partner follows the scenario. Assess each of your three contributions yourself. Finishing all six steps earns one daily credit per role. Only the date and score for each role go into your progress backup. Leaving a turn discards its recording. The written replies last until you leave the exercise unless you explicitly open the draft in the local tutor. **Als Entwurf im KI-Tutor öffnen** prepares a follow-up with the situation, roles and your typed replies. Review or edit it before sending. Each role has a separate chat history. Microphone audio stays in the tab.
+
 **Wörter im Satz** turns each of the 234 vocabulary cards into a new sentence. Enter the expression with the right endings and capitalization. Separable verbs can have two gaps. Choose **Grundform zeigen** to hear the vocabulary item. Each exercise checks a specific expression. Other phrasings may also be valid German.
 
 Launch a six-sentence round from **Heute**, practice the words of one lesson or use the topic, search and bookmark filters in **Wortschatz**. Due cards come first. The first submitted attempt per expression each day counts toward your goal. Mistakes and hints bring the card back in about ten minutes. Viewing a solution without trying schedules a review but earns no credit. **Schwierige Formen wiederholen** gives you an immediate second try while keeping the later review.
@@ -76,14 +80,15 @@ The German lesson audio is bundled. Only dynamic tutor read-aloud needs the foll
 py -3.11 -m venv .voice
 .\.voice\Scripts\python.exe -m pip install piper-tts==1.9.2 imageio-ffmpeg==0.8.2
 .\.voice\Scripts\python.exe -m piper.download_voices --data-dir .voice de_DE-thorsten-high
+.\.voice\Scripts\python.exe -m piper.download_voices --data-dir .voice de_DE-kerstin-low
 $dir = (Resolve-Path .voice).Path.Replace('\','/')
 Set-Content .env.local @("SPRACHWERK_PYTHON=$dir/Scripts/python.exe","SPRACHWERK_VOICE=$dir/de_DE-thorsten-high.onnx")
 ```
 
-Restart the server. Keep `.voice` and `.env.local` out of Git. Audio is synthesized with [Piper](https://github.com/OHF-Voice/piper1-gpl) and [Thorsten High](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/high/MODEL_CARD). Technical terms and English names may sound approximate. Regenerate changed lesson audio with the following command.
+Restart the server. Keep `.voice` and `.env.local` out of Git. Audio is synthesized with [Piper](https://github.com/OHF-Voice/piper1-gpl) using [Thorsten High](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/high/MODEL_CARD) and [Kerstin Low](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/kerstin/low/MODEL_CARD). The second model is only needed to regenerate dialogues. Technical terms and English names may sound approximate. Regenerate changed lesson audio with the following command.
 
 ```powershell
-.\node_modules\.bin\tsx.cmd scripts/speech.ts .voice/Scripts/python.exe .voice/de_DE-thorsten-high.onnx
+.\node_modules\.bin\tsx.cmd scripts/speech.ts .voice/Scripts/python.exe .voice/de_DE-thorsten-high.onnx .voice/de_DE-kerstin-low.onnx
 ```
 
 ## Verification and release

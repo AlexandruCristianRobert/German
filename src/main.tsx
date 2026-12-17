@@ -19,6 +19,7 @@ const Tutor=import.meta.env.DEV?lazy(()=>import('./Tutor')):null
 const Syntax=lazy(()=>import('./Syntax'))
 const SqlLab=lazy(()=>import('./SqlLab'))
 const Shadow=lazy(()=>import('./Shadow'))
+const Dialogs=lazy(()=>import('./Dialogs'))
 const DailyRound=lazy(()=>import('./DailyRound'))
 const Pipelines=lazy(()=>import('./Pipelines').then(m=>({default:m.Pipelines})))
 const Workshop=lazy(()=>import('./Workshop').then(m=>({default:m.Workshop})))
@@ -40,6 +41,7 @@ function Page({path}:{path:string}){
   if(section==='workshop')return <Suspense fallback={<main>Code-Werkstatt wird geladen …</main>}><Workshop/></Suspense>
   if(section==='sql')return <Suspense fallback={<main>SQL-Labor wird geladen …</main>}><SqlLab exercise={id}/></Suspense>
   if(section==='shadow')return <Suspense fallback={<main>Sprechtraining wird geladen …</main>}><Shadow start={id} topic={option}/></Suspense>
+  if(section==='dialog')return <Suspense fallback={<main>Dialoge werden geladen …</main>}><Dialogs start={id} side={option}/></Suspense>
   if(section==='pipelines')return <Suspense fallback={<main>Pipeline-Labor wird geladen …</main>}><Pipelines/></Suspense>
   if(section==='dictation')return <Dictation lessonId={id}/>
   if(section==='courses')return <Courses track={track}/>
@@ -56,7 +58,7 @@ const route=()=>location.hash.slice(1)||'home'
 function App(){
   const [path,setPath]=useState(route)
   const section=path.split('/')[0]
-  const active=section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','sql','shadow'].includes(section)?'courses':section
+  const active=section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','sql','shadow','dialog'].includes(section)?'courses':section
   useEffect(()=>{
     function navigate(){setPath(route());window.scrollTo(0,0)}
     window.addEventListener('hashchange',navigate)

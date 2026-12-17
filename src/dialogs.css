@@ -1,0 +1,35 @@
+.dialogues{gap:20px}
+.dialog-intro,.dialog-answer{display:grid;gap:10px}
+.dialog-intro p{line-height:1.6;max-width:65ch}
+.dialogues label.dialog-speed{display:flex;align-items:center;font-size:.95rem;gap:10px}
+.dialog-speed select{padding:7px 10px;width:auto}
+.dialog-preview{background:linear-gradient(115deg,#e4f5ef,#f4fbf7);border-color:#cddfda}
+.dialog-preview .badge{background:white}
+.dialog-roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dialog-roles a{gap:14px;align-content:space-between}
+.dialog-roles a:is(:hover,:focus-visible){border-color:var(--green)}
+.dialog-roles small{gap:4px;font-size:.81rem}
+.dialog-person{background:#ffebc8;color:var(--ink);border-radius:14px;width:46px;height:46px;flex-shrink:0;display:grid;place-items:center}
+.dialog-roles a+a .dialog-person{background:#dfeeff}
+.dialog-roles h3{margin-bottom:5px}
+.dialog-progress{display:flex;gap:6px;margin-top:8px}
+.dialog-progress span{height:6px;background:#d6e2df;border-radius:6px;flex:1}
+.dialog-progress .active{background:var(--green)}
+.dialog-script{list-style:none;padding:0;display:grid;gap:10px;margin-bottom:0}
+.dialog-script li{border:2px solid transparent;border-radius:14px;padding:14px;background:white;margin-right:8%}
+.dialog-script strong{display:block;color:var(--green);font-size:.875rem;margin-bottom:3px}
+.dialog-script li:nth-child(even){margin-right:0;margin-left:8%}
+.dialog-script [aria-current]{border-color:var(--green)}
+.dialog-step .shadow-recorder,.dialog-step .soft{gap:12px}
+.dialog-answer>label:not(.checkbox){display:grid;gap:8px;font-weight:650}
+.dialog-answer textarea{font-weight:400}
+.dialog-tip{align-items:flex-start;color:#17524a;font-size:.95rem}
+.dialog-step h2:focus,.dialog-step h3:focus{outline:none}
+@media(max-width:600px){
+  .dialogues{gap:16px}
+  .dialog-roles{grid-template-columns:1fr;gap:12px}
+  .dialog-roles a{gap:10px}
+  .dialog-roles .dialog-person{width:37px;height:37px}
+  .dialog-step .primary,.dialog-step .secondary{width:100%}
+  .dialog-preview .row{row-gap:12px}
+}

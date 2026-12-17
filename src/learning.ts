@@ -1,4 +1,5 @@
 import type { Lesson, Skill, Track } from './types'
+import { dialogLessons } from './dialogIndex'
 import { sqlLessons } from './sqlLinks'
 import { markPlan, validPlan, type Plan } from './planState'
 import { byTrack, deck, findLesson, lessons, steps, trackKeys } from './content'
@@ -9,6 +10,7 @@ export type SentenceReview = Memory & { day: string }
 export interface State {
   version: 1
   plan?:Plan
+  dialogs?:Record<string,{day:string;confident:number}>
   check?: {answers:number[];day:string}
   goal: number
   name: string
@@ -109,6 +111,10 @@ export function decode(text: string): State {
   const validDrafts = (value:unknown) => mapOf(value, v => typeof v === 'string' && v.length <= 8000, k => Boolean(findLesson(k)))
   if (s?.version !== 1 || ![3,5,8,12].includes(s.goal) || typeof s.name !== 'string' || s.name.length > 32 ||
     (s.plan!==undefined&&!validPlan(s.plan)) ||
+    (s.dialogs!==undefined&&!mapOf(s.dialogs,v=>{
+      const m=v as {day:string;confident:number}
+      return !!m&&Object.keys(m).length===2&&validDay(m.day)&&Number.isInteger(m.confident)&&m.confident>=0&&m.confident<=3
+    },k=>/\/[01]$/.test(k)&&dialogLessons.includes(k.slice(0,-2)))) ||
     (s.check!==undefined && (!Array.isArray(s.check?.answers) || s.check.answers.length!==9 ||
       !s.check.answers.every((v:unknown)=>[0,1,2].includes(v as number)) ||
       !validDay(s.check.day))) ||

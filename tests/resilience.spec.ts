@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test'
 import { byTrack, steps, deck, lessons } from '../src/content'
 import { initial, storageKey, keyFor } from '../src/learning'
+import { dialogs } from '../src/content/dialogs'
+import { fileName } from '../src/dialogLogic'
 
 test.use({launchOptions:{args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}})
 
@@ -118,6 +120,7 @@ test('public app has no tutor and plays downloaded German audio after disconnect
   await page.locator('audio').evaluate((audio:HTMLAudioElement)=>{audio.currentTime=2})
   await expect.poll(()=>page.locator('audio').evaluate((audio:HTMLAudioElement)=>audio.currentTime)).toBeGreaterThan(1)
   const files=lessons.flatMap(l=>['listening','reading','speaking','shadow-0','shadow-1','shadow-2',...l.words.map((_,i)=>'word-'+i)].map(key=>l.id+'-'+key+'.mp3'))
+  for(const d of dialogs)files.push(...d.lines.map((_,i)=>fileName(d.lesson,i)))
   const failures=await page.evaluate(async list=>{
     const ctx=new OfflineAudioContext(1,22050,22050)
     const errors:string[]=[]
@@ -126,13 +129,16 @@ test('public app has no tutor and plays downloaded German audio after disconnect
       try{
         const clip=await fetch('./audio/'+file)
         const buffer=await ctx.decodeAudioData(await clip.arrayBuffer())
-        const minimum=file.includes('-word-')?0.25:file.includes('-shadow-')?0.8:3
+        const minimum=file.includes('-word-')?0.25:file.includes('-shadow-')?0.8:file.includes('-dialog-')?1.7:3
         if(buffer.duration<minimum||!buffer.getChannelData(0).some(sample=>Math.abs(sample)>.02))errors.push(file)
       }catch{errors.push(file)}
     }
     return errors
   },files)
   expect(failures).toEqual([])
+  await page.goto('./#dialog/azure-01/b')
+  await page.getByRole('button',{name:'Beitrag anhören'}).click()
+  await expect.poll(()=>page.locator('audio').evaluate((audio:HTMLAudioElement)=>audio.currentTime)).toBeGreaterThan(0.1)
   await page.goto('./#syntax/code-01')
   await expect(page.getByRole('heading',{name:'Satzbau',exact:true})).toBeVisible()
   await expect(page.getByRole('group',{name:'Satzteile'})).toBeVisible()

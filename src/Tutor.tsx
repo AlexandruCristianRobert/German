@@ -5,6 +5,7 @@ import { findLesson, lessons, tracks } from './content'
 import { sqlExercises } from './content/sql'
 import { ReadReply } from './Media'
 import { useStudy } from './store'
+import { takeDialog } from './dialogBridge'
 
 const modes = {
   conversation: ['Freies Gespräch','Was hat dich diese Woche überrascht?', 'Ich möchte mich über meinen Alltag unterhalten. Stell mir eine Einstiegsfrage.'],
@@ -63,10 +64,12 @@ export default function Tutor({lesson,mode,sqlId}:{lesson?:string;mode?:string;s
   const topic=findLesson(lesson||'')
   const type:Mode=mode && Object.hasOwn(modes,mode)?mode as Mode:'conversation'
   const task=type==='code'?sqlExercises.find(x=>x.id===sqlId&&x.lesson===topic?.id):undefined
-  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(task?'.sql.'+task.id:'')
+  const dialog=type==='role'&&topic&&(sqlId==='dialog-0'||sqlId==='dialog-1')
+  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(task?'.sql.'+task.id:dialog?'.'+sqlId:'')
   const sqlQuestion=task?['Ich übe SQL auf Deutsch. Stelle mir zuerst eine Rückfrage zu meiner Abfrage. Bitte gib mir einen Hinweis, ohne die Lösung vorwegzunehmen.',task.goal,task.schema,state.sql?.[task.id]?.query??task.starter].join('\n\n'):undefined
   const [history,save]=useState<Turn[]>(()=>saved(id))
-  const [text,change]=useState('')
+  const [text,change]=useState(()=>dialog?takeDialog(topic!.id):'')
+  const [handoff,labelDraft]=useState(Boolean(dialog&&text))
   const [pending,wait]=useState('')
   const [error,warn]=useState('')
   const controller=useRef<AbortController|null>(null)
@@ -97,6 +100,7 @@ export default function Tutor({lesson,mode,sqlId}:{lesson?:string;mode?:string;s
         signal:abort.signal,body:JSON.stringify({mode:type,lesson:topic?.id,messages:context})})
       if(!response.ok)throw Error(response.status.toString())
       const {reply,correction,explanation}=await response.json()
+      labelDraft(false)
       save(old=>[...old,user,{role:'assistant',text:reply,correction,explanation}].slice(-60) as Turn[])
     }catch(e){
       change(value)
@@ -143,7 +147,7 @@ export default function Tutor({lesson,mode,sqlId}:{lesson?:string;mode?:string;s
       {sqlQuestion&&!pending?<div className="row wrap">
         <button className="secondary" onClick={()=>insert(sqlQuestion)}>SQL-Frage einsetzen</button>
         <small>Aufgabe, Schema und deine Abfrage</small>
-      </div>:(!history.length||writingDraft)&&!pending&&<div className="row wrap">
+      </div>:handoff&&text&&!pending?<small>Entwurf aus dem Dialogtraining. Prüfe deinen Text vor dem Senden.</small>:(!history.length||writingDraft)&&!pending&&<div className="row wrap">
         {!history.length&&<button className="secondary" onClick={()=>insert(modes[type][2])}>Vorschlag einsetzen</button>}
         {topic && <button className="secondary" onClick={()=>insert(writingDraft??(type==='writing'?topic.writing.task:topic.speaking.task+' Bitte spiele mein Gegenüber.'))}>{writingDraft?'Entwurf einsetzen':'Aufgabe einsetzen'}</button>}
       </div>}
@@ -161,7 +165,8 @@ export default function Tutor({lesson,mode,sqlId}:{lesson?:string;mode?:string;s
         <button disabled={!!pending} className="text-button" onClick={()=>openBook(true)}><BookMarked/>Korrekturheft ({notes.length})</button>
       </div>
     </div>}
-    {task?<a className="text-button" href={'#sql/'+task.id}>Zurück ins SQL-Labor</a>:
+    {dialog?<a className="text-button" href={'#dialog/'+topic!.id}>Zurück zum Dialogtraining</a>:
+      task?<a className="text-button" href={'#sql/'+task.id}>Zurück ins SQL-Labor</a>:
       topic&&<a className="text-button" href={'#lesson/'+topic.id+'/'+(type==='role'?'speaking':type==='writing'?'writing':type==='conversation'?'reading':'lab')}>Zurück zur Lektion</a>}
   </main>
 }

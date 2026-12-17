@@ -4,18 +4,22 @@ import { initialRecorder, SentenceRecorder } from './recorderLogic'
 
 interface Props {
   model: string
+  conversation?: boolean
+  hideModel?: boolean
+  onTake?: (hasTake:boolean)=>void
   speed: number
   busy: boolean
   stop: () => void
   onBusy: (active: boolean) => void
 }
 
-export function ShadowRecorder({ model, speed, busy, stop, onBusy }: Props) {
+export function ShadowRecorder({ model, speed, busy, stop, onBusy, conversation, hideModel, onTake }: Props) {
   const [{ phase, hasTake, error }, update] = useState(initialRecorder)
   const [seconds, tick] = useState(0)
   const recorder = useRef<SentenceRecorder | null>(null)
   const notify = useRef(onBusy)
   const action = useRef<HTMLButtonElement>(null)
+  useEffect(() => { onTake?.(hasTake) }, [hasTake,onTake])
   useEffect(() => { notify.current = onBusy }, [onBusy])
 
   useEffect(() => {
@@ -68,7 +72,8 @@ export function ShadowRecorder({ model, speed, busy, stop, onBusy }: Props) {
     phase === 'model' ? 'Vorbild läuft …' :
     phase === 'own' ? 'Deine Aufnahme läuft …' :
     phase === 'finishing' ? 'Einen Moment bitte …' :
-    hasTake ? 'Hör dir beide Fassungen an. Wo setzt du die Pausen?' : 'Sprich den Satz selbst nach.'
+    hasTake ? (hideModel?'Hör dir deine Antwort an.':'Hör dir beide Fassungen an. Wo setzt du die Pausen?') :
+    conversation?'Sprich deine Antwort frei.':'Sprich den Satz selbst nach.'
 
   return <div className="shadow-recorder stack soft" role="group" aria-label="Eigene Aufnahme">
     <div className="row wrap">
@@ -81,7 +86,7 @@ export function ShadowRecorder({ model, speed, busy, stop, onBusy }: Props) {
         {!idle ? <Square/> : hasTake ? <Play/> : <Mic/>}{label}
       </button>
       {idle && hasTake && <>
-        <button type="button" className="primary" onClick={() => start('compare')}><AudioLines/>Vorbild und Aufnahme</button>
+        {!hideModel&&<button type="button" className="primary" onClick={() => start('compare')}><AudioLines/>Vorbild und Aufnahme</button>}
         <button type="button" className="text-button" onClick={() => start('record')}><RotateCcw/>Neu aufnehmen</button>
         <button type="button" className="text-button" onClick={() => {
           recorder.current?.discard()
@@ -90,6 +95,6 @@ export function ShadowRecorder({ model, speed, busy, stop, onBusy }: Props) {
       </>}
     </div>
     {error && <p role="alert" className="warning">{error}</p>}
-    <small>Freiwillig, höchstens 30 Sekunden. Deine Aufnahme bleibt in diesem Tab.</small>
+    <small>Freiwillig, höchstens 30 Sekunden. Deine Aufnahme bleibt in diesem Tab.{conversation?' Sie wird beim nächsten Gesprächsschritt verworfen.':''}</small>
   </div>
 }

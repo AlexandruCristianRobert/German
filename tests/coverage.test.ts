@@ -4,9 +4,12 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { lessons, findLesson, steps } from '../src/content'
 import { checkItems, results } from '../src/check'
 import { initial, decode } from '../src/learning'
+import { dialogs } from '../src/content/dialogs'
+import { fileName } from '../src/dialogLogic'
 
 test('all recordings are present and have a nontrivial MPEG audio payload',()=>{
   const names = lessons.flatMap(l=>['listening','speaking','reading','shadow-0','shadow-1','shadow-2',...l.words.map((_,i)=>'word-'+i)].map(part=>l.id+'-'+part+'.mp3'))
+  for(const d of dialogs)names.push(...d.lines.map((_,i)=>fileName(d.lesson,i)))
   assert.deepEqual(readdirSync('public/audio').filter(n=>n.endsWith('.mp3')).sort(),names.sort())
   for(const name of names){
     const file=readFileSync('public/audio/'+name)

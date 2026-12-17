@@ -22,6 +22,13 @@ export function ShadowLink({track}:{track?:Track}){
     <ChevronRight/>
   </a>
 }
+export function DialogLink({track}:{track?:Track}){
+  return <a className="activity-link row" href={'#dialog/'+(track??'mix')}>
+    <span className="row tile azure"><Languages/></span>
+    <div className="grow"><strong>Dialogtraining</strong><p className="muted">Hör zu, antworte frei und wechsle die Rolle.</p></div>
+    <ChevronRight/>
+  </a>
+}
 export function SqlLink(){
   return <a className="activity-link row" href="#sql">
     <span className="row tile code"><Braces/></span>
