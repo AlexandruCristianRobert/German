@@ -29,6 +29,13 @@ export function DialogLink({track}:{track?:Track}){
     <ChevronRight/>
   </a>
 }
+export function YamlLink(){
+  return <a className="activity-link row" href="#yaml">
+    <span className="row tile azure"><CodeXml/></span>
+    <div className="grow"><strong>YAML-Werkstatt</strong><p className="muted">Repariere Azure-Pipelines und erkläre die Änderung.</p></div>
+    <ChevronRight/>
+  </a>
+}
 export function SqlLink(){
   return <a className="activity-link row" href="#sql">
     <span className="row tile code"><Braces/></span>

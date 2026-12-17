@@ -93,7 +93,7 @@ export function Settings(){
     <section className="panel stack">
       <h2>Deine Daten</h2>
       <p>Der Lernstand und deine Texte bleiben in diesem Browser. Die lokale App und GitHub Pages haben getrennte Speicher. Mit einer Sicherung kannst du deinen Stand übertragen.</p>
-      <p>Die Sicherung enthält Lernstände, Entwürfe, erste Fassungen und SQL-Abfragen. Gesprächsverläufe, Korrekturheft und Audioaufnahmen sind ausgenommen.</p>
+      <p>Die Sicherung enthält Lernstände, Entwürfe, erste Fassungen, SQL-Abfragen und YAML mit deinen Kommentaren. Gesprächsverläufe, Korrekturheft und Audioaufnahmen sind ausgenommen.</p>
       <div className="row wrap">
         <button className="primary" onClick={backup}><Download/>Sicherung laden</button>
         <label className="secondary file"><Upload/>Sicherung einlesen<input type="file" accept=".json" onChange={e=>{

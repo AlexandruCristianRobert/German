@@ -3,6 +3,7 @@ import { ArrowUp, BookMarked, Bookmark, MessagesSquare, Mic, Square, Trash2 } fr
 import { Notebook, useNotes, sameNote, type Note } from './Notebook'
 import { findLesson, lessons, tracks } from './content'
 import { sqlExercises } from './content/sql'
+import { yamlTasks } from './content/yaml'
 import { ReadReply } from './Media'
 import { useStudy } from './store'
 import { takeDialog } from './dialogBridge'
@@ -57,15 +58,22 @@ function Formatted({text}:{text:string}){
     return part
   })}</>
 }
-export default function Tutor({lesson,mode,sqlId}:{lesson?:string;mode?:string;sqlId?:string}){
+export default function Tutor({lesson,mode,contextId}:{lesson?:string;mode?:string;contextId?:string}){
   const {notes,save:remember,forget,unavailable}=useNotes()
   const [notebook,openBook]=useState<Note|boolean>(false)
   const {state}=useStudy()
   const topic=findLesson(lesson||'')
   const type:Mode=mode && Object.hasOwn(modes,mode)?mode as Mode:'conversation'
-  const task=type==='code'?sqlExercises.find(x=>x.id===sqlId&&x.lesson===topic?.id):undefined
-  const dialog=type==='role'&&topic&&(sqlId==='dialog-0'||sqlId==='dialog-1')
-  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(task?'.sql.'+task.id:dialog?'.'+sqlId:'')
+  const task=type==='code'?sqlExercises.find(x=>x.id===contextId&&x.lesson===topic?.id):undefined
+  const yaml=type==='azure'?yamlTasks.find(x=>x.id===contextId&&x.lesson===topic?.id):undefined
+  const draft=yaml?state.yaml?.[yaml.id]:undefined
+  const yamlQuestion=yaml?[
+    'Ich übe Azure Pipelines auf Deutsch. Stelle mir zuerst eine Rückfrage zur Konfiguration. Gib mir einen Hinweis, ohne die Lösung vorwegzunehmen. Korrigiere auch mein Deutsch.',
+    yaml.mission, draft?.source??yaml.starter,
+    draft?.comment?.trim()?'Mein Kommentar: '+draft.comment:'',
+  ].filter(Boolean).join('\n\n'):undefined
+  const dialog=type==='role'&&topic&&(contextId==='dialog-0'||contextId==='dialog-1')
+  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
   const sqlQuestion=task?['Ich übe SQL auf Deutsch. Stelle mir zuerst eine Rückfrage zu meiner Abfrage. Bitte gib mir einen Hinweis, ohne die Lösung vorwegzunehmen.',task.goal,task.schema,state.sql?.[task.id]?.query??task.starter].join('\n\n'):undefined
   const [history,save]=useState<Turn[]>(()=>saved(id))
   const [text,change]=useState(()=>dialog?takeDialog(topic!.id):'')
@@ -144,7 +152,10 @@ export default function Tutor({lesson,mode,sqlId}:{lesson?:string;mode?:string;s
         </div>)}
         {pending&&<><div className="bubble user">{pending}</div><div className="muted">Codex antwortet …</div></>}
       </div>
-      {sqlQuestion&&!pending?<div className="row wrap">
+      {yamlQuestion&&!pending?<div className="row wrap">
+        <button className="secondary" onClick={()=>insert(yamlQuestion)}>YAML-Frage einsetzen</button>
+        <small>Aufgabe und YAML{draft?.comment?.trim()?' mit deinem Kommentar':''}. Entferne private Daten vor dem Senden.</small>
+      </div>:sqlQuestion&&!pending?<div className="row wrap">
         <button className="secondary" onClick={()=>insert(sqlQuestion)}>SQL-Frage einsetzen</button>
         <small>Aufgabe, Schema und deine Abfrage</small>
       </div>:handoff&&text&&!pending?<small>Entwurf aus dem Dialogtraining. Prüfe deinen Text vor dem Senden.</small>:(!history.length||writingDraft)&&!pending&&<div className="row wrap">
@@ -165,7 +176,8 @@ export default function Tutor({lesson,mode,sqlId}:{lesson?:string;mode?:string;s
         <button disabled={!!pending} className="text-button" onClick={()=>openBook(true)}><BookMarked/>Korrekturheft ({notes.length})</button>
       </div>
     </div>}
-    {dialog?<a className="text-button" href={'#dialog/'+topic!.id}>Zurück zum Dialogtraining</a>:
+    {yaml?<a className="text-button" href={'#yaml/'+yaml.id}>Zurück zur YAML-Werkstatt</a>:
+      dialog?<a className="text-button" href={'#dialog/'+topic!.id}>Zurück zum Dialogtraining</a>:
       task?<a className="text-button" href={'#sql/'+task.id}>Zurück ins SQL-Labor</a>:
       topic&&<a className="text-button" href={'#lesson/'+topic.id+'/'+(type==='role'?'speaking':type==='writing'?'writing':type==='conversation'?'reading':'lab')}>Zurück zur Lektion</a>}
   </main>

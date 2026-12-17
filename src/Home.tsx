@@ -4,7 +4,7 @@ import { byTrack, steps, trackKeys, tracks } from './content'
 import { complete, dayCard, dueCards, finished, localDay, offset, recommended, streak } from './learning'
 import { useStudy } from './store'
 import { Speaker } from './Media'
-import { ActivityLink, DialogLink, SaveWord, ShadowLink, SkillLinks, SqlLink, SyntaxLink } from './ui'
+import { ActivityLink, DialogLink, SaveWord, ShadowLink, SkillLinks, SqlLink, SyntaxLink, YamlLink } from './ui'
 
 export function Paths() {
   const {state}=useStudy()
@@ -121,6 +121,7 @@ export function Home(){
           <DialogLink track={state.focus==='mix'?undefined:state.focus}/>
           {trackKeys.map(track=><ActivityLink key={track} track={track}/>)}
           <SqlLink/>
+          <YamlLink/>
         </section>
       </div>
       <aside className="home-side">

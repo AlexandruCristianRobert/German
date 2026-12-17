@@ -1,6 +1,7 @@
 import type { Lesson, Skill, Track } from './types'
 import { dialogLessons } from './dialogIndex'
 import { sqlLessons } from './sqlLinks'
+import { yamlIds, yamlLimit, answerLimit, type YamlDraft } from './yamlTypes'
 import { markPlan, validPlan, type Plan } from './planState'
 import { byTrack, deck, findLesson, lessons, steps, trackKeys } from './content'
 
@@ -26,6 +27,7 @@ export interface State {
   syntax?: Record<string, SentenceReview>
   shadow?: Record<string, SentenceReview>
   sql?: Record<string, {query:string;day?:string}>
+  yaml?:Record<string,YamlDraft>
   bookmarks: Record<string, boolean>
 }
 export const initial = (): State => ({
@@ -99,6 +101,12 @@ function validSql(value:unknown){
   const v=value as {query:string;day?:string}
   return !!v&&typeof v.query==='string'&&v.query.length<=sqlLimit&&(v.day===undefined||validDay(v.day))
 }
+function validYaml(value:unknown){
+  const v=value as YamlDraft
+  return !!v&&typeof v.source==='string'&&v.source.length<=yamlLimit&&
+    (v.comment===undefined||typeof v.comment==='string'&&v.comment.length<=answerLimit)&&
+    (v.day===undefined||validDay(v.day))&&Object.keys(v).every(k=>['day','source','comment'].includes(k))
+}
 function mapOf(obj: unknown, accept: (v: unknown) => boolean, validKey: (k: string) => boolean) {
   return obj && typeof obj === 'object' && !Array.isArray(obj) &&
     Object.entries(obj).every(([k,v]) => validKey(k) && accept(v))
@@ -130,6 +138,11 @@ export function decode(text: string): State {
       return !!item&&validDay(item.day)&&isBool(item.independent)
     },isCard)) ||
     (s.sql!==undefined && !mapOf(s.sql,validSql,k=>Object.hasOwn(sqlLessons,k))) ||
+    (s.yaml!==undefined&&!mapOf(s.yaml,validYaml,k=>yamlIds.includes(k))) ||
     !mapOf(s.reviews,validReview,isCard)) throw new Error('Ungültige Sicherung')
+  // Match textarea offsets for transferred Windows drafts.
+  for(const entry of Object.values<YamlDraft>(s.yaml??{})){
+    entry.source=entry.source.replace(/\r\n?/g,'\n')
+  }
   return s
 }

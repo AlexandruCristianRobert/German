@@ -4,7 +4,7 @@ import type { Lesson, Skill, Track } from './types'
 import { lessons, skills, steps, studyGuide, trackKeys, tracks } from './content'
 import { complete, finished, keyFor, normalize } from './learning'
 import { useStudy } from './store'
-import { ActivityLink, DialogLink, ShadowLink, SkillIcon, SqlLink, SyntaxLink } from './ui'
+import { ActivityLink, DialogLink, ShadowLink, SkillIcon, SqlLink, SyntaxLink, YamlLink } from './ui'
 
 export function LessonLink({lesson:l,skill,repeat=false}:{lesson:Lesson;skill?:Skill;repeat?:boolean}){
   const {state}=useStudy()
@@ -34,6 +34,7 @@ export function Courses({track,skill}:{track?:Track;skill?:Skill}){
     {((track&&!skill)||skill==='listening'||skill==='lab')&&<div className="panel rows">
       {skill==='listening'?<ActivityLink track="alltag"/>:track?<ActivityLink track={track}/>:<><ActivityLink track="code"/><ActivityLink track="azure"/></>}
       {skill!=='listening'&&track!=='alltag'&&<SqlLink/>}
+      {skill!=='listening'&&(!track||track==='azure')&&<YamlLink/>}
     </div>}
     {skill==='grammar'&&<div className="panel rows"><SyntaxLink track={track}/></div>}
     {(skill==='speaking'||skill==='listening')&&<div className="panel rows"><ShadowLink track={track}/><DialogLink track={track}/></div>}

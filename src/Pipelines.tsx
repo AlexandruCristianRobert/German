@@ -90,6 +90,7 @@ export function Pipelines() {
   return <main className="narrow stack pipeline-lab">
     <a className="text-button" href="#courses/azure"><ChevronLeft/>Azure AZ-400</a>
     <h1>Pipeline-Labor</h1>
+    <a className="text-button" href="#yaml">YAML selbst schreiben und testen<ArrowRight/></a>
     <p>Ändere die Einstellungen, lies die YAML-Vorschau und prüfe deine Lösung. Alle Testfälle laufen als Simulation im Browser. Pro Aufgabe zählt der erste Erfolg in diesem Tab als eine Übung.</p>
     <nav className="steps" aria-label="Aufgaben im Pipeline-Labor">
       {challenges.map((c, i) => {

@@ -18,6 +18,7 @@ import './styles.css'
 const Tutor=import.meta.env.DEV?lazy(()=>import('./Tutor')):null
 const Syntax=lazy(()=>import('./Syntax'))
 const SqlLab=lazy(()=>import('./SqlLab'))
+const YamlLab=lazy(()=>import('./YamlLab'))
 const Shadow=lazy(()=>import('./Shadow'))
 const Dialogs=lazy(()=>import('./Dialogs'))
 const DailyRound=lazy(()=>import('./DailyRound'))
@@ -31,7 +32,7 @@ const routes=[
   ...(localTutor?[{id:'tutor',label:'KI-Tutor',Icon:MessagesSquare}]:[]),
 ]
 function Page({path}:{path:string}){
-  const [section,id,option,sqlId]=path.split('/')
+  const [section,id,option,context]=path.split('/')
   const lesson=findLesson(id)
   const filter=(section==='courses'?id:option) as Track
   const track=trackKeys.includes(filter)?filter:undefined
@@ -40,6 +41,7 @@ function Page({path}:{path:string}){
   if(section==='syntax')return <Suspense fallback={<main>Satzbau wird geladen …</main>}><Syntax filter={id}/></Suspense>
   if(section==='workshop')return <Suspense fallback={<main>Code-Werkstatt wird geladen …</main>}><Workshop/></Suspense>
   if(section==='sql')return <Suspense fallback={<main>SQL-Labor wird geladen …</main>}><SqlLab exercise={id}/></Suspense>
+  if(section==='yaml')return <Suspense fallback={<main>YAML-Werkstatt wird geladen …</main>}><YamlLab exercise={id}/></Suspense>
   if(section==='shadow')return <Suspense fallback={<main>Sprechtraining wird geladen …</main>}><Shadow start={id} topic={option}/></Suspense>
   if(section==='dialog')return <Suspense fallback={<main>Dialoge werden geladen …</main>}><Dialogs start={id} side={option}/></Suspense>
   if(section==='pipelines')return <Suspense fallback={<main>Pipeline-Labor wird geladen …</main>}><Pipelines/></Suspense>
@@ -51,14 +53,14 @@ function Page({path}:{path:string}){
   if(section==='words')return <Vocabulary filter={id||''} scope={option}/>
   if(section==='progress')return <Progress/>
   if(section==='settings')return <Settings/>
-  if(section==='tutor'&&localTutor&&Tutor)return <Suspense fallback={<main>KI-Tutor wird geladen …</main>}><Tutor lesson={option} mode={id} sqlId={sqlId}/></Suspense>
+  if(section==='tutor'&&localTutor&&Tutor)return <Suspense fallback={<main>KI-Tutor wird geladen …</main>}><Tutor lesson={option} mode={id} contextId={context}/></Suspense>
   return <Home/>
 }
 const route=()=>location.hash.slice(1)||'home'
 function App(){
   const [path,setPath]=useState(route)
   const section=path.split('/')[0]
-  const active=section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','sql','shadow','dialog'].includes(section)?'courses':section
+  const active=section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','sql','yaml','shadow','dialog'].includes(section)?'courses':section
   useEffect(()=>{
     function navigate(){setPath(route());window.scrollTo(0,0)}
     window.addEventListener('hashchange',navigate)

@@ -6,9 +6,9 @@ export default defineConfig(({mode}) => {
   const env = loadEnv(mode, process.cwd(), 'SPRACHWERK_')
   return {
     base: './',
-    // The dependency first appears inside a module worker. Prebundle it up
-    // front so Vite does not reload the page during a learner's first query.
-    optimizeDeps: { include: ['sql.js'] },
+    // Both dependencies first appear inside workers. Prebundle them
+    // so the dev server never reloads during a learner's first run.
+    optimizeDeps: { include: ['sql.js','yaml'] },
     server: { host: '127.0.0.1', port: 5178, strictPort: true, cors: false,
       fs: {deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.voice/**']},
       watch: {ignored:['**/.voice/**', '**/test-results/**']},
