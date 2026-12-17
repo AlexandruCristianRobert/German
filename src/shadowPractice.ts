@@ -1,3 +1,4 @@
+import { markPlan } from './planState'
 import { byTrack, findLesson, lessons, trackKeys } from './content'
 import { localDay, nextReview, record, type Rating, type State } from './learning'
 
@@ -30,7 +31,7 @@ export function markSpoken(state:State,id:string,rating:Rating,now=new Date()):S
   const day=localDay(now)
   const memory=nextReview(previous,rating,now.getTime())
   const updated=previous?.day===day?state:record(state,now)
-  return {...updated,shadow:{...updated.shadow,[id]:{...memory,day}}}
+  return markPlan({...updated,shadow:{...updated.shadow,[id]:{...memory,day}}},'shadow',id,rating!=='again',day)
 }
 
 export const phraseFile=(id:string,i:number)=>'./audio/'+id+'-shadow-'+i+'.mp3'

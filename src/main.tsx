@@ -19,6 +19,7 @@ const Tutor=import.meta.env.DEV?lazy(()=>import('./Tutor')):null
 const Syntax=lazy(()=>import('./Syntax'))
 const SqlLab=lazy(()=>import('./SqlLab'))
 const Shadow=lazy(()=>import('./Shadow'))
+const DailyRound=lazy(()=>import('./DailyRound'))
 const Pipelines=lazy(()=>import('./Pipelines').then(m=>({default:m.Pipelines})))
 const Workshop=lazy(()=>import('./Workshop').then(m=>({default:m.Workshop})))
 const routes=[
@@ -34,6 +35,7 @@ function Page({path}:{path:string}){
   const filter=(section==='courses'?id:option) as Track
   const track=trackKeys.includes(filter)?filter:undefined
   if(section==='check')return <Checkup/>
+  if(section==='plan')return <Suspense fallback={<main>Deine Runde wird zusammengestellt …</main>}><DailyRound route={path.slice(5)}/></Suspense>
   if(section==='syntax')return <Suspense fallback={<main>Satzbau wird geladen …</main>}><Syntax filter={id}/></Suspense>
   if(section==='workshop')return <Suspense fallback={<main>Code-Werkstatt wird geladen …</main>}><Workshop/></Suspense>
   if(section==='sql')return <Suspense fallback={<main>SQL-Labor wird geladen …</main>}><SqlLab exercise={id}/></Suspense>
@@ -54,7 +56,7 @@ const route=()=>location.hash.slice(1)||'home'
 function App(){
   const [path,setPath]=useState(route)
   const section=path.split('/')[0]
-  const active=['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','sql','shadow'].includes(section)?'courses':section
+  const active=section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','sql','shadow'].includes(section)?'courses':section
   useEffect(()=>{
     function navigate(){setPath(route());window.scrollTo(0,0)}
     window.addEventListener('hashchange',navigate)
@@ -62,7 +64,7 @@ function App(){
   },[])
   useEffect(()=>{
     document.querySelector<HTMLElement>('#content')?.focus({preventScroll:true})
-    document.title=(routes.find(r=>r.id===active)?.label??'Sprachwerk')+' · Sprachwerk B2'
+    document.title=(section==='plan'?'Tagesrunde':routes.find(r=>r.id===active)?.label??'Sprachwerk')+' · Sprachwerk B2'
   },[active,path])
   return <>
     <header className="site-head">

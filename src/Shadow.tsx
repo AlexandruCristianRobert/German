@@ -22,7 +22,7 @@ function remember(key:string,value:string){
   try{sessionStorage.setItem('sprachwerk.shadow.'+key,value)}catch{/* session storage unavailable */}
 }
 
-export default function Shadow({start,topic}:{start?:string;topic?:string}){
+export default function Shadow({start,topic,advance}:{start?:string;topic?:string;advance?:()=>void}){
   const {state,set,now}=useStudy()
   const filter=findLesson(start??'')?.track??trackKeys.find(k=>k===start)??'mix'
   const queue=shadowQueue(state,filter,now)
@@ -50,7 +50,9 @@ export default function Shadow({start,topic}:{start?:string;topic?:string}){
     set(s=>markSpoken(s,id,rating))
     finish(true)
   }
-  return <main className="narrow stack shadow">
+  const Frame=advance?'div':'main'
+  return <Frame className="narrow stack shadow">
+    {!advance&&<>
     <a className="text-button" href="#practice/speaking"><ChevronLeft/>Sprechen</a>
     <div className="row wrap between">
       <h1>Sprechtraining</h1>
@@ -65,6 +67,7 @@ export default function Shadow({start,topic}:{start?:string;topic?:string}){
         return <option key={l.id} value={l.id}>{l.title}{m&&m.due<=now.getTime()?' · fällig':m?' · geübt':''}</option>
       })}</optgroup>)}
     </select>
+    </>}
     <section className="panel stack">
       <div className="row between wrap">
         <h2 className="row"><Headphones size={22}/>Hören und nachsprechen</h2>
@@ -139,9 +142,9 @@ export default function Shadow({start,topic}:{start?:string;topic?:string}){
       </>}
       {localTutor&&<a href={'#tutor/role/'+id} className="text-button"><MessagesSquare/>Rollenspiel mit KI zur Lektion</a>}
     </section>
-    <div className="row between wrap">
+    {advance?done&&<button className="primary" onClick={advance}>Weiter<ArrowRight/></button>:<div className="row between wrap">
       <a className="text-button" href={'#lesson/'+id+'/speaking'}>Sprechaufgabe der Lektion</a>
       <a className={done?'primary':'secondary'} href={'#shadow/'+filter+'/'+next.id}>Nächstes Thema<ArrowRight/></a>
-    </div>
-  </main>
+    </div>}
+  </Frame>
 }

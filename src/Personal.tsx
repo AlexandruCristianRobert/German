@@ -5,6 +5,7 @@ import { decode, finished, keyFor, localDay, offset, streak } from './learning'
 import { deck, lessons, skills, steps, trackKeys, tracks } from './content'
 import type { Skill } from './types'
 import { LessonLink } from './Courses'
+import { PlanLink } from './Home'
 import { SkillIcon } from './ui'
 import { Offline } from './Offline'
 import { results } from './check'
@@ -17,6 +18,7 @@ export function Progress(){
   const drafts=lessons.filter(l=>state.drafts[l.id]?.trim()||state.writingOriginals?.[l.id])
   return <main className="narrow stack">
     <h1>Fortschritt</h1>
+    <PlanLink/>
     <a className="text-button" href="#check">{state.check?'B2-Kurzcheck · '+results(state.check.answers).score+' von 9 richtig · Auswertung ansehen':'B2-Kurzcheck starten'}</a>
     <div className="numbers">
       <div className="panel"><Flame/><b>{streak(state,now)}</b>Tage in Folge</div>

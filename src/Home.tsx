@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, Clock3, Flame, Layers, PencilLine, RotateCw, Sun, Target } from 'lucide-react'
+import { ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, Clock3, Flame, Layers, ListChecks, PencilLine, RotateCw, Sun, Target } from 'lucide-react'
 import { useState } from 'react'
 import { byTrack, steps, trackKeys, tracks } from './content'
 import { complete, dayCard, dueCards, finished, localDay, offset, recommended, streak } from './learning'
@@ -64,6 +64,25 @@ function DailyWord(){
   </section>
 }
 
+export function PlanLink(){
+  const {state,now}=useStudy()
+  const today=localDay(now)
+  const plan=state.plan?.day===today?state.plan:undefined
+  const left=state.goal-(state.days[today]||0)
+  const count=plan?Object.keys(plan.marks).length:0
+  const total=plan?.items.length??(left>0?left:3)
+  const complete=total===count
+  return <a className="panel row daily-invite" href="#plan">
+    <span className="row">{complete?<Check/>:<ListChecks/>}</span>
+    <div className="grow">
+      <strong>{complete?'Tagesrunde geschafft':plan?'Tagesrunde fortsetzen':'Deine Tagesrunde'}</strong>
+      <p className="muted">{plan?count+' von '+total+' bearbeitet':left<=0?'Tagesziel erreicht · 3 freiwillige Aufgaben':
+        (total===1?'Eine passende Übung für heute':total+' Aufgaben für dein Tagesziel')}</p>
+    </div>
+    <ChevronRight/>
+  </a>
+}
+
 export function Home(){
   const {state,now}=useStudy()
   const lesson=recommended(state)
@@ -87,6 +106,7 @@ export function Home(){
           </div>
           <img className="scene" src={lesson.track==='alltag'?'./berlin.svg':'./'+lesson.track+'.svg'} alt=""/>
         </section>
+        <PlanLink/>
         <section className="paths-section">
           <div className="row between section-title"><h2>Deine Lernpfade</h2><a className="text-button" href="#courses">Alle Lektionen <ChevronRight/></a></div>
           <Paths/>

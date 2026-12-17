@@ -1,3 +1,4 @@
+import { markPlan } from './planState'
 import type { Puzzle } from './content/syntax'
 import type { State } from './learning'
 import { localDay, nextReview, normalize, record } from './learning'
@@ -31,7 +32,7 @@ export function saveSyntax(s:State,id:string,independent:boolean,date=new Date()
   const day=localDay(date)
   const next=nextReview(previous,independent?'good':'again',date.getTime())
   const updated=previous?.day===day?s:record(s,date)
-  return {...updated,syntax:{...s.syntax,[id]:{...next,day}}}
+  return markPlan({...updated,syntax:{...s.syntax,[id]:{...next,day}}},'syntax',id,independent,day)
 }
 
 // Draw up to five. Due first, then unseen. Offer optional early practice only when caught up.

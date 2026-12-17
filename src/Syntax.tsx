@@ -10,8 +10,8 @@ import type { Track } from './types'
 import './syntax.css'
 
 type InputMode='tiles'|'write'
-function Builder({item,onNext,last,mode,choose}:{
-  item:Puzzle;onNext:(independent:boolean)=>void;last:boolean;mode:InputMode;choose:(mode:InputMode)=>void
+function Builder({item,onNext,last,mode,choose,planned}:{
+  item:Puzzle;onNext:(independent:boolean)=>void;last:boolean;mode:InputMode;choose:(mode:InputMode)=>void;planned?:boolean
 }){
   const {state,set}=useStudy()
   const [pool]=useState(()=>shuffled(item))
@@ -102,11 +102,17 @@ function Builder({item,onNext,last,mode,choose}:{
       </div>
       <small>{outcome.counted?'Für dein Tagesziel gezählt.':'Heute schon gezählt.'} {outcome.independent?'Die nächste Wiederholung ist eingeplant.':'In zehn Minuten wird der Satz wieder fällig.'}</small>
       <div className="row between wrap">
-        <button className="primary" ref={next} onClick={()=>onNext(outcome.independent)}>{last?'Zur Auswertung':'Nächster Satz'}<ArrowRight/></button>
+        <button className="primary" ref={next} onClick={()=>onNext(outcome.independent)}>{planned?'Weiter':last?'Zur Auswertung':'Nächster Satz'}<ArrowRight/></button>
         <a className="text-button" href={'#lesson/'+item.id+'/grammar'}>Zur Lektion</a>
       </div>
     </>}
   </section>
+}
+
+export function PlannedSyntax({id,advance}:{id:string;advance:()=>void}){
+  const [mode,choose]=useState<InputMode>('tiles')
+  const item=puzzles.find(p=>p.id===id)!
+  return <div className="syntax-page"><Builder item={item} onNext={advance} last planned mode={mode} choose={choose}/></div>
 }
 
 export default function Syntax({filter}:{filter?:string}){

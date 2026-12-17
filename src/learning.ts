@@ -1,5 +1,6 @@
 import type { Lesson, Skill, Track } from './types'
 import { sqlLessons } from './sqlLinks'
+import { markPlan, validPlan, type Plan } from './planState'
 import { byTrack, deck, findLesson, lessons, steps, trackKeys } from './content'
 
 export type Rating = 'again' | 'good' | 'easy'
@@ -7,6 +8,7 @@ type Memory = { due: number; level: number }
 export type SentenceReview = Memory & { day: string }
 export interface State {
   version: 1
+  plan?:Plan
   check?: {answers:number[];day:string}
   goal: number
   name: string
@@ -56,7 +58,8 @@ export function record(s: State, now = new Date()): State {
 }
 export function assess(s: State, l: Lesson, skill: Skill, success: boolean, now = new Date()): State {
   const id = keyFor(l,skill)
-  return {...record(s, now), done: {...s.done,[id]: true}, missed: {...s.missed, [id]: !success}}
+  return markPlan({...record(s, now), done: {...s.done,[id]: true}, missed: {...s.missed, [id]: !success}},
+    'drill',id,success,localDay(now))
 }
 export function nextReview(previous:Memory|undefined, rating: Rating, now: number):Memory {
   if (rating !== 'again' && previous && previous.due > now) return previous
@@ -105,6 +108,7 @@ export function decode(text: string): State {
   const isCard = (k: string) => deck.some(c => c.id === k)
   const validDrafts = (value:unknown) => mapOf(value, v => typeof v === 'string' && v.length <= 8000, k => Boolean(findLesson(k)))
   if (s?.version !== 1 || ![3,5,8,12].includes(s.goal) || typeof s.name !== 'string' || s.name.length > 32 ||
+    (s.plan!==undefined&&!validPlan(s.plan)) ||
     (s.check!==undefined && (!Array.isArray(s.check?.answers) || s.check.answers.length!==9 ||
       !s.check.answers.every((v:unknown)=>[0,1,2].includes(v as number)) ||
       !validDay(s.check.day))) ||

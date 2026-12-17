@@ -1,4 +1,5 @@
 import type { Card } from './content'
+import { markPlan } from './planState'
 import { recallAlltag } from './content/recallAlltag'
 import { recallCode } from './content/recallCode'
 import { recallAzure } from './content/recallAzure'
@@ -57,7 +58,9 @@ export function completeRecall(state:State,id:string,independent:boolean,now=new
   // Immediate retries are for learning. Keep the ten-minute review and its original deadline.
   const pending=state.reviews[id]?.level===0&&state.reviews[id]?.due>time
   const updated=pending?state:schedule(state,id,independent?'good':'again',time)
-  if(!attempted||(once&&pending&&!previous.independent))return updated
-  const counted=once?updated:record(updated,now)
+  if(!attempted)return updated
+  const marked=markPlan(updated,'recall',id,independent,day)
+  if(once&&pending&&!previous.independent)return marked
+  const counted=once?marked:record(marked,now)
   return {...counted,recall:{...counted.recall,[id]:{day,independent}}}
 }

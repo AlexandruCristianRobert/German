@@ -20,7 +20,7 @@ function Term({card}:{card:Card}){
   </div>
 }
 
-function Prompt({card,last,onNext}:{card:Card;last:boolean;onNext:(r:Result)=>void}){
+export function RecallPrompt({card,last,onNext}:{card:Card;last:boolean;onNext:(r:Result)=>void}){
   const {set,state}=useStudy()
   const {answers,clue,parts,note,sentence}=question(card)
   const [values,write]=useState(answers.map(()=>''))
@@ -158,7 +158,7 @@ export default function Recall({cards,onExit,lesson}:{cards:Card[];onExit?:()=>v
       </div>
       <progress className="vocab-progress" value={results.length} max={round.length} aria-label="Abgeschlossene Sätze"/>
     </div>
-    <Prompt key={generation+'-'+card.id} card={card} last={results.length+1===round.length} onNext={r=>add([...results,r])}/>
+    <RecallPrompt key={generation+'-'+card.id} card={card} last={results.length+1===round.length} onNext={r=>add([...results,r])}/>
     <small>Der erste Versuch pro Ausdruck zählt zum Tagesziel. Nach einem Fehler oder mit Hilfe übst du die Karte in etwa zehn Minuten erneut.</small>
     </>:!round.length?<div className="panel"><p>Für diese Auswahl gibt es gerade keine Sätze.</p></div>:
       <section className="panel stack">

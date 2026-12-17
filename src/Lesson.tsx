@@ -103,7 +103,7 @@ function Glossary({lesson}:{lesson:Lesson}){
   </details>
 }
 
-function Exercise({lesson:l,skill,advance}:{lesson:Lesson;skill:Skill;advance:()=>void}){
+export function Exercise({lesson:l,skill,advance}:{lesson:Lesson;skill:Skill;advance:()=>void}){
   const {set}=useStudy()
   const [result,grade]=useState<boolean|null>(null)
   function answer(ok:boolean){

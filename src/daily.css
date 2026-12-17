@@ -1,0 +1,25 @@
+.round-title{display:grid;gap:8px}
+.round-intro{background:linear-gradient(120deg,#e1f4ec,#f4fbf7);border-color:#cddfda}
+.round-intro p{max-width:65ch;color:#37594f}
+.round-actions{display:flex;align-items:end;gap:18px;flex-wrap:wrap}
+.round-actions label{flex:1;max-width:320px;min-width:min(100%,225px)}
+.round-queue{padding-bottom:10px}
+.round-queue ol{list-style:none;padding:0;margin:16px 0 0}
+.round-queue li{border-top:1px solid var(--line)}
+.round-queue button{width:100%;text-align:left;gap:16px;padding:16px 0}
+.round-queue .tile{display:grid;width:48px;height:48px;border-radius:12px}
+.round-queue button:is(:hover,:focus-visible) strong,.round-queue button>svg{color:var(--green)}
+.round-queue strong{display:block;font-size:1.04rem}
+.round-reason{font-size:.875rem;gap:5px;color:var(--muted)}
+.round-reason svg{width:17px;height:17px}
+.round-reason.ok{color:var(--green)}
+.round-reason.practice{color:#874411}
+@media(max-width:640px){
+  .round-actions{display:grid;gap:12px}
+  .round-actions label,.round-actions .primary{max-width:none;width:100%}
+  .round-queue button{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px}
+  .round-queue .tile,.round-queue button>svg{grid-row:1/3}
+  .round-queue button>svg{grid-column:3;width:18px}
+  .round-queue .tile{height:36px;width:36px;grid-column:1}
+  .round-reason{grid-column:2}
+}

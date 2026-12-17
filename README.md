@@ -4,6 +4,8 @@
 
 Sprachwerk helps a returning B2 speaker practice real conversations, technical work and precise German. The interface and exercises are in German. English vocabulary cues let you practice in both directions.
 
+Start **Deine Tagesrunde** on **Heute** to work toward the remaining daily goal. It balances due words, sentence building and speaking reviews with previous mistakes, results from the B2 check and unfinished or new lessons. Preview a different track without changing your defaults. Starting saves the queue for the local calendar day. You can skip, resume, switch tracks while keeping finished items or retry difficult tasks. A completed daily goal unlocks a voluntary three-task preview if you haven't started a round yet.
+
 ## Your first session
 
 1. Open **Heute** and choose **Lektion starten**. Read a neighborhood invitation, listen for a changed meeting place and write a reply.
