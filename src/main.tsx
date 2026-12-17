@@ -20,6 +20,7 @@ import './styles.css'
 const Tutor=import.meta.env.DEV?lazy(()=>import('./Tutor')):null
 const Syntax=lazy(()=>import('./Syntax'))
 const SqlLab=lazy(()=>import('./SqlLab'))
+const Shadow=lazy(()=>import('./Shadow'))
 const routes=[
   {id:'home',label:'Heute',Icon:House},
   {id:'courses',label:'Lektionen',Icon:BookOpen},
@@ -36,6 +37,7 @@ function Page({path}:{path:string}){
   if(section==='syntax')return <Suspense fallback={<main>Satzbau wird geladen …</main>}><Syntax filter={id}/></Suspense>
   if(section==='workshop')return <Workshop/>
   if(section==='sql')return <Suspense fallback={<main>SQL-Labor wird geladen …</main>}><SqlLab exercise={id}/></Suspense>
+  if(section==='shadow')return <Suspense fallback={<main>Sprechtraining wird geladen …</main>}><Shadow start={id} topic={option}/></Suspense>
   if(section==='pipelines')return <Pipelines/>
   if(section==='dictation')return <Dictation lessonId={id}/>
   if(section==='courses')return <Courses track={track}/>
@@ -52,7 +54,7 @@ const route=()=>location.hash.slice(1)||'home'
 function App(){
   const [path,setPath]=useState(route)
   const section=path.split('/')[0]
-  const active=['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','sql'].includes(section)?'courses':section
+  const active=['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','sql','shadow'].includes(section)?'courses':section
   useEffect(()=>{
     function navigate(){setPath(route());window.scrollTo(0,0)}
     window.addEventListener('hashchange',navigate)

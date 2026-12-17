@@ -13,6 +13,15 @@ export function SyntaxLink({track}:{track?:Track}){
     <ChevronRight/>
   </a>
 }
+export function ShadowLink({track}:{track?:Track}){
+  const {state,now}=useStudy()
+  const due=Object.entries(state.shadow??{}).filter(([id,m])=>(!track||id.startsWith(track+'-'))&&m.due<=now.getTime()).length
+  return <a className="activity-link row" href={'#shadow/'+(track??'mix')}>
+    <span className="row tile alltag"><Mic/></span>
+    <div className="grow"><strong>Sprechtraining</strong><p className="muted">{due?due+' zur Wiederholung · ':''}Hör zu, sprich nach und vergleiche.</p></div>
+    <ChevronRight/>
+  </a>
+}
 export function SqlLink(){
   return <a className="activity-link row" href="#sql">
     <span className="row tile code"><Braces/></span>

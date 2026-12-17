@@ -117,7 +117,7 @@ test('public app has no tutor and plays downloaded German audio after disconnect
   await expect.poll(()=>page.locator('audio').evaluate((audio:HTMLAudioElement)=>audio.duration)).toBeGreaterThan(1)
   await page.locator('audio').evaluate((audio:HTMLAudioElement)=>{audio.currentTime=2})
   await expect.poll(()=>page.locator('audio').evaluate((audio:HTMLAudioElement)=>audio.currentTime)).toBeGreaterThan(1)
-  const files=lessons.flatMap(l=>['listening','reading','speaking',...l.words.map((_,i)=>'word-'+i)].map(key=>l.id+'-'+key+'.mp3'))
+  const files=lessons.flatMap(l=>['listening','reading','speaking','shadow-0','shadow-1','shadow-2',...l.words.map((_,i)=>'word-'+i)].map(key=>l.id+'-'+key+'.mp3'))
   const failures=await page.evaluate(async list=>{
     const ctx=new OfflineAudioContext(1,22050,22050)
     const errors:string[]=[]
@@ -126,7 +126,7 @@ test('public app has no tutor and plays downloaded German audio after disconnect
       try{
         const clip=await fetch('./audio/'+file)
         const buffer=await ctx.decodeAudioData(await clip.arrayBuffer())
-        const minimum=file.includes('-word-')?0.25:3
+        const minimum=file.includes('-word-')?0.25:file.includes('-shadow-')?0.8:3
         if(buffer.duration<minimum||!buffer.getChannelData(0).some(sample=>Math.abs(sample)>.02))errors.push(file)
       }catch{errors.push(file)}
     }

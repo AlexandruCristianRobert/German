@@ -6,7 +6,7 @@ import { checkItems, results } from '../src/check'
 import { initial, decode } from '../src/learning'
 
 test('all recordings are present and have a nontrivial MPEG audio payload',()=>{
-  const names = lessons.flatMap(l=>['listening','speaking','reading',...l.words.map((_,i)=>'word-'+i)].map(part=>l.id+'-'+part+'.mp3'))
+  const names = lessons.flatMap(l=>['listening','speaking','reading','shadow-0','shadow-1','shadow-2',...l.words.map((_,i)=>'word-'+i)].map(part=>l.id+'-'+part+'.mp3'))
   assert.deepEqual(readdirSync('public/audio').filter(n=>n.endsWith('.mp3')).sort(),names.sort())
   for(const name of names){
     const file=readFileSync('public/audio/'+name)

@@ -90,6 +90,7 @@ function Production({lesson:l,speaking,answer}:{lesson:Lesson;speaking:boolean;a
         <p role="status">{good?'Alle Punkte erfüllt.':'Im Fortschritt kannst du diese Aufgabe erneut üben.'}</p>}
     </div>}
     {localTutor&&<a onClick={keepVersion} href={'#tutor/'+(speaking?'role':'writing')+'/'+l.id} className="text-button"><MessagesSquare/>{speaking?'Rollenspiel mit KI':'Text mit KI besprechen'}</a>}
+    {speaking&&<a className="text-button" href={'#shadow/'+l.id}>Sprechtraining zur Lektion</a>}
   </div>
 }
 

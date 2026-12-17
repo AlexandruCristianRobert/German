@@ -19,6 +19,7 @@ export interface State {
   writingOriginals?: Record<string, string>
   reviews: Record<string, Memory>
   syntax?: Record<string, SentenceReview>
+  shadow?: Record<string, SentenceReview>
   sql?: Record<string, {query:string;day?:string}>
   bookmarks: Record<string, boolean>
 }
@@ -112,6 +113,7 @@ export function decode(text: string): State {
     !validDrafts(s.drafts) || (s.writingOriginals!==undefined&&!validDrafts(s.writingOriginals)) ||
     !mapOf(s.bookmarks, isBool, isCard) ||
     (s.syntax!==undefined && !mapOf(s.syntax,v=>validReview(v) && validDay((v as SentenceReview).day),k=>!!findLesson(k))) ||
+    (s.shadow!==undefined && !mapOf(s.shadow,v=>validReview(v) && validDay((v as SentenceReview).day),k=>!!findLesson(k))) ||
     (s.sql!==undefined && !mapOf(s.sql,validSql,k=>Object.hasOwn(sqlLessons,k))) ||
     !mapOf(s.reviews,validReview,isCard)) throw new Error('Ungültige Sicherung')
   return s

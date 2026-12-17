@@ -15,6 +15,10 @@ A lesson counts one exercise per step. A standalone vocabulary session counts ea
 
 ## Learning paths
 
+**Sprechtraining** offers 39 three-sentence scenarios. Choose **Alle mit Pausen** to hear a sentence and repeat it aloud in the gap. Turn off the transcript, change speed or play an individual sentence. Stress marks are coaching suggestions for your own delivery. The voice examples are synthetic.
+
+The optional recorder holds one take per sentence in memory for this topic. Choose **Vorbild und Aufnahme** to hear the example and your own voice in sequence. Your recordings stay in the tab and are discarded on leaving the topic. No recording is sent to the tutor. You assess your own pronunciation. Answer the follow-up prompt in your own words and rate your fluency to schedule another practice session. Each topic counts once per day.
+
 **Satzbau** offers one sentence per lesson. Arrange German phrases, or finish the same sentence from memory using an English cue. Sample answers and hints explain why a particular order works. Free writing is compared with authored examples, so other correct phrasings may differ. Try them with the local tutor. Difficult sentences return after ten minutes. Each sentence counts once per day and its schedule is included in backups.
 
 Take **B2-Kurzcheck** for a nine-question warm-up with targeted practice suggestions. **Diktat** compares your transcript with a recording and distinguishes omissions from spelling and capitalization. **Code-Werkstatt** has five guided repair exercises with test cases and a German review task. **Pipeline-Labor** simulates four Azure Pipelines challenges with YAML previews and 21 test cases.

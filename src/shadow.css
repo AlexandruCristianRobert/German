@@ -1,0 +1,52 @@
+.shadow .panel>div>label.row{gap:9px;display:flex}
+.shadow label.row select{min-width:94px;padding:8px 10px;width:auto}
+.shadow h2 svg,.shadow-tip svg{color:var(--green)}
+.shadow-stage{
+  border-radius:17px;padding:22px 24px;color:white;background:#0d524b;
+  display:grid;gap:15px;position:relative
+}
+.shadow-repeat{background:#244465}
+.shadow-stage progress{
+  width:100%;height:7px;appearance:none;border:0;border-radius:20px;overflow:hidden;
+  color:#90f0c9;background:#ffffff42;accent-color:#90f0c9
+}
+.shadow-stage progress::-webkit-progress-bar{background:transparent}
+.shadow-stage progress::-moz-progress-bar{background:#90f0c9}
+.shadow-stage progress::-webkit-progress-value{background:#90f0c9}
+.shadow-repeat progress::-webkit-progress-value{background:var(--gold)}
+.shadow-repeat progress::-moz-progress-bar{background:var(--gold)}
+.shadow-time{color:var(--gold);font-variant-numeric:tabular-nums}
+.shadow-player{justify-content:space-between}
+.shadow-stage .primary{color:#0d524b;background:#e1f4ec}
+.shadow-stage .text-button{color:white;min-height:44px}
+.shadow-stage :focus-visible{outline-color:var(--gold)}
+.shadow-lines.stack{gap:9px}
+.shadow-line{
+  padding:15px;border-radius:13px;border:1px solid var(--line);font-size:1.09rem;
+  text-align:left;gap:14px;min-height:62px;line-height:1.6
+}
+.shadow-line[aria-pressed=true]{background:#eef9f4;border-color:#0d7665}
+.shadow-line>span:first-child{
+  width:29px;height:29px;display:grid;place-items:center;flex:none;
+  background:#edf2f2;border-radius:50%;font-weight:700;font-size:.95rem
+}
+.shadow-line[aria-pressed=true]>span:first-child{background:var(--green);color:white}
+.shadow-line mark{background:var(--gold);color:var(--ink);border-radius:3px;padding:1px 3px}
+.shadow-line svg{color:var(--green)}
+.shadow-tip{align-items:flex-start}
+.shadow-tip svg{margin-top:3px}
+.shadow-recorder .text-button{min-height:42px}
+.shadow-recorder.stack{gap:12px}
+.shadow :is(button,a,summary){scroll-margin-block:110px}
+@media(hover:hover){
+  .shadow-line:not(:disabled):hover{border-color:var(--green)}
+  .shadow-stage .primary:not(:disabled):hover{background:white}
+}
+@media(max-width:600px){
+  .shadow.stack,.shadow .panel.stack{gap:15px}
+  .shadow .panel{padding:18px}
+  .shadow-stage,.shadow-recorder.soft{padding:15px}
+  .shadow-line{padding:12px 10px;font-size:1rem;gap:9px}
+  .shadow-player .primary,.shadow-recorder .primary,.shadow-recorder .secondary{width:100%}
+  .shadow-player{justify-content:center;gap:4px}
+}
