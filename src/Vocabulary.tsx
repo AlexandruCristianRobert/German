@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowLeftRight, ArrowUpRight, Check, ChevronDown, Layers, Search } from 'lucide-react'
-import { deck, trackKeys, tracks, type Card } from './content'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowLeftRight, ArrowUpRight, Check, ChevronDown, Layers, PencilLine, Search } from 'lucide-react'
+import { GermanKeys } from './GermanKeys'
+import { deck, findLesson, trackKeys, tracks, type Card } from './content'
 import { dueCards, localDay, normalize, record, schedule, type Rating, type State } from './learning'
 import { Speaker } from './Media'
 import { useStudy } from './store'
 import { SaveWord } from './ui'
 import './vocabulary.css'
+
+const Recall=lazy(()=>import('./Recall'))
 
 function Pronunciation({card}: {card: Card}) {
   return <Speaker key={card.id} file={card.lesson.id+'-word-'+card.index} text={card.de}/>
@@ -36,6 +39,7 @@ function Practice({cards,onFinish,standalone}: RoundProps & {standalone?: boolea
   const [reverse,reverseDirection] = useState(false)
   const [attempt,write] = useState('')
   const prompt = useRef<HTMLHeadingElement>(null)
+  const editor=useRef<HTMLInputElement>(null)
   const card = cards[index]
   const Heading = standalone ? 'h2' : 'h3'
   useEffect(() => {
@@ -92,9 +96,10 @@ function Practice({cards,onFinish,standalone}: RoundProps & {standalone?: boolea
           </button>)}
       </div>
     </div> : <form className="vocab-answer" onSubmit={e => { e.preventDefault(); show(true) }}>
-      <input placeholder="Deine Antwort (optional)" aria-label="Deine Antwort (optional)" autoComplete="off"
+      <input ref={editor} placeholder="Deine Antwort (optional)" aria-label="Deine Antwort (optional)" autoComplete="off"
         spellCheck={false} maxLength={240} value={attempt} onChange={e => write(e.target.value)}/>
       <button className="primary" type="submit">Antwort zeigen</button>
+      {!reverse&&<GermanKeys editor={editor} change={write}/>}
     </form>}
   </section>
 }
@@ -106,12 +111,12 @@ function whenDue(due: number, now: Date) {
   return date.toLocaleDateString('de-DE',{day:'numeric', month:'short'})
 }
 
-function ListWord({card,onStart}: {card: Card; onStart: () => void}) {
+function ListWord({card,onStart,onContext}: {card: Card; onStart: () => void;onContext:()=>void}) {
   const {state,now} = useStudy()
   const [expanded,toggle] = useState(false)
   const due = state.reviews[card.id]?.due
   return <li className="vocab-item" aria-label={card.de}>
-    <button className="vocab-entry" type="button" aria-expanded={expanded} onClick={() => toggle(!expanded)}>
+    <button id={'entry-'+card.id} className="vocab-entry" type="button" aria-expanded={expanded} onClick={() => toggle(!expanded)}>
       <span className="vocab-name"><strong>{card.de}</strong><span lang="en" className="muted">{card.en}</span></span>
       <span className={due <= now.getTime() ? 'vocab-due' : 'muted'}>{due == null ? 'Neu' : whenDue(due,now)}</span>
       <ChevronDown size={18} aria-hidden="true"/>
@@ -124,6 +129,7 @@ function ListWord({card,onStart}: {card: Card; onStart: () => void}) {
         <div className="row">
           <Pronunciation card={card}/>
           <button type="button" className="secondary" onClick={onStart}>Karte üben</button>
+          <button type="button" className="secondary" onClick={onContext}>Im Satz üben</button>
         </div>
       </div>
     </div>}
@@ -139,16 +145,34 @@ const searchable = deck.map(card => {
 })
 const numberOf = (n: number) => n === 1 ? '1 Karte' : n+' Karten'
 
-export function Vocabulary({filter}: {filter: string}) {
+export function Vocabulary({filter,scope}: {filter: string;scope?:string}) {
   const {state,now} = useStudy()
   const [query,search] = useState('')
   const [track,chooseTrack] = useState('all')
   const [status,chooseStatus] = useState<Filter>('all')
   const [limit,showMore] = useState(24)
   const [session,start] = useState<Card[]>(() => filter === 'due' ? dueCards(state,now.getTime()) : [])
+  const [context,launch]=useState<Card[]|null>(null)
+  const previous=useRef('recall-start')
+  function practice(cards:Card[],entry?:Card){
+    previous.current=entry?'entry-'+entry.id:'recall-start'
+    launch(cards)
+  }
   const [finished,finish] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { if (session.length || finished) heading.current?.focus() }, [session,finished])
+
+  if(filter==='context'||context){
+    const subset=scope==='due'?dueCards(state,now.getTime()):scope==='saved'?deck.filter(c=>state.bookmarks[c.id]):
+      scope&&scope!=='mix'?deck.filter(c=>c.lesson.id===scope||c.id===scope||c.lesson.track===scope):deck
+    return <Suspense fallback={<main>Wörter im Satz werden geladen …</main>}>
+      <Recall cards={context?context.filter(c=>status==='saved'?state.bookmarks[c.id]:status!=='due'||state.reviews[c.id]?.due<=now.getTime()):subset}
+        lesson={findLesson(scope??'')?.id} onExit={context?()=>{
+        launch(null)
+        requestAnimationFrame(()=>(document.getElementById(previous.current)??heading.current)?.focus())
+      }:undefined}/>
+    </Suspense>
+  }
 
   if (session.length) {
     const repeat = session.filter(c => state.reviews[c.id]?.level === 0).length
@@ -189,13 +213,15 @@ export function Vocabulary({filter}: {filter: string}) {
   return <main className="narrow stack vocab-index">
     <div className="vocab-line">
       <div>
-        <h1>Wortschatz</h1>
+        <h1 ref={heading} tabIndex={-1}>Wortschatz</h1>
         <p className="muted">{reviewed} von {deck.length} Karten geübt</p>
       </div>
-      {visible.length > 0 && <button className="primary" type="button"
+      {visible.length > 0 && <div className="row wrap">
+        <button id="recall-start" className="secondary" onClick={()=>practice(visible)}><PencilLine/>Wörter im Satz</button>
+        <button className="primary" type="button"
         onClick={() => start(batch.length ? batch : [...visible].sort(byTime).slice(0,6))}>
         <Layers size={19} aria-hidden="true"/>{batch.length ? numberOf(batch.length)+' üben' : 'Vorzeitig üben'}
-      </button>}
+      </button></div>}
     </div>
     <div className="panel vocab-box">
       <div className="vocab-tools">
@@ -216,7 +242,7 @@ export function Vocabulary({filter}: {filter: string}) {
       </div>
       {visible.length ? <>
         <ul className="vocab-list">
-          {visible.slice(0,limit).map(card => <ListWord key={card.id} card={card} onStart={() => start([card])}/>)}
+          {visible.slice(0,limit).map(card => <ListWord key={card.id} card={card} onStart={() => start([card])} onContext={()=>practice([card],card)}/> )}
         </ul>
         {limit < visible.length && <button type="button" className="secondary vocab-more"
           onClick={() => showMore(limit+24)}>Weitere Karten anzeigen <ChevronDown size={17}/></button>}

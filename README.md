@@ -15,6 +15,10 @@ A lesson counts one exercise per step. A standalone vocabulary session counts ea
 
 ## Learning paths
 
+**Wörter im Satz** turns each of the 234 vocabulary cards into a new sentence. Enter the expression with the right endings and capitalization. Separable verbs can have two gaps. Choose **Grundform zeigen** to hear the vocabulary item. Each exercise checks a specific expression. Other phrasings may also be valid German.
+
+Launch a six-sentence round from **Heute**, practice the words of one lesson or use the topic, search and bookmark filters in **Wortschatz**. Due cards come first. The first submitted attempt per expression each day counts toward your goal. Mistakes and hints bring the card back in about ten minutes. Viewing a solution without trying schedules a review but earns no credit. **Schwierige Formen wiederholen** gives you an immediate second try while keeping the later review.
+
 **Sprechtraining** offers 39 three-sentence scenarios. Choose **Alle mit Pausen** to hear a sentence and repeat it aloud in the gap. Turn off the transcript, change speed or play an individual sentence. Stress marks are coaching suggestions for your own delivery. The voice examples are synthetic.
 
 The optional recorder holds one take per sentence in memory for this topic. Choose **Vorbild und Aufnahme** to hear the example and your own voice in sequence. Your recordings stay in the tab and are discarded on leaving the topic. No recording is sent to the tutor. You assess your own pronunciation. Answer the follow-up prompt in your own words and rate your fluency to schedule another practice session. Each topic counts once per day.

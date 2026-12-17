@@ -62,6 +62,8 @@
 .vocab-attempt strong { display: block; }
 .vocab-answer { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; margin-top: 20px; }
 .vocab-answer input { width: 100%; min-width: 0; }
+.vocab-answer .german-keys { grid-column:1/-1; width:100%; }
+.vocab-index h1:focus{outline:none}
 .vocab-question { margin: 22px 0 12px; text-align: center; font-weight: 600; }
 .vocab-ratings { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
 .vocab-ratings button { flex-direction: column; padding: 13px 4px; gap: 4px; line-height: 1.2; }

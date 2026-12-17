@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, Clock3, Flame, Layers, RotateCw, Sun, Target } from 'lucide-react'
+import { ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, Clock3, Flame, Layers, PencilLine, RotateCw, Sun, Target } from 'lucide-react'
 import { useState } from 'react'
 import { byTrack, steps, trackKeys, tracks } from './content'
 import { complete, dayCard, dueCards, finished, localDay, offset, recommended, streak } from './learning'
@@ -107,6 +107,7 @@ export function Home(){
         <DailyWord/>
         <div className="panel recap">
           <a className="row" href={due?'#words/due':'#words'}><Layers/>Karteikarten <span>{due} fällig</span><ChevronRight/></a>
+          <a className="row" href={'#words/context/'+state.focus}><PencilLine/>Wörter im Satz <span>{Object.keys(state.recall??{}).length} geübt</span><ChevronRight/></a>
           <a className="row" href="#progress"><RotateCw/>Fehler üben <span>{missed}</span><ChevronRight/></a>
         </div>
       </aside>

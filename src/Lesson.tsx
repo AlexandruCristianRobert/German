@@ -137,6 +137,7 @@ function Exercise({lesson:l,skill,advance}:{lesson:Lesson;skill:Skill;advance:()
     </>}
     {(skill==='writing'||skill==='speaking')&&<Production speaking={skill==='speaking'} lesson={l} answer={answer}/>}
     {skill==='words'&&(result===null?<WordRound cards={deck.filter(c=>c.lesson.id===l.id)} onFinish={()=>answer(true)}/>:<p>Die Wiederholungen sind eingeplant.</p>)}
+    {skill==='words'&&<a href={'#words/context/'+l.id} className="text-button">Diese Wörter im Satz üben</a>}
     {result!==null&&<div className="row wrap next"><button className="primary" onClick={advance}>Weiter <ArrowRight/></button></div>}
   </div>
 }

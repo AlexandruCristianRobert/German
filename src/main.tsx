@@ -7,8 +7,6 @@ import type { Skill, Track } from './types'
 import { localTutor } from './ui'
 import { Home } from './Home'
 import { Checkup } from './Checkup'
-import { Workshop } from './Workshop'
-import { Pipelines } from './Pipelines'
 import { Dictation } from './Dictation'
 import { Courses } from './Courses'
 import { LessonView } from './Lesson'
@@ -21,6 +19,8 @@ const Tutor=import.meta.env.DEV?lazy(()=>import('./Tutor')):null
 const Syntax=lazy(()=>import('./Syntax'))
 const SqlLab=lazy(()=>import('./SqlLab'))
 const Shadow=lazy(()=>import('./Shadow'))
+const Pipelines=lazy(()=>import('./Pipelines').then(m=>({default:m.Pipelines})))
+const Workshop=lazy(()=>import('./Workshop').then(m=>({default:m.Workshop})))
 const routes=[
   {id:'home',label:'Heute',Icon:House},
   {id:'courses',label:'Lektionen',Icon:BookOpen},
@@ -35,16 +35,16 @@ function Page({path}:{path:string}){
   const track=trackKeys.includes(filter)?filter:undefined
   if(section==='check')return <Checkup/>
   if(section==='syntax')return <Suspense fallback={<main>Satzbau wird geladen …</main>}><Syntax filter={id}/></Suspense>
-  if(section==='workshop')return <Workshop/>
+  if(section==='workshop')return <Suspense fallback={<main>Code-Werkstatt wird geladen …</main>}><Workshop/></Suspense>
   if(section==='sql')return <Suspense fallback={<main>SQL-Labor wird geladen …</main>}><SqlLab exercise={id}/></Suspense>
   if(section==='shadow')return <Suspense fallback={<main>Sprechtraining wird geladen …</main>}><Shadow start={id} topic={option}/></Suspense>
-  if(section==='pipelines')return <Pipelines/>
+  if(section==='pipelines')return <Suspense fallback={<main>Pipeline-Labor wird geladen …</main>}><Pipelines/></Suspense>
   if(section==='dictation')return <Dictation lessonId={id}/>
   if(section==='courses')return <Courses track={track}/>
   if(section==='practice'&&Object.hasOwn(skills,id))return <Courses skill={id as Skill} track={track}/>
   if(section==='lesson'&&lesson)return <LessonView lesson={lesson} resume={steps(lesson).find(k=>k===option)}/>
   if(section==='drill'&&lesson&&steps(lesson).includes(option as Skill))return <LessonView lesson={lesson} only={option as Skill}/>
-  if(section==='words')return <Vocabulary filter={id||''}/>
+  if(section==='words')return <Vocabulary filter={id||''} scope={option}/>
   if(section==='progress')return <Progress/>
   if(section==='settings')return <Settings/>
   if(section==='tutor'&&localTutor&&Tutor)return <Suspense fallback={<main>KI-Tutor wird geladen …</main>}><Tutor lesson={option} mode={id} sqlId={sqlId}/></Suspense>

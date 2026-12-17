@@ -1,0 +1,25 @@
+.recall .vocab-progress{margin-bottom:0}
+.recall-panel h2{margin-top:5px;font-size:clamp(1.45rem,3vw,1.9rem)}
+.recall-panel h2:focus,.recall h2[tabindex]:focus{outline:none}
+.recall-panel .text-button{min-height:44px}
+.recall-panel .german-keys{width:100%}
+.recall-tip{padding:7px 15px;border-radius:12px;background:var(--mint);color:var(--green)}
+.recall-sentence{padding:24px 23px;font-size:clamp(1.12rem,2.1vw,1.35rem);line-height:2.6;background:#eef5f4;border-radius:16px}
+.recall-sentence input:not([type=checkbox]){border:1px solid #79988d;border-bottom:3px solid var(--green);line-height:1.35;text-align:center;padding:8px;max-width:100%;margin-inline:2px;box-sizing:border-box;font-size:1.06rem;font-weight:600;vertical-align:baseline}
+.recall-sentence input[aria-invalid=true]:not([type=checkbox]){border-color:#a03915}
+.recall-sentence input:focus{outline:3px solid #1977dd;outline-offset:2px}
+.recall-panel .warning p+p{margin-top:8px}
+.recall-solution{font-size:1.2rem;line-height:1.7}
+.recall-solution strong{text-decoration:underline;text-underline-offset:4px}
+.recall-summary{padding:0;margin:0}
+.recall-summary li{padding:10px 0}
+.recall-summary li+li{border-top:1px solid var(--line)}
+.recall-summary li>svg{color:var(--green);width:20px}
+.recall button,.recall input,.recall summary{scroll-margin-block:110px}
+@media(max-width:550px){
+  .recall-panel.panel{padding:17px}
+  .recall.stack,.recall-panel.stack{gap:15px}
+  .recall-sentence{line-height:2.15;padding:15px}
+  .recall-sentence input:not([type=checkbox]){margin:4px 0}
+  .recall-panel .primary{width:100%}
+}
