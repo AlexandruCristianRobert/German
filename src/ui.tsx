@@ -1,9 +1,18 @@
-import { BookOpen, Braces, Headphones, Languages, Mic, NotebookPen, SpellCheck, Bookmark, GitBranch, CodeXml, AudioLines, ChevronRight } from 'lucide-react'
+import { BookOpen, Braces, Headphones, Languages, Mic, NotebookPen, SpellCheck, Bookmark, GitBranch, CodeXml, AudioLines, ChevronRight, Blocks } from 'lucide-react'
 import type { Skill, Track } from './types'
 import { type Card, skills } from './content'
 import { useStudy } from './store'
 
 export const localTutor = import.meta.env.DEV && location.hostname === '127.0.0.1'
+export function SyntaxLink({track}:{track?:Track}){
+  const {state,now}=useStudy()
+  const due=Object.entries(state.syntax??{}).filter(([id,m])=>(!track||id.startsWith(track+'-'))&&m.due<=now.getTime()).length
+  return <a className="activity-link row" href={track?'#syntax/'+track:'#syntax/mix'}>
+    <span className="row tile code"><Blocks/></span>
+    <div className="grow"><strong>Satzbau</strong><p className="muted">{due?due+' zur Wiederholung · ':''}Ordne Satzteile oder formuliere selbst.</p></div>
+    <ChevronRight/>
+  </a>
+}
 const workshops = {
   alltag: {icon:AudioLines,title:'Diktat',label:'Hör zu und vergleiche Wort für Wort.',link:'dictation'},
   code: {icon:CodeXml,title:'Code-Werkstatt',label:'Behebe Fehler und prüfe deine Lösung.',link:'workshop'},

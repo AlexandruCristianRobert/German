@@ -6,8 +6,7 @@
 .dict-caption { margin-bottom: 8px; }
 .dict-caption label { font-weight: 700; }
 .dictation textarea { line-height: 1.65; }
-.dict-letters { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 5px; max-width: 324px; margin: 3px 0 9px; }
-.dict-letters .secondary { width: 100%; padding: 4px; min-height: 37px; border-radius: 9px; }
+.dictation .german-keys{margin:3px 0 9px}
 .dictation details p { line-height: 1.7; }
 .dict-hints { display: flex; flex-wrap: wrap; gap: 10px 38px; padding-left: 22px; margin-bottom: 0; }
 .dict-hints li { padding-left: 2px; }

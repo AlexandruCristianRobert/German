@@ -18,6 +18,7 @@ import '@fontsource-variable/dm-sans'
 import './styles.css'
 
 const Tutor=import.meta.env.DEV?lazy(()=>import('./Tutor')):null
+const Syntax=lazy(()=>import('./Syntax'))
 const routes=[
   {id:'home',label:'Heute',Icon:House},
   {id:'courses',label:'Lektionen',Icon:BookOpen},
@@ -31,6 +32,7 @@ function Page({path}:{path:string}){
   const filter=(section==='courses'?id:option) as Track
   const track=trackKeys.includes(filter)?filter:undefined
   if(section==='check')return <Checkup/>
+  if(section==='syntax')return <Suspense fallback={<main>Satzbau wird geladen …</main>}><Syntax filter={id}/></Suspense>
   if(section==='workshop')return <Workshop/>
   if(section==='pipelines')return <Pipelines/>
   if(section==='dictation')return <Dictation lessonId={id}/>
@@ -48,7 +50,7 @@ const route=()=>location.hash.slice(1)||'home'
 function App(){
   const [path,setPath]=useState(route)
   const section=path.split('/')[0]
-  const active=['lesson','drill','practice','check','pipelines','workshop','dictation'].includes(section)?'courses':section
+  const active=['lesson','drill','practice','check','pipelines','workshop','dictation','syntax'].includes(section)?'courses':section
   useEffect(()=>{
     function navigate(){setPath(route());window.scrollTo(0,0)}
     window.addEventListener('hashchange',navigate)

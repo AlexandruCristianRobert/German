@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { GermanKeys } from './GermanKeys'
 import { ArrowRight, Check, ChevronLeft, CircleCheck, Info, Lightbulb, MessagesSquare, RotateCcw } from 'lucide-react'
 import { deck, skills, steps, tracks } from './content'
 import type { Lesson, Prompt, Quiz, Skill } from './types'
@@ -38,13 +39,15 @@ function Choice({quiz,answer}:{quiz:Quiz;answer:Answer}){
   </div>
 }
 function Grammar({item,answer}:{item:Lesson['grammar'];answer:Answer}){
+  const editor=useRef<HTMLInputElement>(null)
   const [text,change]=useState('')
   const [graded,grade]=useState(false)
   const [before,after]=item.sentence.split('___')
   const ok=accepted(text,item.answers)
   return <form className="stack" onSubmit={e=>{e.preventDefault();if(!graded&&text.trim()){grade(true);answer(ok)}}}>
     <h3>Ergänze die Lücke.</h3>
-    <div className="sentence soft">{before}<input autoComplete="off" autoCapitalize="off" spellCheck={false} aria-label="Lücke" value={text} onChange={e=>change(e.target.value)} disabled={graded}/>{after}</div>
+    <div className="sentence soft">{before}<input ref={editor} autoComplete="off" autoCapitalize="off" spellCheck={false} aria-label="Lücke" value={text} onChange={e=>change(e.target.value)} disabled={graded}/>{after}</div>
+    {!graded&&<GermanKeys editor={editor} change={change}/>}
     <details><summary>Hinweis</summary><p>{item.hint}</p></details>
     {graded?<Feedback ok={ok} why={item.why} solution={item.answers.join(' / ')}/>:<button className="primary" disabled={!text.trim()}>Prüfen</button>}
   </form>
@@ -53,6 +56,8 @@ function Grammar({item,answer}:{item:Lesson['grammar'];answer:Answer}){
 function Production({lesson:l,speaking,answer}:{lesson:Lesson;speaking:boolean;answer:Answer}){
   const {state,set}=useStudy()
   const item:Prompt=speaking?l.speaking:l.writing
+  const editor=useRef<HTMLTextAreaElement>(null)
+  const write=(value:string)=>set(s=>({...s,drafts:{...s.drafts,[l.id]:value}}))
   const draft=state.drafts[l.id]||''
   const [review,toggle]=useState(false)
   const [sent,submit]=useState(false)
@@ -63,8 +68,9 @@ function Production({lesson:l,speaking,answer}:{lesson:Lesson;speaking:boolean;a
   return <div className="stack">
     <p className="task">{item.task}</p>
     {speaking?<Recorder/>:<>
-      <textarea rows={7} placeholder="Schreib deine Antwort hier …" aria-label="Dein Text" maxLength={8000} value={draft} disabled={sent}
-        onChange={e=>{const value=e.target.value;set(s=>({...s,drafts:{...s.drafts,[l.id]:value}}))}}/>
+      <textarea ref={editor} rows={7} placeholder="Schreib deine Antwort hier …" aria-label="Dein Text" maxLength={8000} value={draft} disabled={sent}
+        onChange={e=>write(e.target.value)}/>
+      {!sent&&<GermanKeys editor={editor} change={write}/>}
       <small>{count} {count===1?'Wort':'Wörter'} · Entwurf in diesem Browser</small>
     </>}
     {!review?<button className="primary" disabled={!speaking&&!draft.trim()} onClick={()=>toggle(true)}>{speaking?'Ich habe laut geantwortet':'Mit Beispiel vergleichen'}</button>:
@@ -115,7 +121,10 @@ function Exercise({lesson:l,skill,advance}:{lesson:Lesson;skill:Skill;advance:()
       <Choice quiz={l.listen} answer={answer}/>
       <a href={'#dictation/'+l.id} className="text-button">Diese Nachricht als Diktat üben</a>
     </>}
-    {skill==='grammar'&&<Grammar item={l.grammar} answer={answer}/>}
+    {skill==='grammar'&&<>
+      <Grammar item={l.grammar} answer={answer}/>
+      <a className="text-button" href={'#syntax/'+l.id}>Satzbau zur Lektion üben</a>
+    </>}
     {skill==='lab'&&l.lab&&<>
       <pre tabIndex={0}><code>{l.lab.code}</code></pre>
       <Choice quiz={l.lab} answer={answer}/>

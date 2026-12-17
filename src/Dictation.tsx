@@ -4,6 +4,7 @@ import { byTrack, findLesson, trackKeys, tracks } from './content'
 import { compareDictation, createReviewTracker, wordCount, type Correction } from './dictationLogic'
 import { recommended, record } from './learning'
 import { Player } from './Media'
+import { GermanKeys } from './GermanKeys'
 import { useStudy } from './store'
 import type { Lesson, Track } from './types'
 import './dictation.css'
@@ -66,13 +67,6 @@ function Attempt({lesson}: {lesson: Lesson}) {
     editor.current?.focus()
     editor.current?.setSelectionRange(error.start,error.end)
   }
-  function insert(letter: string) {
-    const box = editor.current
-    if (!box || (text.length >= box.maxLength && box.selectionStart === box.selectionEnd)) return
-    box.setRangeText(letter,box.selectionStart,box.selectionEnd,'end')
-    change(box.value)
-    box.focus()
-  }
   function restart() {
     change('')
     review(false)
@@ -99,10 +93,7 @@ function Attempt({lesson}: {lesson: Lesson}) {
         <textarea id="dict-text" ref={editor} value={text} onChange={e => change(e.target.value)}
           rows={6} maxLength={2400} autoCapitalize="off" autoCorrect="off" spellCheck={false}
           aria-describedby="dict-note" placeholder="Schreib mit, was du hörst …"/>
-        <div className="dict-letters" role="group" aria-label="Deutsche Sonderzeichen">
-          {[...'äöüßÄÖÜ'].map(letter => <button key={letter} type="button" className="secondary"
-            aria-label={letter+' einfügen'} onClick={() => insert(letter)}>{letter}</button>)}
-        </div>
+        <GermanKeys editor={editor} change={change}/>
         <small id="dict-note">Satzzeichen und zusätzliche Leerzeichen sind egal. Achte auf Groß- und Kleinschreibung.</small>
       </div>
       <div className="row wrap">

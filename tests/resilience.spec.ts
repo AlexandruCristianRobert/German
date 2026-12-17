@@ -94,6 +94,9 @@ test('public app has no tutor and plays downloaded German audio after disconnect
     return errors
   },files)
   expect(failures).toEqual([])
+  await page.goto('./#syntax/code-01')
+  await expect(page.getByRole('heading',{name:'Satzbau',exact:true})).toBeVisible()
+  await expect(page.getByRole('group',{name:'Satzteile'})).toBeVisible()
 })
 
 test.describe('speaking practice with a simulated microphone',()=>{

@@ -42,6 +42,8 @@ textarea{resize:vertical}
 label:has(> select),.panel>label:not(.secondary,.checkbox,.search){display:grid;gap:6px;font-weight:600}
 label select,label input{font-weight:450}
 .checkbox{cursor:pointer;min-height:36px}
+.german-keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:324px}
+.german-keys .secondary{width:100%;padding:4px;min-height:38px;border-radius:9px}
 .checkbox input{width:20px;height:20px;flex:none;accent-color:var(--green);margin:0}
 .panel,.path,.skill-links a{background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 2px 3px #19313e04}
 .panel{padding:26px}

@@ -3,6 +3,7 @@ import { byTrack, deck, findLesson, lessons, steps, trackKeys } from './content'
 
 export type Rating = 'again' | 'good' | 'easy'
 type Memory = { due: number; level: number }
+export type SentenceReview = Memory & { day: string }
 export interface State {
   version: 1
   check?: {answers:number[];day:string}
@@ -15,6 +16,7 @@ export interface State {
   missed: Record<string, boolean>
   drafts: Record<string, string>
   reviews: Record<string, Memory>
+  syntax?: Record<string, SentenceReview>
   bookmarks: Record<string, boolean>
 }
 export const initial = (): State => ({
@@ -51,11 +53,15 @@ export function assess(s: State, l: Lesson, skill: Skill, success: boolean, now 
   const id = keyFor(l,skill)
   return {...record(s, now), done: {...s.done,[id]: true}, missed: {...s.missed, [id]: !success}}
 }
-export function schedule(s: State, id: string, rating: Rating, now = Date.now()): State {
-  if (rating !== 'again' && s.reviews[id]?.due > now) return s
-  const level = rating === 'again' ? 0 : Math.min(7, (s.reviews[id]?.level ?? 0) + (rating === 'easy' ? 2 : 1))
+export function nextReview(previous:Memory|undefined, rating: Rating, now: number):Memory {
+  if (rating !== 'again' && previous && previous.due > now) return previous
+  const level = rating === 'again' ? 0 : Math.min(7, (previous?.level ?? 0) + (rating === 'easy' ? 2 : 1))
   const due = now + (level ? [0,1,3,7,14,30,60,120][level] * 86400000 : 600000)
-  return {...s, reviews: {...s.reviews, [id]: {level, due}}}
+  return {level,due}
+}
+export function schedule(s: State, id: string, rating: Rating, now = Date.now()): State {
+  const review = nextReview(s.reviews[id],rating,now)
+  return review===s.reviews[id] ? s : {...s, reviews: {...s.reviews, [id]: review}}
 }
 export const dueCards = (s: State, now = Date.now()) => deck.filter(c => s.reviews[c.id]?.due <= now)
   .sort((a,b) => s.reviews[a.id].due - s.reviews[b.id].due)
@@ -64,6 +70,12 @@ export const accepted = (value: string, list: string[]) => list.some(v => normal
 export const dayCard = (date: Date) => deck[Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000) % deck.length]
 
 export const storageKey = 'sprachwerk.b2.v1'
+const validDay = (k: string) => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && localDay(new Date(k+'T12:00:00')) === k
+function validReview(v: unknown) {
+  const m = v as Memory
+  return !!m && Number.isInteger(m.level) && m.level >= 0 && m.level <= 7 &&
+    Number.isSafeInteger(m.due) && m.due >= 0 && m.due < 8640000000000000
+}
 function mapOf(obj: unknown, accept: (v: unknown) => boolean, validKey: (k: string) => boolean) {
   return obj && typeof obj === 'object' && !Array.isArray(obj) &&
     Object.entries(obj).every(([k,v]) => validKey(k) && accept(v))
@@ -76,17 +88,13 @@ export function decode(text: string): State {
   if (s?.version !== 1 || ![3,5,8,12].includes(s.goal) || typeof s.name !== 'string' || s.name.length > 32 ||
     (s.check!==undefined && (!Array.isArray(s.check?.answers) || s.check.answers.length!==9 ||
       !s.check.answers.every((v:unknown)=>[0,1,2].includes(v as number)) ||
-      typeof s.check.day!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.check.day))) ||
+      !validDay(s.check.day))) ||
     !['mix', ...trackKeys].includes(s.focus) || !(s.last === '' || findLesson(s.last)) ||
-    !mapOf(s.days, v => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 1e9,
-      k => /^\d{4}-\d{2}-\d{2}$/.test(k) && localDay(new Date(k+'T12:00:00')) === k) ||
+    !mapOf(s.days, v => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 1e9,validDay) ||
     !mapOf(s.done, isBool, isStep) || !mapOf(s.missed, isBool, isStep) ||
     !mapOf(s.drafts, v => typeof v === 'string' && v.length <= 8000, k => Boolean(findLesson(k))) ||
     !mapOf(s.bookmarks, isBool, isCard) ||
-    !mapOf(s.reviews, v => {
-      const m = v as Memory
-      return !!m && Number.isInteger(m.level) && m.level >= 0 && m.level <= 7 &&
-        Number.isSafeInteger(m.due) && m.due >= 0 && m.due < 8640000000000000
-    },isCard)) throw new Error('Ungültige Sicherung')
+    (s.syntax!==undefined && !mapOf(s.syntax,v=>validReview(v) && validDay((v as SentenceReview).day),k=>!!findLesson(k))) ||
+    !mapOf(s.reviews,validReview,isCard)) throw new Error('Ungültige Sicherung')
   return s
 }

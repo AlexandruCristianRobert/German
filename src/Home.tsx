@@ -4,7 +4,7 @@ import { byTrack, steps, trackKeys, tracks } from './content'
 import { complete, dayCard, dueCards, finished, localDay, offset, recommended, streak } from './learning'
 import { useStudy } from './store'
 import { Speaker } from './Media'
-import { ActivityLink, SaveWord, SkillLinks } from './ui'
+import { ActivityLink, SaveWord, SkillLinks, SyntaxLink } from './ui'
 
 export function Paths() {
   const {state}=useStudy()
@@ -96,6 +96,7 @@ export function Home(){
           <SkillLinks/>
         </section>
         <section className="panel rows"><h2>Praktische Übungen</h2>
+          <SyntaxLink track={state.focus==='mix'?undefined:state.focus}/>
           {trackKeys.map(track=><ActivityLink key={track} track={track}/>)}
         </section>
       </div>

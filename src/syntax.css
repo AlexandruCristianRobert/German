@@ -1,0 +1,22 @@
+.row label.syntax-filter { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:.94rem }
+.syntax-filter select {width:auto; max-width:60vw}
+.syntax-mode { background:var(--bg); width:fit-content; padding:4px; border-radius:12px; gap:3px }
+.syntax-mode button {font-size:.93rem; padding:10px 14px; border-radius:9px; font-weight:650}
+.syntax-mode [aria-pressed=true] {background:var(--green); color:white}
+.syntax-builder .target-sentence { font-size:clamp(1.13rem,2vw,1.35rem); font-weight:670; margin:5px 0 0; line-height:1.45 }
+.sentence-work { min-height:108px; padding:20px; background:#f0f7f5; border-radius:14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; align-content:center }
+.sentence-work button,.syntax-pool button {padding:9px 13px;border:1px solid #bccfca; background:white; border-radius:10px; min-height:44px; font-weight:580; text-align:left}
+.sentence-work button {background:#d6f1e7; color:#005144; border-color:#a6d9c7}
+.syntax-pool button:disabled {background:var(--bg);border-style:dashed;opacity:1;color:#66736f}
+.syntax-actions {gap:18px}
+@media (hover:hover) {
+  .sentence-work button:hover,.syntax-pool button:not(:disabled):hover {border-color:var(--green);box-shadow:0 2px 6px #005e4222}
+}
+@media (max-width:480px) {
+  .syntax-page,.syntax-builder {gap:14px}
+  .syntax-filter select {padding:7px;max-width:48vw}
+  .syntax-page .muted {font-size:.92rem}
+  .sentence-work {padding:14px;min-height:78px}
+  .syntax-mode button {padding:9px 7px;font-size:.86rem}
+  .syntax-actions {gap:11px}
+}
