@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, BookMarked, Bookmark, MessagesSquare, Mic, Square, Trash2 } from 'lucide-react'
-import { Notebook, useNotes } from './Notebook'
+import { Notebook, useNotes, sameNote, type Note } from './Notebook'
 import { findLesson, lessons, tracks } from './content'
 import { ReadReply } from './Media'
 import { useStudy } from './store'
@@ -57,7 +57,7 @@ function Formatted({text}:{text:string}){
 }
 export default function Tutor({lesson,mode}:{lesson?:string;mode?:string}){
   const {notes,save:remember,forget,unavailable}=useNotes()
-  const [notebook,openBook]=useState(false)
+  const [notebook,openBook]=useState<Note|boolean>(false)
   const {state}=useStudy()
   const topic=findLesson(lesson||'')
   const type:Mode=mode && Object.hasOwn(modes,mode)?mode as Mode:'conversation'
@@ -75,6 +75,12 @@ export default function Tutor({lesson,mode}:{lesson?:string;mode?:string}){
     if(log.current)log.current.scrollTop=log.current.scrollHeight
   },[history,id,pending,notebook])
   function choose(m:string,l:string){location.hash='tutor/'+m+'/'+l}
+  const writingDraft=type==='writing'&&topic&&state.drafts[topic.id]?.trim()?state.drafts[topic.id]:undefined
+  function insert(value:string){
+    if(text.trim()&&text!==value&&!confirm('Deine ungesendete Nachricht ersetzen?'))return
+    change(value)
+    editor.current?.focus()
+  }
   async function submit(draft:string){
     const value=draft.trim()
     if(!value||pending)return
@@ -98,8 +104,8 @@ export default function Tutor({lesson,mode}:{lesson?:string;mode?:string}){
   return <main className="narrow stack chat">
     <div className="row between"><h1>Gespräch mit KI</h1><span className="badge"><MessagesSquare/>Codex · lokal</span></div>
     <p className="muted">Nur auf diesem PC verfügbar. Beim Senden gehen die letzten zehn Gesprächsrunden, deine Nachricht und die gewählte Lektion an OpenAI. Es gilt dein Codex-Limit. Teile keine Geheimnisse oder privaten Daten.</p>
-    {unavailable&&<p role="alert" className="warning">Das Korrekturheft konnte nicht gespeichert werden.</p>}
-    {notebook?<Notebook notes={notes} forget={forget} close={()=>openBook(false)}/>:<div className="panel stack">
+    {unavailable&&<p role="alert" className="warning">Das Korrekturheft konnte nicht gelesen oder gespeichert werden.</p>}
+    {notebook?<Notebook notes={notes} start={notebook===true?undefined:notebook} forget={forget} close={()=>openBook(false)}/>:<div className="panel stack">
       <div className="row chat-filters">
         <label>Modus<select value={type} disabled={!!pending} onChange={e=>choose(e.target.value,topic?.id??'')}>
           {Object.entries(modes).map(([m,[label]])=><option key={m} value={m}>{label}</option>)}
@@ -120,8 +126,8 @@ export default function Tutor({lesson,mode}:{lesson?:string;mode?:string}){
               {turn.correction && <div className="prewrap"><Formatted text={turn.correction}/></div>}
               {turn.explanation && <div><Formatted text={turn.explanation}/></div>}
               {turn.correction&&history[i-1]&&
-                (notes.some(note=>note.correction===turn.correction)?
-                <button className="text-button" onClick={()=>openBook(true)}><BookMarked/>Im Korrekturheft</button>:
+                (notes.some(note=>sameNote(note,{original:history[i-1].text,correction:turn.correction!}))?
+                <button className="text-button" onClick={()=>openBook({original:history[i-1].text,correction:turn.correction!,explanation:turn.explanation||''})}><BookMarked/>Im Korrekturheft</button>:
                 <button className="text-button" onClick={()=>remember({original:history[i-1].text,correction:turn.correction!,explanation:turn.explanation||''})}>
                   <Bookmark/>Original und Korrektur lokal merken
                 </button>)}
@@ -131,9 +137,9 @@ export default function Tutor({lesson,mode}:{lesson?:string;mode?:string}){
         </div>)}
         {pending&&<><div className="bubble user">{pending}</div><div className="muted">Codex antwortet …</div></>}
       </div>
-      {!history.length&&!pending&&<div className="row wrap">
-        <button className="secondary" onClick={()=>change(modes[type][2])}>Vorschlag einsetzen</button>
-        {topic && <button className="secondary" onClick={()=>change(type==='writing'?state.drafts[topic.id]||topic.writing.task:topic.speaking.task+' Bitte spiele mein Gegenüber.')}>{type==='writing'&&state.drafts[topic.id]?'Entwurf einsetzen':'Aufgabe einsetzen'}</button>}
+      {(!history.length||writingDraft)&&!pending&&<div className="row wrap">
+        {!history.length&&<button className="secondary" onClick={()=>insert(modes[type][2])}>Vorschlag einsetzen</button>}
+        {topic && <button className="secondary" onClick={()=>insert(writingDraft??(type==='writing'?topic.writing.task:topic.speaking.task+' Bitte spiele mein Gegenüber.'))}>{writingDraft?'Entwurf einsetzen':'Aufgabe einsetzen'}</button>}
       </div>}
       {error && <p role="alert" className="warning">{error}</p>}
       <form className="row chat-input" onSubmit={e=>{e.preventDefault();submit(text)}}>

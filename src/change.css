@@ -1,0 +1,8 @@
+.change-view{margin:0;display:grid;gap:14px;min-width:0}
+.change-key{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;color:var(--muted);font-size:.92rem}
+.change-text{line-height:1.95}
+.change-remove,.change-add{padding:1px 2px;border-radius:4px;box-decoration-break:clone}
+.change-remove{background:#ffdfdc;color:#811d2a;text-decoration:line-through}
+.change-add{background:#cfefe1;color:#004638;text-underline-offset:3px;text-decoration:underline}
+.change-arrow{font-size:.95em;color:var(--muted);padding:0 3px}
+.change-sr{position:absolute;height:1px;width:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}

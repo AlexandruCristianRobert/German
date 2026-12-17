@@ -15,6 +15,7 @@ export interface State {
   done: Record<string, boolean>
   missed: Record<string, boolean>
   drafts: Record<string, string>
+  writingOriginals?: Record<string, string>
   reviews: Record<string, Memory>
   syntax?: Record<string, SentenceReview>
   bookmarks: Record<string, boolean>
@@ -85,6 +86,7 @@ export function decode(text: string): State {
   const isBool = (v: unknown) => typeof v === 'boolean'
   const isStep = (k: string) => lessons.some(l => steps(l).some(a => keyFor(l,a) === k))
   const isCard = (k: string) => deck.some(c => c.id === k)
+  const validDrafts = (value:unknown) => mapOf(value, v => typeof v === 'string' && v.length <= 8000, k => Boolean(findLesson(k)))
   if (s?.version !== 1 || ![3,5,8,12].includes(s.goal) || typeof s.name !== 'string' || s.name.length > 32 ||
     (s.check!==undefined && (!Array.isArray(s.check?.answers) || s.check.answers.length!==9 ||
       !s.check.answers.every((v:unknown)=>[0,1,2].includes(v as number)) ||
@@ -92,7 +94,7 @@ export function decode(text: string): State {
     !['mix', ...trackKeys].includes(s.focus) || !(s.last === '' || findLesson(s.last)) ||
     !mapOf(s.days, v => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 1e9,validDay) ||
     !mapOf(s.done, isBool, isStep) || !mapOf(s.missed, isBool, isStep) ||
-    !mapOf(s.drafts, v => typeof v === 'string' && v.length <= 8000, k => Boolean(findLesson(k))) ||
+    !validDrafts(s.drafts) || (s.writingOriginals!==undefined&&!validDrafts(s.writingOriginals)) ||
     !mapOf(s.bookmarks, isBool, isCard) ||
     (s.syntax!==undefined && !mapOf(s.syntax,v=>validReview(v) && validDay((v as SentenceReview).day),k=>!!findLesson(k))) ||
     !mapOf(s.reviews,validReview,isCard)) throw new Error('Ungültige Sicherung')

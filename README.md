@@ -27,6 +27,8 @@ Take **B2-Kurzcheck** for a nine-question warm-up with targeted practice suggest
 
 The technical labs ask you to reason about short code, configuration or query examples. Each has an explanation. The app does not execute learner code or provision cloud resources. The independent Azure material links to Microsoft Learn. [Microsoft’s AZ-400 guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-400) lists February 1, 2027 as the retirement date.
 
+**Schreiben** gives each assignment an audience, register, checklist and three sentence starters. Choose **Mit Beispiel vergleichen** to save a first version and read a model. Edit your draft and expand **Änderungen zur ersten Fassung** to compare versions, restore the original or delete just that version. Opening the tutor from a draft also keeps its first version locally. The backup includes both versions. Find drafts again under **Fortschritt → Deine Texte**.
+
 ## Run locally with the AI tutor
 
 On the configured Windows PC, double-click **Start German.cmd**. Keep the terminal open while using the tutor. To start manually from the project directory, use Node.js 24 or 26 and npm.

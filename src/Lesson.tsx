@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { GermanKeys } from './GermanKeys'
-import { ArrowRight, Check, ChevronLeft, CircleCheck, Info, Lightbulb, MessagesSquare, RotateCcw } from 'lucide-react'
+import { ArrowRight, Check, ChevronLeft, CircleCheck, Info, MessagesSquare, RotateCcw } from 'lucide-react'
 import { deck, skills, steps, tracks } from './content'
 import type { Lesson, Prompt, Quiz, Skill } from './types'
 import { accepted, assess, keyFor, nextStep, recommended } from './learning'
@@ -53,41 +53,42 @@ function Grammar({item,answer}:{item:Lesson['grammar'];answer:Answer}){
   </form>
 }
 
+const Writing=lazy(()=>import('./Writing'))
+
 function Production({lesson:l,speaking,answer}:{lesson:Lesson;speaking:boolean;answer:Answer}){
   const {state,set}=useStudy()
   const item:Prompt=speaking?l.speaking:l.writing
-  const editor=useRef<HTMLTextAreaElement>(null)
-  const write=(value:string)=>set(s=>({...s,drafts:{...s.drafts,[l.id]:value}}))
-  const draft=state.drafts[l.id]||''
   const [review,toggle]=useState(false)
   const [sent,submit]=useState(false)
-  const [checks,tick]=useState<boolean[]>(item.check.map(()=>false))
-  const count=draft.trim().split(/\s+/).filter(Boolean).length
+  const draft=speaking?'':state.drafts[l.id]||''
+  const [selfCheck,tick]=useState({draft,checks:item.check.map(()=>false)})
+  const checks=sent||selfCheck.draft===draft?selfCheck.checks:item.check.map(()=>false)
   const good=checks.every(Boolean)
-  const connector=/\b(weil|obwohl|falls|da|dass|wenn|während|damit|daher|deshalb|jedoch|dennoch|aber|trotzdem|deswegen|außerdem|sodass|indem|sobald)\b/i.test(draft)
+  const disabled=!speaking&&!draft.trim()
+  function keepVersion(){
+    if(draft.trim())set(s=>s.writingOriginals?.[l.id]!==undefined?s:
+      {...s,writingOriginals:{...s.writingOriginals,[l.id]:draft}})
+  }
   return <div className="stack">
-    <p className="task">{item.task}</p>
-    {speaking?<Recorder/>:<>
-      <textarea ref={editor} rows={7} placeholder="Schreib deine Antwort hier …" aria-label="Dein Text" maxLength={8000} value={draft} disabled={sent}
-        onChange={e=>write(e.target.value)}/>
-      {!sent&&<GermanKeys editor={editor} change={write}/>}
-      <small>{count} {count===1?'Wort':'Wörter'} · Entwurf in diesem Browser</small>
-    </>}
-    {!review?<button className="primary" disabled={!speaking&&!draft.trim()} onClick={()=>toggle(true)}>{speaking?'Ich habe laut geantwortet':'Mit Beispiel vergleichen'}</button>:
-      <div className="stack">
+    {speaking?<><p className="task">{item.task}</p>
+      <Recorder/>
+      {!review?<button className="primary" onClick={()=>toggle(true)}>Ich habe laut geantwortet</button>:
         <div className="soft stack">
           <h3>Beispielantwort</h3>
-          {speaking&&<Player file={l.id+'-speaking'}/>}
+          <Player file={l.id+'-speaking'}/>
           <p className="prewrap">{item.model}</p>
-          {!speaking&&!connector&&<p><Lightbulb size={17}/> Probiere einen Nebensatz mit „obwohl“, „damit“ oder „weil“.</p>}
-        </div>
-        <h3>Was hast du geschafft?</h3>
-        {item.check.map((c,i)=><label className="row checkbox" key={c}><input type="checkbox" disabled={sent} checked={checks[i]}
-          onChange={()=>tick(checks.map((v,j)=>j===i?!v:v))}/>{c}</label>)}
-        {!sent?<button disabled={!speaking&&!draft.trim()} className="primary" onClick={()=>{submit(true);answer(good)}}>{good?'Selbstcheck abschließen':'Noch einmal üben vormerken'}</button>:
-          <p role="status">{good?'Alle Punkte erfüllt.':'Im Fortschritt kannst du diese Aufgabe erneut üben.'}</p>}
-      </div>}
-    {localTutor&&<a href={'#tutor/'+(speaking?'role':'writing')+'/'+l.id} className="text-button"><MessagesSquare/>{speaking?'Rollenspiel mit KI':'Text mit KI besprechen'}</a>}
+        </div>}
+    </>:<Suspense fallback={<p>Schreibaufgabe wird geladen …</p>}>
+      <Writing lesson={l} sent={sent} review={review} compare={()=>toggle(true)} keepVersion={keepVersion}/>
+    </Suspense>}
+    {review&&<div className="stack">
+      <h3>Was hast du geschafft?</h3>
+      {item.check.map((c,i)=><label className="row checkbox" key={c}><input type="checkbox" disabled={sent} checked={checks[i]}
+        onChange={()=>tick({draft,checks:checks.map((v,j)=>j===i?!v:v)})}/>{c}</label>)}
+      {!sent?<button disabled={disabled} className="primary" onClick={()=>{submit(true);answer(good)}}>{good?'Selbstcheck abschließen':'Noch einmal üben vormerken'}</button>:
+        <p role="status">{good?'Alle Punkte erfüllt.':'Im Fortschritt kannst du diese Aufgabe erneut üben.'}</p>}
+    </div>}
+    {localTutor&&<a onClick={keepVersion} href={'#tutor/'+(speaking?'role':'writing')+'/'+l.id} className="text-button"><MessagesSquare/>{speaking?'Rollenspiel mit KI':'Text mit KI besprechen'}</a>}
   </div>
 }
 

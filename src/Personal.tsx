@@ -14,7 +14,7 @@ export function Progress(){
   const missed=lessons.flatMap(l=>steps(l).filter(k=>state.missed[keyFor(l,k)]).map(k=>({l,k})))
   const days=Array.from({length:14},(_,i)=>offset(now,i-13))
   const max=Math.max(state.goal,...days.map(d=>state.days[localDay(d)]??0))
-  const drafts=lessons.filter(l=>state.drafts[l.id]?.trim())
+  const drafts=lessons.filter(l=>state.drafts[l.id]?.trim()||state.writingOriginals?.[l.id])
   return <main className="narrow stack">
     <h1>Fortschritt</h1>
     <a className="text-button" href="#check">{state.check?'B2-Kurzcheck · '+results(state.check.answers).score+' von 9 richtig · Auswertung ansehen':'B2-Kurzcheck starten'}</a>
@@ -45,6 +45,7 @@ export function Progress(){
     </section>
     {!!drafts.length&&<section className="panel stack"><h2>Deine Texte</h2>
       {drafts.map(l=><details key={l.id}><summary>{l.title}</summary><p className="prewrap">{state.drafts[l.id]}</p>
+        {state.writingOriginals?.[l.id]&&<p><small>Erste Fassung zum Vergleichen gespeichert.</small></p>}
         <a className="text-button" href={'#drill/'+l.id+'/writing'}>Bearbeiten</a></details>)}</section>}
   </main>
 }
@@ -89,7 +90,7 @@ export function Settings(){
     <section className="panel stack">
       <h2>Deine Daten</h2>
       <p>Der Lernstand und deine Texte bleiben in diesem Browser. Die lokale App und GitHub Pages haben getrennte Speicher. Mit einer Sicherung kannst du deinen Stand übertragen.</p>
-      <p>Die Sicherung enthält Texte und Lernstände. Gesprächsverläufe und Audioaufnahmen sind ausgenommen.</p>
+      <p>Die Sicherung enthält Lernstände, Entwürfe und erste Fassungen. Gesprächsverläufe, Korrekturheft und Audioaufnahmen sind ausgenommen.</p>
       <div className="row wrap">
         <button className="primary" onClick={backup}><Download/>Sicherung laden</button>
         <label className="secondary file"><Upload/>Sicherung einlesen<input type="file" accept=".json" onChange={e=>{

@@ -47,10 +47,17 @@ test('local tutor waits for submit, retains turn context and can forget it', asy
   await page.getByRole('textbox').fill('Ich bin in Berlin.')
   await page.getByRole('button',{name:'Vergleichen'}).click()
   await expect(page.getByRole('heading',{name:'Wie im Vorschlag!'})).toBeVisible()
+  await page.getByText('Änderungen am Original').click()
+  await expect(page.locator('.change-text del')).toContainText('im')
+  await expect(page.locator('.change-text ins')).toContainText('in')
   await page.getByRole('button',{name:'Zum Gespräch'}).click()
   await page.reload()
   await expect(page.getByRole('button',{name:'Korrekturheft (1)'})).toBeVisible()
   await page.getByRole('textbox').fill('Berlin ist wunderschön.')
+  page.once('dialog',d=>d.dismiss())
+  await page.getByRole('button',{name:'Entwurf einsetzen'}).click()
+  await expect(page.getByRole('textbox')).toHaveValue('Berlin ist wunderschön.')
+  expect(requests).toHaveLength(1)
   await page.getByRole('textbox').press('Enter')
   await expect(page.getByText('Hier steht der Dativ.')).toHaveCount(2)
   expect(requests[1].lesson).toBe('alltag-01')
@@ -61,6 +68,38 @@ test('local tutor waits for submit, retains turn context and can forget it', asy
   await expect(page.getByText('Hier steht der Dativ.')).toHaveCount(0)
   await page.getByRole('link',{name:'Zurück zur Lektion'}).click()
   await expect(page.getByRole('textbox')).toHaveValue('Ich bin im Berlin.')
+  await expect(page.getByText('Erste Fassung gespeichert')).toBeVisible()
+})
+
+test('local tutor keeps distinct originals, opens the right correction and respects deletion across tabs',async({page,context})=>{
+  test.skip(!!process.env.STATIC_TEST,'Local tutor only')
+  const key='sprachwerk.notebook.v1'
+  await context.route('**/api/tutor',r=>r.fulfill({json:{reply:'Warum?',correction:'Ich bin in Berlin.',explanation:'Dativ'}}))
+  const second=await context.newPage()
+  await page.goto('./#tutor')
+  await second.goto('./#tutor')
+  const save='Original und Korrektur lokal merken'
+  const firstText='Ich bin im Berlin.'
+  for(const text of [firstText,'Ich bin beim Berlin.']){
+    await page.getByRole('textbox').fill(text)
+    await page.getByRole('button',{name:'Senden'}).click()
+    await page.getByRole('button',{name:save}).click()
+  }
+  await expect(second.getByRole('button',{name:'Korrekturheft (2)'})).toBeVisible()
+  await page.getByRole('button',{name:'Im Korrekturheft'}).first().click()
+  await expect(page.getByText(firstText,{exact:true})).toBeVisible()
+  page.once('dialog',d=>d.accept())
+  await page.getByRole('button',{name:'Eintrag löschen'}).click()
+  await expect(second.getByRole('button',{name:'Korrekturheft (1)'})).toBeVisible()
+  await second.getByRole('textbox').fill('Ich bin auf Berlin.')
+  await second.getByRole('button',{name:'Senden'}).click()
+  await second.getByRole('button',{name:save}).click()
+  await expect(page.getByText('2 von 2')).toBeVisible()
+  expect(await page.evaluate(k=>localStorage.getItem(k),key)).not.toContain(firstText)
+  await page.evaluate(k=>localStorage.setItem(k,'invalid'),key)
+  await expect(second.getByRole('alert')).toContainText('Korrekturheft')
+  await second.getByRole('button',{name:save}).click()
+  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe('invalid')
 })
 
 test('public app has no tutor and plays downloaded German audio after disconnect',async({page,context})=>{
@@ -97,6 +136,10 @@ test('public app has no tutor and plays downloaded German audio after disconnect
   await page.goto('./#syntax/code-01')
   await expect(page.getByRole('heading',{name:'Satzbau',exact:true})).toBeVisible()
   await expect(page.getByRole('group',{name:'Satzteile'})).toBeVisible()
+  await page.goto('./#drill/code-01/writing')
+  await page.getByRole('textbox',{name:'Dein Text'}).fill('Beim Aufruf mit null Euro Versandkosten sehe ich einen Fehler.')
+  await page.getByRole('button',{name:'Mit Beispiel vergleichen'}).click()
+  await expect(page.getByText('Erste Fassung gespeichert')).toBeVisible()
 })
 
 test.describe('speaking practice with a simulated microphone',()=>{
