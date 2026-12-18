@@ -22,7 +22,7 @@ for(const file of list) {
     voice[name]=createHash('sha256').update(data).digest('hex').slice(0,16)
     continue
   }
-  if(/\.(js|css|html|txt|svg|webmanifest)$/.test(name)&&/\/api\/(tutor|voice|transcribe|assessment)|SPRACHWERK_(PYTHON|VOICE|WHISPER)|Lokal diktieren|Lokal erkennen|Erkannter Wortlaut|Browser-Diktat|--ignore-user-config|Freies Gespräch zu deinen Themen|Auswertung anfordern|Mit Gesprächszielen üben|sprachwerk.chat.mission/.test(data.toString()))throw Error('Local-only code in production')
+  if(/\.(js|css|html|txt|svg|webmanifest)$/.test(name)&&/\/api\/(tutor|voice|transcribe|assessment)|SPRACHWERK_(PYTHON|VOICE|WHISPER)|Lokal diktieren|Lokal erkennen|Erkannter Wortlaut|Browser-Diktat|--ignore-user-config|Freies Gespräch zu deinen Themen|Auswertung anfordern|Mit Gesprächszielen üben|sprachwerk.chat.mission|sprachwerk\.notebook\.v1|Deine ursprüngliche Nachricht/.test(data.toString()))throw Error('Local-only code in production')
   hash.update(name).update(data)
   app.push(name)
 }

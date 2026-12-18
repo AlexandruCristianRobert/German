@@ -4,7 +4,11 @@ import {MissionBrief, MissionLink, MissionPicker, RequestFeedback, AssessmentPan
 import {missions,findMission} from './missions'
 import {conversation,isDebrief,readConversation,type Turn} from './conversation'
 import type {Debrief} from './missionTypes'
-import { Notebook, useNotes, sameNote, type Note } from './Notebook'
+import { Notebook, NotePractice } from './Notebook'
+import { useNotes, sameNote, type Note } from './notebookStore'
+import { readyNotes } from './notebookQueue'
+import { useChatDraft } from './useChatDraft'
+import { noteOriginal } from './noteOriginal'
 import { findLesson, lessons, tracks, trackKeys } from './content'
 import { radioById } from './content/radio'
 import { radioPrompt } from './radioPractice'
@@ -23,7 +27,7 @@ import { TutorMic } from './TutorMic'
 import './tutor.css'
 import { useStudy } from './store'
 import { findTalk } from './content/talks'
-import { takeTalk, talkOriginal } from './talkBridge'
+import { takeTalk, talkMarker, talkOriginal } from './talkBridge'
 import { takeDialog } from './dialogBridge'
 import { articles } from './content/reader'
 import { findGrammar } from './content/grammar'
@@ -54,15 +58,23 @@ function Formatted({text}:{text:string}){
   })}</>
 }
 type TutorProps={lesson?:string;mode?:string;contextId?:string;from?:string}
-type IncidentChat={id:string;title:string;question:string}
+type IncidentChat={id:string;title:string;question?:string}
 
 export default function Tutor(props:TutorProps){
-  const {state}=useStudy()
+  if(props.mode==='heft')return <NotePractice/>
   if(!props.contextId?.startsWith('einsatz-'))return <Chat {...props}/>
+  return <IncidentTutor {...props}/>
+}
+
+function IncidentTutor(props:TutorProps){
+  const {state}=useStudy()
   const task=tutorIncident(props.mode,props.lesson,props.contextId)
   const question=task&&incidentPrompt(task,incidentDraft(state,task))
+  // Keep the composer alive if another tab resets this case mid-conversation.
+  const [started,activate]=useState(!!question)
+  useEffect(()=>{if(question)activate(true)},[question])
   // A stale or mismatched deep link must never open the lesson's other chat.
-  if(!task||!question)return <main className="narrow stack">
+  if(!task||(!question&&!started))return <main className="narrow stack">
     <h1>Störungsanalyse</h1>
     <p>{task?'Halte zuerst deine Beobachtung und deine Vermutung fest. Sobald die neue Meldung vorliegt, kannst du den Fall hier besprechen.':
       'Dieser Fall passt nicht zur gewählten Lektion. Öffne den KI-Tutor direkt aus der Störungsanalyse.'}</p>
@@ -72,9 +84,10 @@ export default function Tutor(props:TutorProps){
 }
 
 function Chat({lesson,mode,contextId,from,incident}:TutorProps&{incident?:IncidentChat}){
-  const {notes,save:remember,forget,unavailable}=useNotes()
+  const {notes,save:remember,forget,rate,unavailable}=useNotes()
   const [notebook,openBook]=useState<Note|boolean>(false)
-  const {state}=useStudy()
+  const {state,now}=useStudy()
+  const ready=useMemo(()=>readyNotes(notes,now.getTime()).length,[notes,now])
   const type:Mode=mode && Object.hasOwn(modes,mode)?mode as Mode:'conversation'
   const [defaultMission]=useState(()=>missions.find(m=>m.track===state.focus)??missions[0])
   const mission=type==='mission'?findMission(lesson)??defaultMission:undefined
@@ -102,11 +115,9 @@ function Chat({lesson,mode,contextId,from,incident}:TutorProps&{incident?:Incide
   const sqlQuestion=task?['Ich übe SQL auf Deutsch. Stelle mir zuerst eine Rückfrage zu meiner Abfrage. Bitte gib mir einen Hinweis, ohne die Lösung vorwegzunehmen.',task.goal,task.schema,state.sql?.[task.id]?.query??task.starter].join('\n\n'):undefined
   const [history,save]=useState<Turn[]>(()=>saved(id))
   const [nextIndex,increment]=useState(history.length)
-  const [text,change]=useState(()=>talk?takeTalk(talk.id):dialog?takeDialog(topic!.id):'')
-  const [handoff,labelDraft]=useState(Boolean(dialog&&text))
-  const [pending,wait]=useState('')
+  const {text,change,overflow,extra,handoff,labelDraft,pending,wait,restored,prior,priorCount,discardOnLeave,clearPrior,restorePrior}=
+    useChatDraft(id,()=>talk?takeTalk(talk.id):dialog?takeDialog(topic!.id):'',!!dialog)
   const [dictating,lock]=useState(false)
-  const [overflow,extra]=useState('')
   const [autoRead,auto]=useState(false)
   const [speed,pace]=useState(1)
   const [spoken,speak]=useState<Turn>()
@@ -139,6 +150,7 @@ function Chat({lesson,mode,contextId,from,incident}:TutorProps&{incident?:Incide
     }
   },[])
   function showBook(start:Note|true){
+    stopTutorVoice()
     speak(undefined)
     openBook(start)
   }
@@ -155,8 +167,10 @@ function Chat({lesson,mode,contextId,from,incident}:TutorProps&{incident?:Incide
     talk?'vortrag/'+talk.id:js?topic!.id+'/js-'+js.id:radio?'radio/'+radio.id:grammar?'grammatik/'+grammar.id:article?'lesen/'+article.id:topic?.id??''
   function choose(m:string,l:string){
     if(busy)return
-    if(overflow?!confirm('Diktat und Entwurf verwerfen und das Gespräch wechseln?'):
+    if(prior?!confirm('Alle ungesendeten Entwürfe zu diesem Gespräch verwerfen und wechseln?'):
+       overflow?!confirm('Diktat und Entwurf verwerfen und das Gespräch wechseln?'):
        text.trim()&&!confirm('Die ungesendete Nachricht verwerfen und das Gespräch wechseln?'))return
+    discardOnLeave()
     if(m==='mission'){
       const chosen=findMission(l)??missions.find(v=>v.track===topic?.track)??defaultMission
       location.hash='tutor/mission/'+chosen.id
@@ -166,17 +180,22 @@ function Chat({lesson,mode,contextId,from,incident}:TutorProps&{incident?:Incide
     const target=drop?'':(js||incident)&&l===selection&&m!==type?topic!.id:l
     location.hash='tutor/'+m+'/'+target
   }
-  const matchOriginal=talk?talkOriginal:incident?incidentOriginal:undefined
-  const sourceTexts=useMemo(()=>matchOriginal?history.map((turn,i)=>
-    turn.correction&&history[i-1]?matchOriginal(history[i-1].text,turn.correction):''):[],[history,matchOriginal])
-  function original(i:number){
-    const value=history[i-1].text
-    if(matchOriginal)return sourceTexts[i]||value
-    if(!js&&(!article||type!=='writing'))return value
-    const marker=js?'\n\nMeine Nachricht\n':'\n\nMeine Kurzfassung\n'
-    const at=value.lastIndexOf(marker)
-    return at>=0?value.slice(at+marker.length).trim()||value:value
-  }
+  const sourceScope=git?'git':yaml?'yaml':task?'sql':dialog?'dialog':radio?'radio':'chat'
+  const sourceTexts=useMemo(()=>history.map((turn,i)=>{
+    const value=history[i-1]?.text
+    if(!value||!turn.correction)return ''
+    if(talk&&value.startsWith('Ich übe einen Kurzvortrag auf B2-Niveau.'))return value.includes(talkMarker)?talkOriginal(value,turn.correction):''
+    if(incident)return incidentOriginal(value,turn.correction)
+    if(js||article){
+      const marker=js?'\n\nMeine Nachricht\n':'\n\nMeine Kurzfassung\n'
+      const at=value.lastIndexOf(marker)
+      if(at>=0)return value.slice(at+marker.length).trim()
+      if(value.startsWith('Übe mit mir ein Gespräch über JavaScript auf Deutsch.')||
+        value.startsWith('Diskutiere mit mir diesen Text auf Deutsch.')||
+        value.startsWith('Prüfe nur meine Kurzfassung am Ende.'))return ''
+    }
+    return type==='writing'?value:noteOriginal(value,turn.correction,sourceScope)
+  }),[history,sourceScope,talk,incident,js,article,type])
   const writingDraft=type==='writing'&&topic&&state.drafts[topic.id]?.trim()?state.drafts[topic.id]:undefined
   function insert(value:string){
     if(text.trim()&&text!==value&&!confirm('Deine ungesendete Nachricht ersetzen?'))return
@@ -242,7 +261,10 @@ function Chat({lesson,mode,contextId,from,incident}:TutorProps&{incident?:Incide
     <p className="muted">{incident?'Erst beim Senden erhält OpenAI deine Nachricht und bis zu zehn frühere Gesprächsrunden zu diesem Fall.':
       mission?'Beim Senden erhält OpenAI deine Nachricht. Für Antworten und Auswertungen gehen auch die Situation und bis zu zehn Gesprächsrunden an OpenAI.':'Nur auf diesem PC verfügbar. Erst beim Senden erhält OpenAI deine Nachricht, bis zu zehn Gesprächsrunden und die gewählte Lektion.'} Codex erhält kein Audio. Es gilt dein Codex-Limit. Lass private Daten weg.</p>
     {unavailable&&<p role="alert" className="warning">Das Korrekturheft konnte nicht gelesen oder gespeichert werden.</p>}
-    {notebook?<Notebook notes={notes} start={notebook===true?undefined:notebook} forget={forget} close={()=>openBook(false)}/>:<div className="panel stack">
+    {notebook?<Notebook notes={notes} start={notebook===true?undefined:notebook} forget={forget} rate={rate} close={()=>{
+      openBook(false)
+      requestAnimationFrame(()=>editor.current?.focus())
+    }}/>:<div className="panel stack">
       <div className="row chat-filters">
         <label>Modus<select value={type} disabled={busy} onChange={e=>choose(e.target.value,selection)}>
           {Object.entries(modes).map(([m,[label]])=><option key={m} value={m}>{label}</option>)}
@@ -275,10 +297,10 @@ function Chat({lesson,mode,contextId,from,incident}:TutorProps&{incident?:Incide
             {(turn.correction||turn.explanation)&& <div className="correction">
               {turn.correction && <div role="group" aria-label="Korrektur" className="prewrap"><Formatted text={turn.correction}/></div>}
               {turn.explanation && <div role="group" aria-label="Erklärung"><Formatted text={turn.explanation}/></div>}
-              {turn.correction&&history[i-1]&&
-                (notes.some(note=>sameNote(note,{original:original(i),correction:turn.correction!}))?
-                <button className="text-button" disabled={busy} onClick={()=>showBook({original:original(i),correction:turn.correction!,explanation:turn.explanation||''})}><BookMarked/>Im Korrekturheft</button>:
-                <button className="text-button" disabled={busy} onClick={()=>remember({original:original(i),correction:turn.correction!,explanation:turn.explanation||''})}>
+              {turn.correction&&sourceTexts[i]&&
+                (notes.some(note=>sameNote(note,{original:sourceTexts[i],correction:turn.correction!}))?
+                <button className="text-button" disabled={busy} onClick={()=>showBook({original:sourceTexts[i],correction:turn.correction!,explanation:turn.explanation||''})}><BookMarked/>Im Korrekturheft</button>:
+                <button className="text-button" disabled={busy} onClick={()=>remember({original:sourceTexts[i],correction:turn.correction!,explanation:turn.explanation||''})}>
                   <Bookmark/>Original und Korrektur lokal merken
                 </button>)}
             </div>}
@@ -295,10 +317,10 @@ function Chat({lesson,mode,contextId,from,incident}:TutorProps&{incident?:Incide
           onClick={()=>insert(radioPrompt(radio,broadcast.reply))}>Hörbeitrag einsetzen</button>
           <small>Transkript{broadcast.reply.trim()?' und deine Meinung':''}. Die Notizen bleiben auf deinem Gerät. Prüfe den Text vor dem Senden.</small></>:
           <small>Beantworte zuerst die Fragen im Hörstudio, um das Gespräch einzusetzen.</small>}
-      </div>:incident&&!pending?<div className="row wrap">
-        <button className="secondary" disabled={busy} onClick={()=>insert(incident.question)}>Fall einsetzen</button>
+      </div>:incident&&!pending?incident.question?<div className="row wrap">
+        <button className="secondary" disabled={busy} onClick={()=>insert(incident.question!)}>Fall einsetzen</button>
         <small>Ausgangslage, neue Meldung und deine Texte zu diesem Fall. Prüfe die Nachricht vor dem Senden. Dein Entwurf in der Störungsanalyse bleibt unverändert.</small>
-      </div>:js&&!pending?<div className="row wrap">
+      </div>:<p className="warning" role="status">Die Störungsanalyse wurde zurückgesetzt. Du kannst dein Gespräch fortsetzen. Prüfe deinen Entwurf vor dem Senden.</p>:js&&!pending?<div className="row wrap">
         <button className="secondary" disabled={busy} onClick={()=>insert(jsPrompt(js,jsDraft(state,js)))}>JavaScript-Frage einsetzen</button>
         <small>„{js.title}“ · Nur diese Aufgabe, dein Code und ggf. deine Nachricht. Entferne private Daten vor dem Senden.</small>
       </div>:git&&!pending?<div className="row wrap">
@@ -323,6 +345,22 @@ function Chat({lesson,mode,contextId,from,incident}:TutorProps&{incident?:Incide
         {topic && <button className="secondary" disabled={busy} onClick={()=>insert(writingDraft??(type==='writing'?topic.writing.task:topic.speaking.task+' Bitte spiele mein Gegenüber.'))}>{writingDraft?'Entwurf einsetzen':'Aufgabe einsetzen'}</button>}
       </div>}
       {error && <p role="alert" className="warning">{error}</p>}
+      {restored&&<p role="status" className="soft">{restored.interrupted?
+        'Die letzte Anfrage wurde unterbrochen. Prüfe deinen Text vor dem erneuten Senden.':
+        'Dein Entwurf ist noch da. Er bleibt bis zum Neuladen in diesem Tab.'}</p>}
+      {prior&&!pending&&<details>
+        <summary>Voriger Entwurf zu diesem Gespräch{priorCount>1?' (1 von '+priorCount+')':''}</summary>
+        <p className="prewrap">{prior.text}</p>
+        {prior.overflow&&<p className="prewrap">{prior.overflow}</p>}
+        <div className="row wrap">
+          <button type="button" className="secondary" disabled={busy} onClick={()=>{
+            if((text.trim()||overflow)&&!confirm('Aktuellen Entwurf durch den vorigen ersetzen?'))return
+            restorePrior()
+            editor.current?.focus()
+          }}>Vorigen Entwurf einsetzen</button>
+          <button type="button" className="text-button" disabled={busy} onClick={clearPrior}>Vorigen Entwurf verwerfen</button>
+        </div>
+      </details>}
       <form className="stack tutor-composer"
         onKeyDown={e=>{if(e.key==='Enter'&&e.repeat&&e.target instanceof HTMLButtonElement)e.preventDefault()}}
         onSubmit={e=>{e.preventDefault();submit(text)}}>
@@ -354,7 +392,10 @@ function Chat({lesson,mode,contextId,from,incident}:TutorProps&{incident?:Incide
       </div>
       <div className="row between wrap">
         <small>Der Verlauf bleibt in diesem Tab. KI-Antworten können Fehler enthalten.</small>
-        <button disabled={busy} className="text-button" onClick={()=>showBook(true)}><BookMarked/>Korrekturheft ({notes.length})</button>
+        <div className="row wrap">
+          <button disabled={busy} className="text-button" onClick={()=>showBook(true)}><BookMarked/>Korrekturheft ({notes.length})</button>
+          {ready>0&&<small>{ready} zu üben</small>}
+        </div>
       </div>
     </div>}
     {incident?<a className="text-button" href={'#einsatz/'+incident.id}>Zurück zur Störungsanalyse</a>:

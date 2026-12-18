@@ -119,3 +119,20 @@ test('unfinished, stale and mismatched links never offer another conversation or
   }
   expect(requests).toEqual([])
 })
+
+test('resetting the case elsewhere withdraws its prompt without erasing the open message',async({page,context})=>{
+  const requests=await setup(page,{buchung:draft(booking,4)})
+  await page.goto('./'+link(booking))
+  await expect(button(page,'Fall einsetzen')).toBeVisible()
+  await composer(page).fill('Mein Entwurf bleibt hier.')
+  const other=await context.newPage()
+  await other.goto('./#home')
+  await other.evaluate(({key,value})=>localStorage.setItem(key,value),{key:storageKey,value:JSON.stringify(initial())})
+  await expect(page.getByText(/Störungsanalyse wurde zurückgesetzt/)).toBeVisible()
+  await expect(button(page,'Fall einsetzen')).toHaveCount(0)
+  await expect(composer(page)).toHaveValue('Mein Entwurf bleibt hier.')
+  expect(requests).toEqual([])
+  await page.reload()
+  await expect(page.getByRole('heading',{name:'Störungsanalyse',exact:true})).toBeVisible()
+  await expect(composer(page)).toHaveCount(0)
+})

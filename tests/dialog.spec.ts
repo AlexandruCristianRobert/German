@@ -128,3 +128,26 @@ test('local tutor handoff creates an editable draft with no submission until exp
   await expect(page.getByText('Wie würdest du den Warenkorb testen?')).toBeVisible()
   expect(requests[1].messages).toHaveLength(1)
 })
+
+test('a fresh dialogue handoff keeps the previous unsent message available after a second trip away',async({page})=>{
+  test.skip(!!process.env.STATIC_TEST,'Local tutor only')
+  const requests:string[]=[]
+  await page.route('**/api/**',r=>{requests.push(r.request().url());return r.abort()})
+  const draft='Ich prüfe noch den Gutscheincode.'
+  await page.goto('./#tutor/role/code-01/dialog-0')
+  await page.getByRole('textbox').fill(draft)
+  await page.goto('./#dialog/code-01/a')
+  await practice(page,0)
+  await button(page,'Als Entwurf im KI-Tutor öffnen').click()
+  await expect(page.getByRole('textbox')).toHaveValue(new RegExp(sample))
+  await page.getByRole('link',{name:'Heute',exact:true}).click()
+  await expect(page.locator('.hero')).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('textbox')).toHaveValue(new RegExp(sample))
+  await page.getByText('Voriger Entwurf zu diesem Gespräch').click()
+  page.once('dialog',d=>d.accept())
+  await button(page,'Vorigen Entwurf einsetzen').click()
+  await expect(page.getByRole('textbox')).toHaveValue(draft)
+  expect(requests).toEqual([])
+  expect(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage]))).not.toContain(draft)
+})

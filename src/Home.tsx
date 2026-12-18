@@ -7,6 +7,7 @@ import { useStudy } from './store'
 import { Speaker } from './Media'
 import { IncidentLink, ActivityLink, TalkLink, DialogLink, GitLink, JsLink, GrammarLink, RadioLink, ReaderLink, SaveWord, ShadowLink, SkillLinks, SqlLink, SyntaxLink, YamlLink } from './ui'
 
+const NotebookReminder=import.meta.env.DEV&&location.hostname==='127.0.0.1'?lazy(()=>import('./NotebookReminder').catch(()=>({default:()=>null}))):null
 const Strengthen=lazy(()=>import('./Strengthen').then(m=>({default:m.Strengthen})))
 const Pins=lazy(()=>import('./PracticeFinder').then(m=>({default:m.Pins})))
 const compact=window.matchMedia('(max-width:1030px)')
@@ -112,7 +113,7 @@ export function Home(){
   const active=complete(state,lesson)>0 && !finished(state,lesson)
   const mobile=useSyncExternalStore(subscribe,()=>compact.matches)
   const focus=state.focus==='mix'?undefined:state.focus
-  const review=<><ReviewLinks/>{(state.radio||state.reader||state.talks||state.dialogs)&&<Suspense fallback={null}><Strengthen/></Suspense>}</>
+  const review=<><ReviewLinks/>{NotebookReminder&&<Suspense fallback={null}><NotebookReminder/></Suspense>}{(state.radio||state.reader||state.talks||state.dialogs)&&<Suspense fallback={null}><Strengthen/></Suspense>}</>
   const progress=<><Goal/>{review}{!!state.pinnedTasks?.length&&<Suspense fallback={null}><Pins/></Suspense>}</>
   const time=now.getHours()
   const hello=time<5?'Hallo':time<11?'Guten Morgen':time<18?'Guten Tag':'Guten Abend'

@@ -1,0 +1,34 @@
+.notebook :is(h1,h2,h3,[tabindex="-1"]){scroll-margin-block:22px 110px}
+.notebook .text-button{min-height:40px}
+.notebook-summary{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.notebook-summary select{font-size:.96rem;text-overflow:ellipsis}
+.notebook-actions{gap:4px 12px}
+.notebook-actions small{gap:7px}
+.notebook-actions .text-button{font-size:.88rem;color:#82483e}
+.notebook-original{border-left:4px solid #759b99;border-radius:0 12px 12px 0}
+.notebook-original small{display:block;margin-bottom:5px;font-weight:650}
+.notebook-modes{display:flex;padding:4px;background:#eef3f4;border-radius:12px;width:fit-content;max-width:100%}
+.notebook-modes button{min-height:40px;border-radius:9px;font-weight:650;padding:6px 16px;color:#42505b}
+.notebook-modes button[aria-pressed=true]{color:var(--green);background:white;box-shadow:0 1px 5px #192c3826}
+.notebook-gap{line-height:2;font-size:1.07rem}
+.notebook-gap span{border-bottom:2px solid #b98a27;color:#654719;background:#fff2c9;border-radius:7px 7px 0 0;padding:3px 20px;font-size:.95rem;font-weight:650}
+.notebook .notebook-answer textarea{font-weight:450}
+.notebook-answer textarea[readonly]{background:#fafbfc;color:#384c58;border-color:var(--line)}
+.notebook-feedback{gap:10px;background:#edf7f3}
+.notebook-feedback p{margin:0}
+.notebook-feedback mark{background:var(--gold);color:var(--ink);font-weight:700}
+.notebook-feedback details{font-size:.95rem}
+.notebook-feedback summary{min-height:38px;line-height:1.6}
+.notebook-feedback details[open] summary{margin-bottom:6px}
+.notebook-ratings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.notebook-ratings button{display:grid;gap:4px;width:100%;padding:12px}
+.notebook-ratings small{font-weight:500}
+@media (max-width:570px){
+  .notebook-actions{margin-top:-6px}
+  .notebook .german-keys{width:100%}
+  .notebook-ratings{grid-template-columns:1fr}
+  .notebook-ratings button{display:flex;justify-content:space-between;font-size:.95rem;gap:10px}
+  .notebook-modes{width:100%}
+  .notebook-modes button{padding:5px 8px;flex:1;font-size:.91rem}
+  .notebook-original,.notebook-feedback{padding:14px}
+}

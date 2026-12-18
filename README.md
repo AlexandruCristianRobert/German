@@ -146,9 +146,17 @@ Choose **Lokal diktieren**, allow microphone access and speak a few sentences in
 
 Turn on **Neue Antworten automatisch vorlesen** to hear new replies, or select **Vorlesen** for an individual answer. Set **Sprechtempo** to slow down or speed up. Starting a new recording stops playback. Automatic playback starts off when you open a chat.
 
+### Turn AI corrections into practice
+
+Choose **Original und Korrektur lokal merken** next to a correction. For short conversational replies, the app looks for the relevant sentence in what you actually sent. For writing reviews it keeps the full draft. Check the original in your [Korrekturheft](http://127.0.0.1:5178/#tutor/heft). Matching can select a different sentence than you intended. You can delete individual entries.
+
+Start on **Heute** when there are new or due corrections. Rewrite your message or choose **Lückentext** for a short isolated word change. After **Vergleichen**, inspect the changes, listen to the suggestion and rate your own recall. Alternative solutions can be valid. A difficult item returns in ten minutes. Successful reviews increase the interval up to 120 days. Each rated entry counts once per day. Early practice cannot push a pending review further away.
+
+The notebook, explanations and schedule stay in this browser on the local site. Your practice answer disappears when you leave the exercise. No AI request is needed to review. Learning backups include the daily count and exclude notebook entries. Clearing a chat keeps the notebook intact.
+
 ### Local access and privacy
 
-Use **Original und Korrektur lokal merken** to keep specific corrections and the corresponding messages in your **Korrekturheft**. Rewrite a message from memory, compare it with the suggestion, or delete an entry. The notebook is device-local and stays separate from tab history and learning backups. Clearing a chat does not delete notebook entries.
+If you navigate to another exercise and return to the same conversation in this tab, the app can recover your unsent text or an interrupted message. It never resends automatically. These drafts use memory only. Reloading or closing the tab clears them.
 
 - The development server binds to `127.0.0.1:5178`. Requests to its four local endpoints require that exact loopback origin, a JSON POST and a custom header. Use the fixed address. Do not tunnel it or expose it to other machines. Anyone with access to the local account and running app can use the tutor.
 - The tutor calls [Codex in non-interactive mode](https://developers.openai.com/codex/noninteractive/) with your existing sign-in, an ephemeral session, a temporary working directory and a read-only sandbox. Shell tools, app integrations, external search, plugins and additional agents are disabled for the tutoring call. Only fixed process arguments are used. Learner text goes through standard input.
