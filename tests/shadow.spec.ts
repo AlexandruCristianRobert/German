@@ -66,8 +66,11 @@ test('compare one recorded sentence in sequence, keep it per line, discard it on
   await expect(button('Aufnehmen')).toBeVisible()
   await page.getByText(shadow['alltag-01'].lines[0]).click()
   await expect(button('Vorbild und Aufnahme')).toBeVisible()
-  await page.getByRole('link',{name:'Heute'}).click()
-  await page.goto('./#shadow/alltag-01')
+  // Two hash changes in one turn must release the take even if React batches both transitions.
+  await page.evaluate(()=>{
+    location.hash='home'
+    location.hash='shadow/alltag-01'
+  })
   await expect(button('Aufnehmen')).toBeVisible()
   await expect(button('Vorbild und Aufnahme')).toHaveCount(0)
   expect(posts).toEqual([])

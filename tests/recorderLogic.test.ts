@@ -8,7 +8,8 @@ class Mic {
   ondataavailable: ((event: { data: Blob }) => void) | null = null
   onstop: (() => void) | null = null
   onerror: (() => void) | null = null
-  start() { this.state = 'recording' }
+  onstart: (() => void) | null = null
+  start() { this.state = 'recording'; this.onstart?.() }
   stop() { this.state = 'inactive' }
   finish(text: string) {
     this.state = 'inactive'
@@ -110,6 +111,27 @@ test('denied or unavailable input yields actionable text and the controller can 
   await controller.record()
   assert.equal(releases(), 1)
   assert.match(state().error, /fehlgeschlagen/)
+})
+
+test('lesson timer waits for the microphone and the three-minute cap releases the track', async t => {
+  const { media, releases, revoked } = setup(t)
+  const mic = new Mic()
+  mic.start = () => { mic.state = 'recording' }
+  media.capture = () => mic as unknown as MediaRecorder
+  const updates: RecorderState[] = []
+  const controller = new SentenceRecorder(s => updates.push(s), media, 180_000)
+  await controller.record()
+  t.mock.timers.tick(500)
+  assert.equal(updates.at(-1)?.phase,'waiting')
+  mic.onstart!()
+  t.mock.timers.tick(179_499)
+  assert.equal(updates.at(-1)?.phase,'recording')
+  t.mock.timers.tick(1)
+  assert.equal(releases(),1)
+  mic.finish('Ein längerer Beitrag')
+  assert.equal(controller.recordingUrl,'blob:take-1')
+  controller.dispose()
+  assert.deepEqual(revoked,['blob:take-1'])
 })
 
 test('the 30-second limit closes the mic immediately and collects the last chunk asynchronously', async t => {

@@ -1,0 +1,208 @@
+import type { Article } from '../readerTypes'
+
+export const codingArticles: Article[] = [
+  {
+    id: 'suche',
+    track: 'code',
+    title: 'Mir fehlen die Löcher',
+    genre: 'Magazinbeitrag',
+    teaser: 'Eine Stunde am Ausgabeschalter bringt die Entwicklerin einer Werkzeugbibliothek auf eine unerwartete Idee.',
+    paragraphs: [
+      'Am Freitagnachmittag sitzt die Entwicklerin Lene in Vertretung einer Kollegin am Ausgabeschalter der Werkzeugbibliothek. Gleich die erste Besucherin tippt das Wort Gardinenstange in den Katalog und schüttelt den Kopf. Lene erklärt, dass die Bibliothek keine Gardinenstangen verleiht. „Die Stange habe ich doch längst“, entgegnet die Frau. „Mir fehlen die Löcher.“',
+      'Bis dahin hatte Lene wenig Anlass gesehen, die Suche zu ändern. Im Monatsbericht standen Bohrmaschinen regelmäßig ganz oben. Ein Blick auf die Auswertung bringt sie ins Grübeln. Das Programm zählt eine Suche erst, wenn jemand eine Geräteseite öffnet. Wer vor einer leeren Liste sitzt und aufgibt, fällt durchs Raster.',
+      'Am Montag ordnet Lene jedem Gerät eine Reihe von Gegenständen zu, die sich damit bearbeiten lassen. Die Suche nach einer Gardinenstange liefert nun eine Bohrmaschine, aber auch eine Säge. „Willst du die Stange kürzen oder anbringen?“, fragt ihr Kollege beim Ausprobieren. Lene teilt die Treffer kurzerhand in zwei Listen auf und schreibt die Frage darüber.',
+      'Bei den Stammgästen stößt der Entwurf zunächst auf wenig Gegenliebe. Ein Schreiner, der genau weiß, welche Säge er braucht, muss sich durch Vorschläge für ganze Bauvorhaben arbeiten. Lene gibt deshalb exakten Gerätenamen wieder Vorrang. Wer einen konkreten Wunsch hat, soll auch in Zukunft mit einem einzigen Schritt zur Reservierung kommen.',
+      'Bleibt die Frage, wer die Listen pflegt. An der Ausgabe liegt jetzt ein Heft für Wünsche, die sich erst im Gespräch klären lassen. Taucht ein Anliegen mehrfach auf, besprechen die Beschäftigten am Monatsende, ob der Katalog dafür einen eigenen Eintrag braucht. Die zweite Seite trägt bereits die Überschrift „Was tun, wenn das Bett quietscht?“',
+    ],
+    words: [
+      { phrase: 'in Vertretung einer Kollegin', meaning: 'vorübergehend anstelle einer Kollegin, um ihre Aufgaben zu übernehmen', en: 'covering for a colleague' },
+      { phrase: 'fällt durchs Raster', meaning: 'wird deshalb von der Auswertung gar nicht erfasst', en: 'therefore slips through the cracks' },
+      { phrase: 'kurzerhand', meaning: 'ohne lange zu überlegen oder sich umständlich abzusprechen', en: 'without further ado' },
+      { phrase: 'auf wenig Gegenliebe', meaning: 'auf geringe Zustimmung bei den Betroffenen', en: 'with little enthusiasm' },
+      { phrase: 'die Listen pflegt', meaning: 'die Einträge regelmäßig überprüft, ergänzt und aktuell hält', en: 'maintains the lists' },
+    ],
+    questions: [
+      {
+        prompt: 'Nach welchem Prinzip gliedert Lene die Treffer für die Gardinenstange nach dem Gespräch mit ihrem Kollegen?',
+        choices: [
+          'Die geplante Tätigkeit entscheidet, welche Geräte zusammen angezeigt werden.',
+          'Die Geräte werden nach der Häufigkeit ihrer bisherigen Ausleihe sortiert.',
+          'Für jedes Material der Stange gibt es eine eigene Gruppe von Werkzeugen.',
+        ],
+        correct: 0,
+        paragraph: 2,
+        quote: 'die Stange kürzen oder anbringen',
+        why: 'Der Gegenstand bleibt derselbe. Erst die Frage nach dem Vorhaben trennt die Werkzeuge zum Kürzen von denen für die Montage.',
+      },
+      {
+        prompt: 'Welche Einschränkung muss Lene bei der Auswertung des Monatsberichts beachten?',
+        choices: [
+          'Es zählen nur Anfragen von Personen, die den genauen Gerätenamen eingeben.',
+          'Suchen ohne anschließenden Aufruf einer Geräteseite fehlen im Bericht.',
+          'Der Bericht erfasst eine Anfrage erst, wenn jemand ein Gerät reserviert.',
+        ],
+        correct: 1,
+        paragraph: 1,
+        quote: 'erst, wenn jemand eine Geräteseite öffnet',
+        why: 'Entscheidend ist der Aufruf einer Geräteseite. Wer vorher aufgibt, bleibt unsichtbar. Weder der genaue Suchbegriff noch eine Reservierung sind Voraussetzung für die Zählung.',
+      },
+      {
+        prompt: 'Welche Aufgabe hat das Heft an der Ausgabe?',
+        choices: [
+          'Es hält fest, welche Werkzeuge im kommenden Monat angeschafft werden sollen.',
+          'Es liefert fertige Suchbegriffe, die nach jeder Schicht in den Katalog übernommen werden.',
+          'Es sammelt wiederkehrende Anliegen als Grundlage für eine spätere Entscheidung.',
+        ],
+        correct: 2,
+        paragraph: 4,
+        quote: 'Taucht ein Anliegen mehrfach auf',
+        why: 'Das Team berät erst am Monatsende über häufige Anliegen. Eine Notiz führt also weder automatisch zu einem Eintrag noch zu einem Einkauf.',
+      },
+    ],
+    writing: {
+      task: 'Schreibe für das Entwicklungsteam einer anderen Leihbibliothek eine Zusammenfassung in 55 bis 85 Wörtern. Erkläre die Lücke im Monatsbericht und zeige am Beispiel der Gardinenstange, wie die Suche unterschiedliche Nutzergruppen bedienen kann.',
+      checks: [
+        'Ich erkläre, welche Anfragen in der Auswertung fehlen.',
+        'Ich zeige an der Gardinenstange zwei verschiedene Vorhaben.',
+        'Ich berücksichtige auch Menschen, die den Gerätenamen kennen.',
+      ],
+      model: 'In Lenes Werkzeugbibliothek wurden nur Suchanfragen gezählt, nach denen jemand eine Geräteseite öffnete. So blieben gerade die Schwierigkeiten vieler Besucher unsichtbar. Wer eine Gardinenstange sucht, möchte sie vielleicht kürzen oder anbringen. Deshalb lohnt es sich, die passenden Werkzeuge nach Tätigkeiten zu gruppieren. Für erfahrene Nutzer sollten genaue Gerätenamen weiterhin Vorrang haben, damit sie ohne Umwege zur Reservierung gelangen.',
+    },
+  },
+  {
+    id: 'barrierefrei',
+    track: 'code',
+    title: 'Zurück zum Dienstag',
+    genre: 'Brief aus der Testgruppe',
+    teaser: 'Ein Mitglied der Testgruppe schreibt der Kursleiterin, wie sich die neue Terminbuchung allein mit der Tastatur bedienen lässt.',
+    paragraphs: [
+      'Liebe Frau Krüger, bei der Generalprobe für die neue Kursbuchung haben Sie mich gebeten, die Anmeldung zum Keramikkurs allein durchzuspielen. Das Wort allein war mir wichtig. Beim letzten Versuch hatte mir ein Kollege über die Schulter geschaut und jedes Mal die Maus genommen, sobald ich mit der Tastatur ins Stocken geriet.',
+      'Diesmal fand ich den freien Termin am Dienstag auf Anhieb. Ich öffnete die Einzelheiten und schloss das Fenster mit der dafür vorgesehenen Taste. Als ich danach zum nächsten Termin springen wollte, landete ich ganz oben bei der Sprachauswahl. Bis zum Kalender waren es von dort aus wieder achtzehn Tastendrücke.',
+      'Ihre Entwicklerin hat mir gestern erklärt, was im Hintergrund geschieht. Beim Schließen fragt die Seite die aktuelle Belegung ab und baut anschließend den Kalender neu auf. Dabei wird selbst die Schaltfläche für den unveränderten Dienstag ersetzt. Sie sieht genauso aus wie zuvor. Für das Programm ist es jedoch ein anderes Element.',
+      'Im zweiten Entwurf merkt sich die Seite das Datum und setzt den Fokus nach der Aktualisierung wieder auf die zugehörige Schaltfläche. Das ging gut, bis mir eine andere Teilnehmerin den letzten Platz vor der Nase wegschnappte. Plötzlich war der Dienstag ganz aus der Liste verschwunden. Wohin sollte der Fokus nun wechseln?',
+      'Bitte setzen Sie den Fokus in diesem Fall an den Anfang der Terminliste und lassen Sie meine Vorlesesoftware den Grund für die Änderung ansagen. Ich möchte selbst entscheiden, ob mir die nächste Woche passt. Ein automatischer Sprung zum nächsten Dienstag könnte mich bei der Buchung leicht in die Irre führen. Herzliche Grüße aus Kassel!',
+    ],
+    words: [
+      { phrase: 'ins Stocken geriet', meaning: 'beim Bedienen der Seite nicht mehr flüssig weiterkam', en: 'got stuck' },
+      { phrase: 'auf Anhieb', meaning: 'gleich beim ersten Versuch', en: 'on the first try' },
+      { phrase: 'die aktuelle Belegung', meaning: 'der Stand der Buchungen, aus dem sich die freien Plätze ergeben', en: 'current booking status' },
+      { phrase: 'vor der Nase wegschnappte', meaning: 'gerade noch vor mir für sich beanspruchte', en: 'snapped up right under my nose' },
+      { phrase: 'in die Irre führen', meaning: 'zu einer falschen Annahme über das gewählte Datum verleiten', en: 'mislead' },
+    ],
+    questions: [
+      {
+        prompt: 'Warum legt die schreibende Person Wert darauf, die Anmeldung allein auszuprobieren?',
+        choices: [
+          'Der Kollege hatte beim letzten Mal versehentlich einen Platz für sich selbst gebucht.',
+          'Die Kursleitung wollte diesmal die Dauer einer vollständigen Buchung messen.',
+          'Ob die Buchung ohne Maus gelang, blieb beim letzten Versuch offen.',
+        ],
+        correct: 2,
+        paragraph: 0,
+        quote: 'jedes Mal die Maus genommen',
+        why: 'Sobald es schwierig wurde, griff der Kollege ein. Dadurch blieb offen, ob die Anmeldung allein mit der Tastatur zu schaffen war.',
+      },
+      {
+        prompt: 'Welches Ziel verfolgt der Vorschlag für den Fall, dass der ausgesuchte Termin wegfällt?',
+        choices: [
+          'Die Seite soll den Fokus automatisch auf den darauffolgenden Dienstag setzen.',
+          'Die Person soll den Wechsel bemerken und selbst einen passenden Ersatz auswählen.',
+          'Die Vorlesesoftware soll alle Termine der folgenden Woche automatisch vortragen.',
+        ],
+        correct: 1,
+        paragraph: 4,
+        quote: 'Ich möchte selbst entscheiden',
+        why: 'Eine Ansage soll erklären, was passiert ist. Das Datum der nächsten Woche ist nur eine Möglichkeit und darf nicht stillschweigend vorausgesetzt werden.',
+      },
+      {
+        prompt: 'Was erklärt die Entwicklerin über einen Termin, an dessen Belegung sich nichts geändert hat?',
+        choices: [
+          'Beim Neuaufbau kann die vertraute Schaltfläche technisch durch eine neue ersetzt werden.',
+          'Die Schaltfläche bleibt erhalten, bekommt aber bei jeder Abfrage eine andere Beschriftung.',
+          'Das Programm fragt die Belegung für diesen Termin erst bei einer erneuten Buchung ab.',
+        ],
+        correct: 0,
+        paragraph: 2,
+        quote: 'die Schaltfläche für den unveränderten Dienstag ersetzt',
+        why: 'Auch optisch identische Schaltflächen können verschiedene Elemente sein. Der Kalender wird nach der Abfrage vollständig neu aufgebaut.',
+      },
+    ],
+    writing: {
+      task: 'Fasse den Brief in 55 bis 85 Wörtern als Arbeitsauftrag an die Entwicklerin zusammen. Beschreibe das Hindernis und seine technische Ursache. Lege fest, was bei einem weiterhin verfügbaren und bei einem inzwischen ausgebuchten Termin geschehen soll.',
+      checks: [
+        'Ich benenne die Folge für die Bedienung mit der Tastatur.',
+        'Ich erkläre, warum die bisherige Schaltfläche verloren geht.',
+        'Ich unterscheide die beiden Fälle und erwähne die Ansage.',
+      ],
+      model: 'Wer den Kalender mit der Tastatur bedient, landet nach dem Schließen des Detailfensters wieder bei der Sprachauswahl. Der Kalender samt Schaltflächen wird nämlich neu aufgebaut. Bitte speichere vor dem Öffnen das Datum und setze den Fokus anschließend auf die neue Schaltfläche desselben Termins. Falls der letzte Platz inzwischen vergeben ist, soll der Fokus zum Anfang der Terminliste wechseln. Lass die Vorlesesoftware den Grund dafür ansagen, damit die Person selbst eine Alternative wählen kann.',
+    },
+  },
+  {
+    id: 'datenimport',
+    track: 'code',
+    title: 'Sechzehn Umschläge zu wenig',
+    genre: 'Interner Rückblick',
+    teaser: 'Ein reibungsloser Nachtlauf und ein Stapel Umschläge stellen das Entwicklungsteam eines Vereins vor ein Rätsel.',
+    paragraphs: [
+      'Am Morgen vor dem Versand der Mitgliedsausweise lagen im Druckraum sechzehn Umschläge weniger als erwartet. Der Nachtlauf hatte sämtliche Datensätze verarbeitet und keinen einzigen Fehler gemeldet. Dass wir den Versand trotzdem aussetzten, verdanken wir einer handschriftlichen Zahl auf einem Karton. Unsere Kollegin Nura hatte die Bestellungen vor dem Umzug der Datenbank von Hand gezählt.',
+      'Zunächst gingen wir davon aus, dass einzelne Mitglieder ihre Ausweise doppelt bestellt hatten. Auf den beiden Anträgen, die uns zuerst verdächtig erschienen, standen allerdings die Namen zweier Mitglieder aus verschiedenen Ortsgruppen. Ihre Nummern unterschieden sich nur durch eine führende Null. Beide Nummern waren seit dem Zusammenschluss der Gruppen gültig.',
+      'Beim Einlesen hatte unser Programm die Kennungen in ganze Zahlen umgewandelt. Aus der Ziffernfolge null drei acht wurde so die Zahl achtunddreißig. Da die Datenbank bereits einen Eintrag mit diesem Wert enthielt, ersetzte der zweite Datensatz den ersten. Im Protokoll galt auch eine solche Aktualisierung als erfolgreich verarbeitete Zeile.',
+      'Der naheliegende Vorschlag, die Nummern wieder mit Nullen aufzufüllen, half uns nicht weiter. An einer Zahl allein lässt sich nicht mehr ablesen, wie viele Stellen die ursprüngliche Kennung hatte. Wir haben deshalb die unveränderte Ausgangsdatei erneut eingelesen, diesmal in eine leere Tabelle und mit einem Textfeld für die Nummer.',
+      'Vor der Freigabe gleichen wir inzwischen jede Kennung samt Anschrift mit der Bestellung ab. Eine reine Zählung wäre uns zu wenig. Wenn ein Ausweis fehlt und ein anderer doppelt gedruckt wird, geht die Rechnung trotzdem auf. Nura schreibt die Gesamtzahl übrigens weiterhin auf den Karton. Sie dient uns als unabhängige Gegenprobe.',
+    ],
+    words: [
+      { phrase: 'den Versand trotzdem aussetzten', meaning: 'die Ausweise trotz des unauffälligen Protokolls vorläufig nicht verschickten', en: 'nevertheless put shipping on hold' },
+      { phrase: 'eine führende Null', meaning: 'eine Null ganz am Anfang einer Zeichenfolge', en: 'a leading zero' },
+      { phrase: 'die Kennungen', meaning: 'die Zeichenfolgen, an denen sich die einzelnen Mitglieder eindeutig erkennen lassen', en: 'the identifiers' },
+      { phrase: 'die unveränderte Ausgangsdatei', meaning: 'die ursprüngliche Datei mit den Angaben vor der Umwandlung', en: 'the unmodified source file' },
+      { phrase: 'unabhängige Gegenprobe', meaning: 'zusätzliche Kontrolle mit Informationen aus einer anderen Quelle', en: 'independent cross-check' },
+    ],
+    questions: [
+      {
+        prompt: 'Welcher Hinweis führte dazu, dass das Team den Versand zunächst stoppte?',
+        choices: [
+          'Die tatsächliche Menge passte nicht zu einer vorab festgehaltenen Zahl.',
+          'Das Programm meldete beim nächtlichen Lauf sechzehn ungültige Bestellungen.',
+          'Ein Mitglied meldete sich wegen eines falsch zugestellten Ausweises.',
+        ],
+        correct: 0,
+        paragraph: 0,
+        quote: 'einer handschriftlichen Zahl auf einem Karton',
+        why: 'Nuras frühere Zählung lieferte einen Vergleichswert, obwohl der automatische Lauf keinen Fehler meldete. Die Ausweise waren noch gar nicht verschickt.',
+      },
+      {
+        prompt: 'Warum wirkte die Verarbeitung laut Protokoll erfolgreich, obwohl ein Eintrag verloren ging?',
+        choices: [
+          'Das Programm ließ Zeilen mit einer Null am Anfang vor der Verarbeitung aus.',
+          'Das Protokoll erfasste ausschließlich neu angelegte Mitgliedsnummern.',
+          'Auch das Überschreiben eines vorhandenen Eintrags wurde als Erfolg gezählt.',
+        ],
+        correct: 2,
+        paragraph: 2,
+        quote: 'auch eine solche Aktualisierung als erfolgreich verarbeitete Zeile',
+        why: 'Die Zahl der bearbeiteten Zeilen kann stimmen, selbst wenn zwei Zeilen am Ende denselben Eintrag betreffen. Die zweite Zeile wurde verarbeitet und ersetzte dabei die erste.',
+      },
+      {
+        prompt: 'Weshalb verwarf das Team den Vorschlag, die bereits eingelesenen Nummern nachträglich zu verlängern?',
+        choices: [
+          'Die neue Datenbank konnte nur Nummern mit derselben Stellenzahl übernehmen.',
+          'Der Zahlenwert verriet die ursprüngliche Länge der Kennung nicht.',
+          'Die ursprüngliche Datei war inzwischen durch die neue Tabelle ersetzt worden.',
+        ],
+        correct: 1,
+        paragraph: 3,
+        quote: 'wie viele Stellen die ursprüngliche Kennung hatte',
+        why: 'Beim Umwandeln ging die Information über die Länge verloren. Nur die erhaltene Ausgangsdatei enthielt die ursprüngliche Schreibweise jeder Nummer.',
+      },
+    ],
+    writing: {
+      task: 'Schreibe dem Vereinsvorstand in 55 bis 85 Wörtern eine Zusammenfassung des Vorfalls. Erkläre den Datenverlust in verständlicher Sprache, die Wiederherstellung und die neue Kontrolle vor dem Versand.',
+      checks: [
+        'Ich erkläre, weshalb zwei gültige Nummern zusammenfielen.',
+        'Ich nenne die Quelle der wiederhergestellten Daten und das neue Speicherformat.',
+        'Ich zeige, was der zusätzliche Abgleich gegenüber einer reinen Zählung leistet.',
+      ],
+      model: 'Beim Umzug der Datenbank behandelte das Programm die Mitgliedsnummern als Zahlen. Dadurch ging eine Null am Anfang verloren und zwei verschiedene Mitglieder erhielten dieselbe Kennung. Ein Eintrag überschrieb den anderen. Wir haben die ursprüngliche Datei erneut eingelesen und speichern die Nummern jetzt als Text. Vor dem Versand prüfen wir zusätzlich jede Nummer und Anschrift anhand der Bestellung. So entdecken wir auch Fehler, bei denen die Gesamtzahl stimmt.',
+    },
+  },
+]

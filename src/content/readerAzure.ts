@@ -1,0 +1,208 @@
+import type { Article } from '../readerTypes'
+
+export const azureArticles: Article[] = [
+  {
+    id: 'freigabe',
+    track: 'azure',
+    title: 'Vierzigmal Platz sieben',
+    genre: 'Bericht aus dem Spätdienst',
+    teaser: 'Kurz vor Verkaufsbeginn ruft die Theaterkasse an, weil mit der Buchung einer Schulklasse etwas nicht stimmt.',
+    paragraphs: [
+      'Abends um halb sieben rief mich die Leiterin der Theaterkasse an. Eine Schulklasse hatte gerade vierzig Plätze für das Weihnachtsmärchen gebucht. Auf der Bestätigung stand vierzigmal Platz sieben. In einer halben Stunde sollte der freie Verkauf beginnen. Ob ich bis dahin wenigstens den Ausdruck in Ordnung bringen könnte?',
+      'Ich verglich den Saalplan mit der Buchung. Für die Klasse waren drei ganze Reihen gebucht. Jeder Platz war genau einmal vergeben. Erst beim Erstellen des Schreibens griff das Programm immer wieder auf den ersten Eintrag zurück. Ich bat die Kassenleiterin, die Plätze auf keinen Fall ein zweites Mal zu reservieren.',
+      'Kurz darauf war die Korrektur fertig. Gerade als ich die automatische Prüfung anstieß, verabschiedete sich mein Kollege Juri in den Feierabend. Ausgerechnet heute. Die neue Fassung durfte bei uns nur freigeben, wer den Lauf nicht selbst gestartet hatte. Im Dienstplan stand noch ein Name, der mir auf Anhieb nichts sagte.',
+      'Als ich Aylin endlich erreichte, fragte sie als Erstes nach einer Gruppe mit einer Lücke zwischen den Plätzen. Unser Probelauf hatte bisher nur fortlaufende Nummern enthalten. Wir buchten im Testsystem für eine Familie Plätze in zwei verschiedenen Reihen. Auf dem Bildschirm stimmte alles. Aylin bestand darauf, auch das Schreiben auszudrucken.',
+      'Der Drucker ratterte, die Plätze stimmten, und Aylin gab die Änderung frei. Um fünf vor sieben schickte ich der Lehrerin die berichtigte Bestätigung. Beim Schichtwechsel am nächsten Tag schlug ich vor, die Namen und Durchwahlen der diensthabenden Kollegen neben den Drucker zu hängen. Meine Chefin reichte mir wortlos einen Stift.',
+    ],
+    words: [
+      { phrase: 'in Ordnung bringen', meaning: 'einen Fehler beheben, damit etwas wieder stimmt', en: 'to put right' },
+      { phrase: 'auf keinen Fall', meaning: 'unter keinen Umständen, auch wenn es zunächst sinnvoll erscheint', en: 'under no circumstances' },
+      { phrase: 'die automatische Prüfung anstieß', meaning: 'dafür sorgte, dass die vorbereiteten Tests zu laufen begannen', en: 'triggered the automated check' },
+      { phrase: 'fortlaufende Nummern', meaning: 'Zahlen, die ohne Lücke aufeinanderfolgen', en: 'consecutive numbers' },
+      { phrase: 'Durchwahlen', meaning: 'Rufnummern, unter denen man bestimmte Personen direkt erreicht', en: 'direct phone extensions' },
+    ],
+    questions: [
+      {
+        prompt: 'Welche Schwäche des bisherigen Tests griff Aylin mit der Familienbuchung auf?',
+        choices: [
+          'Ein bloßes Weiterzählen ab dem ersten Platz wäre nicht aufgefallen.',
+          'Es war ungeklärt, ob die Software Familien einen günstigeren Preis berechnet.',
+          'Bisher war keine Buchung über mehr als drei Reihen geprüft worden.',
+        ],
+        correct: 0,
+        paragraph: 3,
+        quote: 'Unser Probelauf hatte bisher nur fortlaufende Nummern enthalten.',
+        why: 'An der Lücke lässt sich erkennen, ob das Programm die gebuchten Plätze übernimmt oder einfach weiterzählt. Der Preis und die Zahl der gebuchten Reihen sagen darüber nichts aus.',
+      },
+      {
+        prompt: 'Warum hätte eine zweite Reservierung das eigentliche Problem verfehlt?',
+        choices: [
+          'Der freie Verkauf ließ keine weiteren Gruppenbuchungen zu.',
+          'Nur die Bestätigung wiederholte dieselbe Platznummer.',
+          'Der Saalplan zeigte grundsätzlich nur den ersten Platz jeder Reihe an.',
+        ],
+        correct: 1,
+        paragraph: 1,
+        quote: 'griff das Programm immer wieder auf den ersten Eintrag zurück',
+        why: 'Die Kontrolle ergab vierzig einzelne Plätze. Der Fehler entstand erst bei der Ausgabe der Daten. Eine weitere Buchung hätte zusätzliche Plätze belegt.',
+      },
+      {
+        prompt: 'Welcher Umstand machte eine weitere Person für die Freigabe notwendig?',
+        choices: [
+          'Nur Juri durfte Änderungen am Buchungsprogramm genehmigen.',
+          'Nach Dienstschluss brauchte jede Änderung zwei Unterschriften.',
+          'Wer den Lauf startete, durfte ihn nicht freigeben.',
+        ],
+        correct: 2,
+        paragraph: 2,
+        quote: 'wer den Lauf nicht selbst gestartet hatte',
+        why: 'Entscheidend war die Rolle beim Start der Prüfung. Juris Feierabend erschwerte die Suche nach einer zweiten Person, begründete aber keine eigene Vorschrift.',
+      },
+    ],
+    writing: {
+      task: 'Schreibe für die nächste Schicht eine Übergabe in fünfundfünfzig bis fünfundachtzig Wörtern. Erkläre das Fehlerbild, die zusätzliche Prüfung und die Freigabe. Schlage eine organisatorische Verbesserung vor.',
+      checks: [
+        'Ich unterscheide die gebuchten Plätze von den Angaben im Schreiben.',
+        'Ich erkläre Aylins Test und ihre Rolle bei der Freigabe.',
+        'Ich nenne eine konkrete Erleichterung für die nächste Schicht.',
+      ],
+      model: 'Bei der Buchung der Schulklasse waren alle Plätze richtig vergeben. Auf der Bestätigung stand allerdings immer dieselbe Nummer. Da ich die Prüfung selbst gestartet hatte, brauchte ich eine zweite Person für die Freigabe. Aylin ließ uns eine Buchung mit getrennten Plätzen ausdrucken und genehmigte anschließend die Korrektur. Ich habe der Lehrerin die neue Bestätigung geschickt. Bitte hängt die Durchwahlen der zuständigen Personen neben den Drucker.',
+    },
+  },
+  {
+    id: 'paket',
+    track: 'azure',
+    title: 'Post aus der Packhalle',
+    genre: 'Interner Rundbrief',
+    teaser: 'Nach einer langen Nachtschicht erklärt die technische Leiterin, warum plötzlich jede Kiste am Lesegerät hängen blieb.',
+    paragraphs: [
+      'Liebe Kolleginnen und Kollegen, danke, dass ihr am Donnerstag so lange in der Packhalle geblieben seid. Gegen elf konntet ihr die letzten Kisten doch noch in den Güterzug laden. Inzwischen wissen wir, warum eure Lesegeräte die neuen Etiketten abgelehnt haben, obwohl der Probelauf am Nachmittag reibungslos verlaufen war.',
+      'Unsere erste Vermutung lag nahe. Im Prüfraum stehen ältere Lesegeräte als in der Halle. Also ließen wir die beiden Schichtleiter die Geräte tauschen. Das Ergebnis blieb dasselbe. Auf jedem Gerät ließ sich das Etikett vom Nachmittag lesen. Mit dem zweiten Ausdruck konnte keines der Geräte etwas anfangen.',
+      'Dann fiel Maja auf, dass die beiden Programmpakete trotz gleicher Versionsnummer unterschiedlich groß waren. Für die Auslieferung hatten wir den unveränderten Quelltext ein zweites Mal übersetzt. In der Zwischenzeit war eine neue Fassung der Bibliothek erschienen, die unsere Strichcodes zeichnet. Beim zweiten Durchgang wurde sie automatisch eingebunden. Mit der bisherigen Fassung ließen sich die Etiketten sofort wieder lesen.',
+      'Bislang hielten wir es für besonders sorgfältig, das Programm vor der Auslieferung noch einmal frisch zu erstellen. Künftig erzeugen wir das Paket einmal und legen es schreibgeschützt ab. Nach erfolgreicher Prüfung geben wir genau dieses Paket für die Halle frei. Vor dem Einspielen vergleichen wir seine Prüfsumme mit der, die wir beim Test festgehalten haben.',
+      'Die Adresse des Druckers bekommt das Programm weiterhin erst vor Ort. Ihr könnt euch vorstellen, wie schnell die Bremer Kollegen anrufen, wenn ausgerechnet bei ihnen die Versandmarken für Hamburg aus dem Drucker kommen. Gebt mir deshalb bitte für jeden Standort eine Ansprechperson durch, mit der ich den ersten Ausdruck prüfen kann.',
+    ],
+    words: [
+      { phrase: 'reibungslos', meaning: 'ohne Schwierigkeiten oder Verzögerungen', en: 'smoothly' },
+      { phrase: 'lag nahe', meaning: 'schien sich aus den bekannten Umständen zu ergeben', en: 'seemed an obvious possibility' },
+      { phrase: 'eingebunden', meaning: 'als Bestandteil in das Programm aufgenommen', en: 'integrated' },
+      { phrase: 'schreibgeschützt', meaning: 'so gespeichert, dass man den Inhalt nicht ohne Weiteres ändern kann', en: 'read-only' },
+      { phrase: 'ausgerechnet', meaning: 'betont hier, wie unpassend gerade dieser Ort wäre', en: 'of all places' },
+    ],
+    questions: [
+      {
+        prompt: 'Welche Vermutung verlor durch den Tausch der Geräte an Gewicht?',
+        choices: [
+          'Der spätere Ausdruck ließ sich schlechter lesen als der frühere.',
+          'Die beiden Etiketten enthielten möglicherweise verschiedene Strichcodes.',
+          'Das Alter der Lesegeräte gab den Ausschlag für das Ergebnis.',
+        ],
+        correct: 2,
+        paragraph: 1,
+        quote: 'Mit dem zweiten Ausdruck konnte keines der Geräte etwas anfangen.',
+        why: 'Ältere und neuere Geräte reagierten auf beide Ausdrucke jeweils gleich. Entscheidend war, welches Etikett man ihnen vorlegte.',
+      },
+      {
+        prompt: 'Wieso konnten zwei Pakete mit derselben Versionsnummer unterschiedlichen Inhalt haben?',
+        choices: [
+          'Bei der erneuten Erstellung kam eine inzwischen aktualisierte Bibliothek hinzu.',
+          'Jede Schicht hatte den Quelltext für ihren eigenen Drucker angepasst.',
+          'Ein Tippfehler hatte zwei verschiedenen Programmfassungen dieselbe Nummer gegeben.',
+        ],
+        correct: 0,
+        paragraph: 2,
+        quote: 'Beim zweiten Durchgang wurde sie automatisch eingebunden.',
+        why: 'Der eigene Quelltext blieb gleich. Beim Übersetzen floss jedoch eine fremde Komponente in einer neueren Fassung ein. Die Versionsnummer allein verriet das nicht.',
+      },
+      {
+        prompt: 'Weshalb möchte die Leiterin mit einer Person in jeder Halle sprechen?',
+        choices: [
+          'Jeder Standort soll die Zeichnung der Strichcodes selbst anpassen.',
+          'Sie will klären, ob die Etiketten am richtigen Drucker erscheinen.',
+          'Die Bremer sollen künftig sämtliche Hamburger Versandmarken drucken.',
+        ],
+        correct: 1,
+        paragraph: 4,
+        quote: 'Die Adresse des Druckers bekommt das Programm weiterhin erst vor Ort.',
+        why: 'Die Druckerzuordnung richtet sich nach dem Standort. Das Beispiel mit Bremen beschreibt eine mögliche Verwechslung, die der Probeausdruck verhindern soll.',
+      },
+    ],
+    writing: {
+      task: 'Fasse den Rundbrief für die Schichtleitung in fünfundfünfzig bis fünfundachtzig Wörtern zusammen. Erkläre die Ursache der Panne, das neue Vorgehen bei der Auslieferung und die Aufgabe jeder Halle.',
+      checks: [
+        'Ich erkläre, was sich trotz unverändertem Quelltext geändert hatte.',
+        'Ich beschreibe den Weg des geprüften Pakets bis in die Halle.',
+        'Ich benenne die noch nötige Prüfung vor Ort.',
+      ],
+      model: 'Als die Technik das Programm erneut erstellte, wurde eine neuere Bibliothek für die Strichcodes eingebunden. Deshalb ließen sich die Etiketten aus der Halle trotz gleicher Versionsnummer nicht lesen. Künftig erhalten wir genau das Paket, das die Prüfung bestanden hat. Vor dem Einspielen vergleichen wir die Prüfsumme mit der aus dem Test. Da die Druckeradresse erst vor Ort feststeht, braucht die Leiterin an jedem Standort eine Ansprechperson für den Probeausdruck.',
+    },
+  },
+  {
+    id: 'messwerte',
+    track: 'azure',
+    title: 'Die Schlange vor der Schwimmschule',
+    genre: 'Reportage',
+    teaser: 'Am ersten Tag der digitalen Kursanmeldung passen die Erfahrungen der Eltern kaum zum Bild in der technischen Zentrale.',
+    paragraphs: [
+      'Als Nora Basler am Montag um neun die Tür der Schwimmschule öffnet, stehen bereits sieben Eltern auf dem Gehweg. Dabei hatte die Schule versprochen, dass sich die Herbstkurse diesmal bequem vom Frühstückstisch aus buchen lassen. Ein Vater hält ihr sein Handy hin. Seit zwanzig Minuten dreht sich ein blauer Kreis über der Schaltfläche, mit der er die Anmeldung abschicken wollte.',
+      'Im Büro ruft Nora die Technik an. Dort blickt Sami Özdemir auf eine Kurve, die er am liebsten sofort seiner Chefin zeigen würde. Seit der Umstellung ist die mittlere Antwortzeit von vier auf zwei Sekunden gesunken. Kurz vor neun, als besonders viele Eltern auf die Seite drängten, war das Programm demnach am schnellsten.',
+      'Sami öffnet die Abfrage hinter der Kurve. Sie berücksichtigt ausschließlich erfolgreich abgeschlossene Buchungen. Wer die Seite nach langem Warten schließt oder eine Fehlermeldung erhält, hinterlässt in dieser Auswertung keine Spur. An einem Tisch mit zehn Gästen hätte man genauso gut nur die beiden fragen können, die ihr Essen schon haben.',
+      'Für jede begonnene Anmeldung vergibt das System eine zufällige Kennung. Mit ihrer Hilfe kann Sami mehrere Versuche derselben Anmeldung zuordnen. Damit schrumpfen dreihundert Fehlermeldungen aus der ersten Stunde auf zweiundachtzig betroffene Anmeldungen. Wie viele Familien dahinterstecken, bleibt offen. Manche Eltern melden zwei Kinder an, andere beginnen nach einem Abbruch von vorn.',
+      'Am Nachmittag vereinbaren Nora und Sami einen zweiten Maßstab. Für jede Viertelstunde wollen sie wissen, welcher Anteil der begonnenen Anmeldungen binnen fünf Minuten zu einer Bestätigung führt. Bis auch die letzte Anmeldung ihre fünf Minuten Zeit hatte, bleibt das Feld grau. Nora hätte nie gedacht, dass ihr ein leeres Feld einmal so recht sein könnte.',
+    ],
+    words: [
+      { phrase: 'Umstellung', meaning: 'Wechsel vom bisherigen Verfahren zu einem neuen', en: 'changeover' },
+      { phrase: 'demnach', meaning: 'nach dem, was die vorliegenden Zahlen vermuten lassen', en: 'according to those figures' },
+      { phrase: 'keine Spur', meaning: 'keinen Hinweis darauf, dass der Vorgang stattgefunden hat', en: 'no trace' },
+      { phrase: 'bleibt offen', meaning: 'lässt sich mit den vorhandenen Angaben noch nicht beantworten', en: 'remains unresolved' },
+      { phrase: 'binnen', meaning: 'innerhalb einer bestimmten Zeitspanne', en: 'within' },
+    ],
+    questions: [
+      {
+        prompt: 'Welcher Schluss ist nach der Auswertung der Kennungen zulässig?',
+        choices: [
+          'Genau zweiundachtzig Familien mussten sich mehrmals anmelden.',
+          'Mehrere Fehler können dieselbe Anmeldung betreffen.',
+          'Mindestens dreihundert Kinder haben keinen Kursplatz bekommen.',
+        ],
+        correct: 1,
+        paragraph: 3,
+        quote: 'mehrere Versuche derselben Anmeldung zuordnen',
+        why: 'Die Kennung bezeichnet einen Anmeldevorgang. Eine Familie kann mehrere solche Vorgänge beginnen, und ein Vorgang kann mehrere Fehler erzeugen.',
+      },
+      {
+        prompt: 'Weshalb kann ein Feld nach dem Ende einer Viertelstunde noch grau bleiben?',
+        choices: [
+          'Die Technik muss erst die Anzahl der angemeldeten Kinder bestätigen.',
+          'Es werden nur Viertelstunden veröffentlicht, in denen alle Anmeldungen gelungen sind.',
+          'Auch die letzte Anmeldung soll die vollen fünf Minuten erhalten.',
+        ],
+        correct: 2,
+        paragraph: 4,
+        quote: 'Bis auch die letzte Anmeldung ihre fünf Minuten Zeit hatte',
+        why: 'Würde die Auswertung sofort enden, hätten spät begonnene Vorgänge weniger Zeit. Das graue Feld kennzeichnet einen noch unvollständigen Messzeitraum.',
+      },
+      {
+        prompt: 'Was macht der Vergleich mit den Gästen am Tisch deutlich?',
+        choices: [
+          'Gerade die Menschen mit den längsten Wartezeiten können in der Berechnung fehlen.',
+          'Zwei von zehn Eltern erhalten im Durchschnitt einen Platz.',
+          'Die Reihenfolge der Anmeldungen richtet sich nach der Größe der Familie.',
+        ],
+        correct: 0,
+        paragraph: 2,
+        quote: 'Sie berücksichtigt ausschließlich erfolgreich abgeschlossene Buchungen.',
+        why: 'Die Gäste mit Essen stehen für die erfolgreichen Buchungen. Wer aufgibt, geht in den Mittelwert gar nicht ein. Die Zahlen im Vergleich sind keine Buchungsstatistik.',
+      },
+    ],
+    writing: {
+      task: 'Verfasse für die Leitung der Schwimmschule eine kurze Lageeinschätzung in fünfundfünfzig bis fünfundachtzig Wörtern. Erkläre den Widerspruch bei den Wartezeiten, die Grenzen der Fehlerzahlen und die neue Messung.',
+      checks: [
+        'Ich benenne die Gruppe, die in der alten Auswertung fehlt.',
+        'Ich unterscheide Fehlermeldungen, Anmeldungen und Familien.',
+        'Ich beschreibe den neuen Maßstab mit beiden Zeitangaben.',
+      ],
+      model: 'Die kurze mittlere Antwortzeit gilt nur für erfolgreiche Buchungen. Wer lange wartet und schließlich aufgibt, fehlt in der Auswertung. Die dreihundert Fehlermeldungen betreffen zweiundachtzig Anmeldungen. Wie viele Familien Schwierigkeiten hatten, lässt sich daraus nicht ableiten. Künftig messen wir für jede Viertelstunde, welcher Anteil der in dieser Zeit begonnenen Anmeldungen innerhalb von fünf Minuten bestätigt wird. So werden auch erfolglose Versuche sichtbar.',
+    },
+  },
+]

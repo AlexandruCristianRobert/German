@@ -32,8 +32,8 @@ export function ShadowRecorder({ model, speed, busy, stop, onBusy, conversation,
       }
     })
     recorder.current = controller
-    function onHide() { controller.stop() }
-    function onVisibility() { if (document.hidden) onHide() }
+    function onHide() { controller.discard() }
+    function onVisibility() { if (document.hidden) controller.stop() }
     document.addEventListener('visibilitychange', onVisibility)
     window.addEventListener('pagehide', onHide)
     return () => {

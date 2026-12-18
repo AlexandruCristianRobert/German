@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test'
 import { byTrack, steps, deck, lessons } from '../src/content'
 import { initial, storageKey, keyFor } from '../src/learning'
 import { dialogs } from '../src/content/dialogs'
+import { articles } from '../src/content/reader'
+import { articleClip } from '../src/readerTypes'
 import { fileName } from '../src/dialogLogic'
 
 test.use({launchOptions:{args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}})
@@ -121,6 +123,7 @@ test('public app has no tutor and plays downloaded German audio after disconnect
   await expect.poll(()=>page.locator('audio').evaluate((audio:HTMLAudioElement)=>audio.currentTime)).toBeGreaterThan(1)
   const files=lessons.flatMap(l=>['listening','reading','speaking','shadow-0','shadow-1','shadow-2',...l.words.map((_,i)=>'word-'+i)].map(key=>l.id+'-'+key+'.mp3'))
   for(const d of dialogs)files.push(...d.lines.map((_,i)=>fileName(d.lesson,i)))
+  for(const a of articles)files.push(...a.paragraphs.map((_,i)=>articleClip(a.id,i)))
   const failures=await page.evaluate(async list=>{
     const ctx=new OfflineAudioContext(1,22050,22050)
     const errors:string[]=[]
@@ -136,6 +139,9 @@ test('public app has no tutor and plays downloaded German audio after disconnect
     return errors
   },files)
   expect(failures).toEqual([])
+  await page.goto('./#lesen/nachtzug')
+  await page.getByRole('button',{name:'Absatz 3 anhören'}).click()
+  await expect.poll(()=>page.locator('audio').evaluate((audio:HTMLAudioElement)=>audio.currentTime)).toBeGreaterThan(0.1)
   await page.goto('./#dialog/azure-01/b')
   await page.getByRole('button',{name:'Beitrag anhören'}).click()
   await expect.poll(()=>page.locator('audio').evaluate((audio:HTMLAudioElement)=>audio.currentTime)).toBeGreaterThan(0.1)
@@ -153,7 +159,8 @@ test.describe('speaking practice with a simulated microphone',()=>{
     await page.goto('./#drill/code-01/speaking')
     await page.getByRole('button',{name:'Aufnehmen'}).click()
     const stop=page.getByRole('button',{name:/Stopp/})
-    await expect(stop).toContainText('1 s')
+    await expect(page.getByRole('button',{name:'Ich habe laut geantwortet'})).toBeDisabled()
+    await expect(stop).toContainText('2 s')
     await stop.click()
     const audio=page.locator('audio[src^=blob]')
     const played=await audio.evaluate(async (a:HTMLAudioElement)=>{
@@ -163,7 +170,34 @@ test.describe('speaking practice with a simulated microphone',()=>{
       return a.currentTime
     })
     expect(played).toBeGreaterThan(.6)
+    const url=await audio.getAttribute('src')
+    await page.evaluate(()=>{
+      navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError')}
+    })
+    await page.getByRole('button',{name:'Neu aufnehmen'}).click()
+    await expect(page.getByRole('alert')).toContainText('Kein Mikrofonzugriff')
+    await expect(audio).toHaveAttribute('src',url!)
+    await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})))
+    await expect(audio).toHaveCount(0)
+    await expect(page.getByRole('button',{name:'Aufnehmen'})).toBeVisible()
     await page.getByRole('link',{name:'Heute'}).click()
     await expect(audio).toHaveCount(0)
+  })
+
+  test('a cancelled lesson recording closes a late grant and does not create a take',async({page})=>{
+    await page.goto('./#drill/code-01/speaking')
+    await page.evaluate(()=>{
+      navigator.mediaDevices.getUserMedia=()=>new Promise(resolve=>{
+        window.addEventListener('late-permission',()=>resolve({
+          getTracks:()=>[{stop(){document.body.dataset.released='yes'}}],
+        } as unknown as MediaStream),{once:true})
+      })
+    })
+    await page.getByRole('button',{name:'Aufnehmen'}).click()
+    await page.getByRole('button',{name:'Zugriff abbrechen'}).click()
+    await page.evaluate(()=>window.dispatchEvent(new Event('late-permission')))
+    await expect(page.locator('body')).toHaveAttribute('data-released','yes')
+    await expect(page.getByRole('button',{name:'Aufnehmen'})).toBeVisible()
+    await expect(page.locator('audio[src^=blob]')).toHaveCount(0)
   })
 })

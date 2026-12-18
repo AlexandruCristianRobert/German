@@ -21,6 +21,7 @@ const SqlLab=lazy(()=>import('./SqlLab'))
 const YamlLab=lazy(()=>import('./YamlLab'))
 const Shadow=lazy(()=>import('./Shadow'))
 const Dialogs=lazy(()=>import('./Dialogs'))
+const Reader=lazy(()=>import('./Reader'))
 const DailyRound=lazy(()=>import('./DailyRound'))
 const Pipelines=lazy(()=>import('./Pipelines').then(m=>({default:m.Pipelines})))
 const Workshop=lazy(()=>import('./Workshop').then(m=>({default:m.Workshop})))
@@ -44,6 +45,7 @@ function Page({path}:{path:string}){
   if(section==='yaml')return <Suspense fallback={<main>YAML-Werkstatt wird geladen …</main>}><YamlLab exercise={id}/></Suspense>
   if(section==='shadow')return <Suspense fallback={<main>Sprechtraining wird geladen …</main>}><Shadow start={id} topic={option}/></Suspense>
   if(section==='dialog')return <Suspense fallback={<main>Dialoge werden geladen …</main>}><Dialogs start={id} side={option}/></Suspense>
+  if(section==='lesen')return <Suspense fallback={<main>Lesestudio wird geladen …</main>}><Reader start={id}/></Suspense>
   if(section==='pipelines')return <Suspense fallback={<main>Pipeline-Labor wird geladen …</main>}><Pipelines/></Suspense>
   if(section==='dictation')return <Dictation lessonId={id}/>
   if(section==='courses')return <Courses track={track}/>
@@ -56,20 +58,31 @@ function Page({path}:{path:string}){
   if(section==='tutor'&&localTutor&&Tutor)return <Suspense fallback={<main>KI-Tutor wird geladen …</main>}><Tutor lesson={option} mode={id} contextId={context}/></Suspense>
   return <Home/>
 }
-const route=()=>location.hash.slice(1)||'home'
+const routeTitles:Record<string,string>={
+  check:'B2-Kurzcheck',plan:'Tagesrunde',syntax:'Satzbau',workshop:'Code-Werkstatt',sql:'SQL-Labor',
+  yaml:'YAML-Werkstatt',shadow:'Sprechtraining',dialog:'Dialogtraining',lesen:'Lesestudio',
+  pipelines:'Pipeline-Labor',dictation:'Diktat',settings:'Einstellungen',
+}
+const route=(hash:string)=>hash.slice(1)||'home'
 function App(){
-  const [path,setPath]=useState(route)
+  const [{path,visit},setRoute]=useState(()=>({path:route(location.hash),visit:0}))
   const section=path.split('/')[0]
-  const active=section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','sql','yaml','shadow','dialog'].includes(section)?'courses':section
+  const active=section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','sql','yaml','shadow','dialog','lesen'].includes(section)?'courses':section
   useEffect(()=>{
-    function navigate(){setPath(route());window.scrollTo(0,0)}
+    function navigate(event:HashChangeEvent){
+      // Even a rapid round trip must unmount recordings and other temporary state.
+      const path=route(new URL(event.newURL).hash)
+      setRoute(previous=>({path,visit:previous.visit+1}))
+      window.scrollTo(0,0)
+    }
     window.addEventListener('hashchange',navigate)
     return ()=>window.removeEventListener('hashchange',navigate)
   },[])
   useEffect(()=>{
     document.querySelector<HTMLElement>('#content')?.focus({preventScroll:true})
-    document.title=(section==='plan'?'Tagesrunde':routes.find(r=>r.id===active)?.label??'Sprachwerk')+' · Sprachwerk B2'
-  },[active,path])
+    const title=Object.hasOwn(routeTitles,section)?routeTitles[section]:routes.find(r=>r.id===active)?.label??'Heute'
+    document.title=title+' · Sprachwerk B2'
+  },[active,section,visit])
   return <>
     <header className="site-head">
       <div className="shell">
@@ -83,7 +96,7 @@ function App(){
         </div>
       </div>
     </header>
-    <div id="content" tabIndex={-1}><Page key={path} path={path}/></div>
+    <div id="content" tabIndex={-1}><Page key={visit} path={path}/></div>
   </>
 }
 createRoot(document.getElementById('root')!).render(<Provider><App/></Provider>)

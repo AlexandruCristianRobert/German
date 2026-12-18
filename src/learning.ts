@@ -1,5 +1,6 @@
 import type { Lesson, Skill, Track } from './types'
 import { dialogLessons } from './dialogIndex'
+import { articleIds, summaryLimit, type ReadingLog } from './readerTypes'
 import { sqlLessons } from './sqlLinks'
 import { yamlIds, yamlLimit, answerLimit, type YamlDraft } from './yamlTypes'
 import { markPlan, validPlan, type Plan } from './planState'
@@ -11,6 +12,7 @@ export type SentenceReview = Memory & { day: string }
 export interface State {
   version: 1
   plan?:Plan
+  reader?:Record<string,ReadingLog>
   dialogs?:Record<string,{day:string;confident:number}>
   check?: {answers:number[];day:string}
   goal: number
@@ -101,6 +103,17 @@ function validSql(value:unknown){
   const v=value as {query:string;day?:string}
   return !!v&&typeof v.query==='string'&&v.query.length<=sqlLimit&&(v.day===undefined||validDay(v.day))
 }
+function validArticle(value:unknown){
+  const entry=value as ReadingLog
+  const index=(i:number,n:number)=>Number.isInteger(i)&&i>=0&&i<n
+  return !!entry&&typeof entry.draft==='string'&&entry.draft.length<=summaryLimit&&
+    Array.isArray(entry.pinned)&&entry.pinned.length<=5&&new Set(entry.pinned).size===entry.pinned.length&&
+    entry.pinned.every(i=>index(i,5))&&Array.isArray(entry.responses)&&entry.responses.length<=3&&
+    entry.responses.every(v=>v&&Object.keys(v).length===2&&index(v.choice,3)&&index(v.paragraph,5))&&
+    (entry.best===undefined?entry.readDay===undefined&&entry.responses.length<3:index(entry.best,7)&&validDay(entry.readDay!))&&
+    (entry.writingDay===undefined||entry.readDay!==undefined&&validDay(entry.writingDay))&&
+    Object.keys(entry).every(k=>['draft','pinned','responses','best','readDay','writingDay'].includes(k))
+}
 function validYaml(value:unknown){
   const v=value as YamlDraft
   return !!v&&typeof v.source==='string'&&v.source.length<=yamlLimit&&
@@ -119,6 +132,7 @@ export function decode(text: string): State {
   const validDrafts = (value:unknown) => mapOf(value, v => typeof v === 'string' && v.length <= 8000, k => Boolean(findLesson(k)))
   if (s?.version !== 1 || ![3,5,8,12].includes(s.goal) || typeof s.name !== 'string' || s.name.length > 32 ||
     (s.plan!==undefined&&!validPlan(s.plan)) ||
+    (s.reader!==undefined&&!mapOf(s.reader,validArticle,k=>articleIds.includes(k))) ||
     (s.dialogs!==undefined&&!mapOf(s.dialogs,v=>{
       const m=v as {day:string;confident:number}
       return !!m&&Object.keys(m).length===2&&validDay(m.day)&&Number.isInteger(m.confident)&&m.confident>=0&&m.confident<=3

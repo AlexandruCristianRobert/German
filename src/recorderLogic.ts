@@ -61,7 +61,10 @@ export class SentenceRecorder {
   constructor(
     private readonly update: (state: RecorderState) => void,
     private readonly media: RecorderMedia = browser,
+    private readonly durationMs = 30_000,
   ) {}
+
+  get recordingUrl() { return this.take }
 
   private move(phase: RecorderState['phase'], error = '') {
     this.phase = phase
@@ -72,7 +75,7 @@ export class SentenceRecorder {
     this.operation++
     clearTimeout(this.timer)
     if (this.mic) {
-      this.mic.ondataavailable = this.mic.onstop = this.mic.onerror = null
+      this.mic.onstart = this.mic.ondataavailable = this.mic.onstop = this.mic.onerror = null
       try { if (this.mic.state !== 'inactive') this.mic.stop() } catch { /* Already stopped */ }
       this.mic = undefined
     }
@@ -111,10 +114,13 @@ export class SentenceRecorder {
           this.reset()
         } catch { this.reset(captureError) }
       }
+      // Permission may arrive well before the device starts delivering audio.
+      mic.onstart = () => {
+        if (id === this.operation && this.phase === 'waiting') this.move('recording')
+      }
       mic.start()
       if (id !== this.operation) return
-      this.timer = setTimeout(() => this.stop(), 30_000)
-      this.move('recording')
+      this.timer = setTimeout(() => this.stop(), this.durationMs)
     } catch (error) {
       if (id === this.operation) this.reset(micError(error))
     }

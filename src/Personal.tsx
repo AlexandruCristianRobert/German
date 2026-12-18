@@ -6,7 +6,7 @@ import { deck, lessons, skills, steps, trackKeys, tracks } from './content'
 import type { Skill } from './types'
 import { LessonLink } from './Courses'
 import { PlanLink } from './Home'
-import { DialogLink, SkillIcon } from './ui'
+import { DialogLink, ReaderLink, SkillIcon } from './ui'
 import { Offline } from './Offline'
 import { results } from './check'
 
@@ -19,6 +19,7 @@ export function Progress(){
   return <main className="narrow stack">
     <h1>Fortschritt</h1>
     <PlanLink/>
+    {state.reader&&<div className="panel rows"><ReaderLink/></div>}
     {state.dialogs&&<div className="panel rows"><h2>{Object.keys(state.dialogs).length} Rollen geübt</h2><DialogLink/></div>}
     <a className="text-button" href="#check">{state.check?'B2-Kurzcheck · '+results(state.check.answers).score+' von 9 richtig · Auswertung ansehen':'B2-Kurzcheck starten'}</a>
     <div className="numbers">

@@ -1,0 +1,208 @@
+import type { Article } from '../readerTypes'
+
+export const everydayArticles: Article[] = [
+  {
+    id: 'hof',
+    track: 'alltag',
+    title: 'Die Bank unter der Kastanie',
+    genre: 'Lokalreportage',
+    teaser: 'Bei einer Hausversammlung im Innenhof wird aus einer geplanten Abstimmung ein höchst ungewöhnlicher Ortstermin.',
+    paragraphs: [
+      'Im Innenhof der alten Druckerei stehen am Dienstagabend achtzehn Klappstühle im Kreis. Nur auf der grünen Bank unter der Kastanie sitzt niemand. Ausgerechnet über dieses Möbelstück soll die Hausgemeinschaft heute abstimmen. Sechs Mietparteien haben mit ihrer Unterschrift verlangt, die Bank zu entfernen. Seit sie dort steht, werde im Hof bis spät in die Nacht geredet.',
+      'Als die Hausverwalterin um Wortmeldungen bittet, hebt Ruth Gerber die Hand. Ihr Name steht ganz oben auf der Liste. „Die Bank ist mir lieb. Ich wollte nur endlich mal alle an einen Tisch kriegen.“ Zwei Briefe an die Verwaltung seien ohne Antwort geblieben. Die Unterschriften hätten der Sache den nötigen Nachdruck verliehen.',
+      'Ein Tontechniker aus dem Hinterhaus schlägt einen Versuch vor. Zwei Nachbarinnen setzen sich auf die Bank und unterhalten sich über das Wetter. Vom offenen Küchenfenster im dritten Stock aus kann die Reporterin jedes Wort verstehen. Dann setzen sich die beiden mit ihren Klappstühlen an die Hecke. Oben kommt nur noch ein Murmeln an.',
+      'Der Vorschlag, die Bank dorthin zu versetzen, stößt dennoch auf Widerstand. An der Hecke entlang führt der einzige stufenlose Weg zum Aufzug. Hausmeister Milan zeichnet den Umriss der Bank mit Kreide aufs Pflaster. Ein Kinderwagen passt bequem vorbei. Sobald jemand auf der Bank sitzt und die Beine ausstreckt, wird es allerdings eng.',
+      'Schließlich einigen sich die Anwesenden auf einen Versuch. Die Bank kommt für vier Wochen in den Keller. Für diese Zeit stellt der Schachverein im Erdgeschoss sechs leichte Stühle zur Verfügung. Tagsüber darf man sie unter die Kastanie tragen. Wer abends den Vereinsraum abschließt, holt sie wieder herein. Über die Zukunft der Bank wird erst danach abgestimmt.',
+    ],
+    words: [
+      { phrase: 'Mietparteien', meaning: 'Personen oder Haushalte, die jeweils eine Wohnung im Haus gemietet haben', en: 'tenant households' },
+      { phrase: 'alle an einen Tisch kriegen', meaning: 'die Beteiligten dazu bringen, miteinander zu verhandeln', en: 'to get everyone around the table' },
+      { phrase: 'der Sache den nötigen Nachdruck verliehen', meaning: 'dafür gesorgt, dass das Anliegen ernst genommen wurde', en: 'gave the matter the necessary weight' },
+      { phrase: 'ein Murmeln', meaning: 'ein leises Sprechen, bei dem sich die einzelnen Wörter kaum verstehen lassen', en: 'a low murmur' },
+      { phrase: 'stößt dennoch auf Widerstand', meaning: 'wird trotz eines erkennbaren Vorteils von einigen abgelehnt', en: 'nevertheless meets with opposition' },
+    ],
+    questions: [
+      {
+        prompt: 'Was wollte Ruth Gerber mit ihrer Unterschrift in erster Linie erreichen?',
+        choices: [
+          'Die Verwaltung sollte die Bank ohne weitere Aussprache abbauen lassen.',
+          'Nach zwei erfolglosen Briefen wollte sie ein gemeinsames Gespräch in Gang bringen.',
+          'Sie wollte anstelle einer Versammlung eine schriftliche Abstimmung durchsetzen.',
+        ],
+        correct: 1,
+        paragraph: 1,
+        quote: 'Ich wollte nur endlich mal alle an einen Tisch kriegen.',
+        why: 'Ruth mag die Bank. Sie nutzt die Forderung nach dem Abbau, um ein Treffen zu erreichen. Die Liste soll das Gespräch ermöglichen, eine schriftliche Entscheidung strebt sie damit nicht an.',
+      },
+      {
+        prompt: 'Warum reicht die Probe mit dem Kinderwagen für die Beurteilung des Standorts an der Hecke nicht aus?',
+        choices: [
+          'Die Kreidezeichnung lässt offen, wie viel Platz die Sitzenden zusätzlich brauchen.',
+          'Der Hausmeister hat nur einen Teil der Bank auf dem Pflaster eingezeichnet.',
+          'Die Probe fand auf einem anderen Weg statt als dem, der zum Aufzug führt.',
+        ],
+        correct: 0,
+        paragraph: 3,
+        quote: 'Sobald jemand auf der Bank sitzt und die Beine ausstreckt, wird es allerdings eng.',
+        why: 'Der Umriss zeigt die Fläche der ganzen Bank am vorgesehenen Ort. Entscheidend für die Breite des Durchgangs ist aber auch, wie weit die Beine der Menschen in den Weg ragen.',
+      },
+      {
+        prompt: 'Was ist während der Probezeit für den Abend vereinbart?',
+        choices: [
+          'Der Schachverein bringt die grüne Bank nach jeder Veranstaltung in den Keller.',
+          'Die Hausgemeinschaft stellt die Stühle für die Nacht an die Hecke.',
+          'Wer den Vereinsraum abschließt, sammelt die Stühle wieder ein.',
+        ],
+        correct: 2,
+        paragraph: 4,
+        quote: 'Wer abends den Vereinsraum abschließt, holt sie wieder herein.',
+        why: 'Das Pronomen „sie“ bezieht sich auf die Stühle. Sie kommen abends zurück in den Vereinsraum. Die Bank bleibt während des gesamten Versuchs im Keller.',
+      },
+    ],
+    writing: {
+      task: 'Eine Nachbarin konnte am Dienstag nicht dabei sein und fragt im Hauschat, ob sie künftig noch im Hof sitzen kann. Fasse das Treffen in 55 bis 85 Wörtern zusammen. Erkläre, was für und gegen den Standort an der Hecke spricht, beschreibe die vorläufige Lösung für den Innenhof und sag ihr, wann die Entscheidung über die Bank fällt.',
+      checks: [
+        'Ich habe den Vorteil an der Hecke und das Problem am Durchgang erklärt.',
+        'Ich habe beschrieben, welche Sitzplätze tagsüber zur Verfügung stehen und was abends damit geschieht.',
+        'Ich habe die Probezeit und die spätere Abstimmung auseinandergehalten.',
+      ],
+      model: 'Hallo, du kannst tagsüber weiterhin unter der Kastanie sitzen. An der Hecke wären die Gespräche oben zwar kaum zu hören, aber die Bank würde dort den Weg zum Aufzug einengen. Deshalb leihen wir uns für vier Wochen Stühle vom Schachverein. Wer abends den Vereinsraum abschließt, holt sie wieder herein. Die Bank kommt für diese Zeit in den Keller. Erst danach stimmen wir darüber ab, ob sie zurückkommt.',
+    },
+  },
+  {
+    id: 'reparatur',
+    track: 'alltag',
+    title: 'Was auf dem Laufzettel fehlt',
+    genre: 'Kommentar im Vereinsheft',
+    teaser: 'Ein zufriedener Besucher verlässt das Reparaturcafé mit einer kaputten Lampe und bringt eine Helferin ins Grübeln.',
+    paragraphs: [
+      'Am Samstag habe ich in unserem Reparaturcafé eine Tischlampe zurückgegeben, die noch genauso dunkel blieb wie am Morgen. Der Besitzer strahlte trotzdem. Auf dem Laufzettel musste ich als zuständige Helferin ein Kreuz bei „nicht repariert“ machen. Seitdem frage ich mich, ob wir in unserem Eifer, Erfolge zu zählen, die falsche Frage stellen.',
+      'Den passenden Schalter hatte niemand auf Lager. Wir fanden aber heraus, unter welcher Bezeichnung er sich bestellen ließ. Der Mann hatte schon zwei Nachmittage im Internet danach gesucht. „Ich habe immer nach dem Namen der Lampe gesucht“, sagte er. „Dass der Schalter eine eigene Nummer hat, darauf wäre ich gar nicht gekommen.“',
+      'Ein paar Tische weiter bekam unterdessen ein Junge den Reißverschluss seines Rucksacks wieder in Gang. Die Schneiderin neben ihm musste sich regelrecht auf die Finger setzen. In ihrer Werkstatt hätte sie den Schieber im Handumdrehen ersetzt. Hier hielt sie nur den Stoff straff, bis der Junge selbst den Dreh heraushatte.',
+      'Natürlich wäre es bequem, nun jede gute Unterhaltung zum Erfolg zu erklären. Aber wer für die Fahrt quer durch die Stadt zwei Busse nehmen muss, darf zu Recht fragen, wie oft sich der Aufwand lohnt. Und wenn wir ständig an denselben Kleinteilen scheitern, möchte ich das in unserer Bilanz wiederfinden.',
+      'Mein Vorschlag für das nächste Treffen kostet uns eine zusätzliche Zeile pro Gegenstand. Neben dem Zustand beim Abschied halten wir fest, welchen nächsten Schritt jemand nun ohne uns unternehmen kann. Beim Besitzer der Lampe wäre das die Bestellung des Ersatzteils. Ob die Lampe je wieder leuchtet, wissen wir damit freilich noch lange nicht.',
+    ],
+    words: [
+      { phrase: 'Laufzettel', meaning: 'Formular, das den Gegenstand durch die Werkstatt begleitet und auf dem das Ergebnis vermerkt wird', en: 'job sheet' },
+      { phrase: 'auf Lager', meaning: 'im eigenen Vorrat und damit sofort verfügbar', en: 'in stock' },
+      { phrase: 'im Handumdrehen', meaning: 'in sehr kurzer Zeit und ohne große Mühe', en: 'in no time at all' },
+      { phrase: 'den Dreh heraushatte', meaning: 'verstanden hatte, mit welcher Bewegung es funktioniert', en: 'had got the hang of it' },
+      { phrase: 'freilich', meaning: 'allerdings, als Einschränkung der vorherigen Aussage', en: 'admittedly, however' },
+    ],
+    questions: [
+      {
+        prompt: 'Was war dem Besitzer bei seiner bisherigen Suche nach dem Schalter entgangen?',
+        choices: [
+          'Der Schalter ließ sich nur zusammen mit einer neuen Lampe bestellen.',
+          'Die Werkstatt hatte einen passenden Schalter vorrätig, den sie online nicht anbot.',
+          'Das einzelne Bauteil hatte eine eigene Kennzeichnung, nach der er suchen konnte.',
+        ],
+        correct: 2,
+        paragraph: 1,
+        quote: 'Dass der Schalter eine eigene Nummer hat, darauf wäre ich gar nicht gekommen.',
+        why: 'Der Mann suchte bisher nach der ganzen Lampe. Mit der Nummer kann er das Ersatzteil gezielt bestellen. Das Café hat es selbst nicht vorrätig.',
+      },
+      {
+        prompt: 'Was verrät die Bemerkung über die Finger der Schneiderin?',
+        choices: [
+          'Sie musste sich bewusst zurückhalten, um dem Jungen die eigentliche Arbeit zu überlassen.',
+          'Sie hatte Schwierigkeiten, den Stoff beim Einsetzen des Schiebers festzuhalten.',
+          'Sie traute sich die Reparatur außerhalb ihrer eigenen Werkstatt nicht zu.',
+        ],
+        correct: 0,
+        paragraph: 2,
+        quote: 'Die Schneiderin neben ihm musste sich regelrecht auf die Finger setzen.',
+        why: 'Der Ausdruck ist bildlich gemeint. Die Schneiderin hätte die Aufgabe schnell selbst erledigen können. Dass sie nur den Stoff festhält, gibt dem Jungen Zeit zum Lernen.',
+      },
+      {
+        prompt: 'Warum führt die Helferin die umständliche Busfahrt an?',
+        choices: [
+          'Sie fordert, künftig auch die Anfahrtszeit als Teil der Reparaturdauer zu erfassen.',
+          'Sie begründet, weshalb Besucher eine ehrliche Auskunft über die Erfolgsaussichten erwarten dürfen.',
+          'Sie will das nächste Treffen an einen besser erreichbaren Ort verlegen.',
+        ],
+        correct: 1,
+        paragraph: 3,
+        quote: 'darf zu Recht fragen, wie oft sich der Aufwand lohnt',
+        why: 'Die Fahrt steht für den Aufwand der Besucher. Wer viel Zeit investiert, möchte einschätzen können, was der Besuch bringt. Die Helferin diskutiert hier die Aussagekraft der Bilanz, keine Änderung des Treffpunkts.',
+      },
+    ],
+    writing: {
+      task: 'Der Vorstand deines Vereins überlegt, wie er den Nutzen des Reparaturcafés besser darstellen kann. Fasse den Kommentar für die nächste Sitzung in einer sachlichen Notiz von 55 bis 85 Wörtern zusammen. Zeige am Beispiel der Lampe, welche Information auf dem bisherigen Laufzettel fehlt, erläutere den Vorschlag der Helferin und benenne eine Grenze der neuen Auswertung.',
+      checks: [
+        'Ich habe erklärt, was der Lampenbesitzer trotz der ausgebliebenen Reparatur gewonnen hat.',
+        'Ich habe beschrieben, welche zusätzliche Angabe die Helferin erfassen möchte.',
+        'Ich habe benannt, was auch mit der neuen Angabe ungewiss bleibt.',
+      ],
+      model: 'Bei der Lampe vermerkte die Helferin auf dem Laufzettel „nicht repariert“. So bleibt unsichtbar, dass der Besucher nun den passenden Schalter für seine defekte Lampe bestellen kann. Die Helferin schlägt deshalb vor, zusätzlich den nächsten Schritt festzuhalten, den die Besucher selbstständig erledigen können. Damit ließe sich der unmittelbare Nutzen besser beschreiben. Ob die Reparatur zu Hause tatsächlich gelingt, bliebe allerdings offen.',
+    },
+  },
+  {
+    id: 'nachtzug',
+    track: 'alltag',
+    title: 'Pünktlich und trotzdem zu früh',
+    genre: 'Persönlicher Reisebrief',
+    teaser: 'Leo testet für seine Schreibgruppe die Anreise zur Buchmesse im Nachtzug und schreibt Nora von unterwegs.',
+    paragraphs: [
+      'Liebe Nora, ich habe unsere Wette verloren. Der Nachtzug ist tatsächlich auf die Minute genau angekommen. Vom Bahnhof bis zur Buchmesse brauchte ich zu Fuß eine knappe Viertelstunde. Falls du unsere Schreibgruppe schon für die nächste Messe anmelden willst, warte bitte trotzdem, bis du diesen Brief zu Ende gelesen hast.',
+      'Beim Preisvergleich hatte ich zunächst die Rechnung ohne die Messe gemacht. Das kleine Hotel am Bahnhof, in dem wir sonst absteigen, verlangte für dieses Wochenende fast das Doppelte. Dabei hatte ich eigens nach genau demselben Zimmer gefragt. Erst mit diesem Preis im Kopf erschien mir sogar der Zuschlag für ein Einzelabteil vertretbar.',
+      'Was den Schlaf angeht, lag ich mit meiner Befürchtung völlig daneben. Das Rattern der Räder hat mich wunderbar eingelullt. Wach wurde ich ausgerechnet bei den längeren Aufenthalten an den Bahnhöfen. Sobald es still wurde, griff ich nach der Uhr, weil ich dachte, wir seien schon da. Gegen fünf gab ich den Versuch auf, wieder einzuschlafen.',
+      'Ich hatte gehofft, im Zug noch einmal die Stellen für die Lesung durchzugehen. Tatsächlich habe ich am Morgen dreimal dieselbe Seite gelesen, ohne etwas zu behalten. Zum Glück hatte ich die Übergänge zwischen den Texten schon daheim auf kleine Karten geschrieben. Die haben mir auf der Bühne aus der Patsche geholfen.',
+      'Für unsere Gruppe würde ich den Nachtzug durchaus in Betracht ziehen, vorausgesetzt, wir bekommen einen Nachmittagstermin. Nach der Lesung am Morgen war ich nämlich zu müde, um bei den Verlagen vorbeizuschauen. Gerade die Gespräche an den Ständen sind für mich der eigentliche Grund, die Reise auf mich zu nehmen. Herzliche Grüße, Leo.',
+    ],
+    words: [
+      { phrase: 'auf die Minute genau', meaning: 'genau zur vorgesehenen Uhrzeit', en: 'right on the dot' },
+      { phrase: 'die Rechnung ohne die Messe gemacht', meaning: 'bei der Planung übersehen, dass die Messe den Hotelpreis beeinflusst', en: 'had failed to factor in the book fair' },
+      { phrase: 'eingelullt', meaning: 'durch ein gleichmäßiges Geräusch beruhigt und schläfrig gemacht', en: 'lulled to sleep' },
+      { phrase: 'aus der Patsche geholfen', meaning: 'in einer schwierigen Situation einen Ausweg ermöglicht', en: 'got me out of a tight spot' },
+      { phrase: 'in Betracht ziehen', meaning: 'als ernsthafte Möglichkeit prüfen', en: 'to consider as an option' },
+    ],
+    questions: [
+      {
+        prompt: 'Warum bewertet Leo den Preis für ein Einzelabteil anders als zunächst erwartet?',
+        choices: [
+          'Er vergleicht ihn nun mit den ungewöhnlich hohen Übernachtungskosten während der Messe.',
+          'Er hat erfahren, dass der Zuschlag für das Einzelabteil am Wochenende entfällt.',
+          'Er hat bei seiner ersten Anfrage versehentlich ein teureres Hotelzimmer ausgewählt.',
+        ],
+        correct: 0,
+        paragraph: 1,
+        quote: 'Erst mit diesem Preis im Kopf erschien mir sogar der Zuschlag für ein Einzelabteil vertretbar.',
+        why: 'Leo hatte ausdrücklich nach demselben Hotelzimmer gefragt. Zur Messe kostet es fast doppelt so viel wie sonst. Im Vergleich dazu erscheint ihm der Zuschlag im Zug angemessen. Von einem Erlass ist keine Rede.',
+      },
+      {
+        prompt: 'Was störte Leos Schlaf entgegen seiner Erwartung?',
+        choices: [
+          'Das wiederkehrende Rattern der Räder hinderte ihn am Einschlafen.',
+          'Die Geräusche der einsteigenden Reisenden weckten ihn bei jedem Halt.',
+          'Bei plötzlicher Stille glaubte er, schon am Ziel zu sein.',
+        ],
+        correct: 2,
+        paragraph: 2,
+        quote: 'Sobald es still wurde, griff ich nach der Uhr, weil ich dachte, wir seien schon da.',
+        why: 'Leo wacht in den längeren Pausen auf. Das gleichmäßige Fahrgeräusch beruhigt ihn sogar. Von lärmenden Fahrgästen als Ursache ist keine Rede.',
+      },
+      {
+        prompt: 'Warum kommt der Nachtzug für Leo nur bei einer Lesung am Nachmittag infrage?',
+        choices: [
+          'Er möchte bei einer möglichen Zugverspätung genug Zeit für den Weg vom Bahnhof zur Messe haben.',
+          'Er möchte genügend Kraft für den Austausch mit den Verlagen haben, der ihm besonders wichtig ist.',
+          'Er möchte den Vormittag vor allem für eine gemeinsame Probe der Textübergänge nutzen.',
+        ],
+        correct: 1,
+        paragraph: 4,
+        quote: 'Gerade die Gespräche an den Ständen sind für mich der eigentliche Grund, die Reise auf mich zu nehmen.',
+        why: 'Nach der frühen Lesung fehlte Leo die Energie für die Gespräche, auf die es ihm ankommt. Zusätzliche Zeit für den Weg oder eine gemeinsame Probe nennt er als Grund für den Nachmittagstermin nicht.',
+      },
+    ],
+    writing: {
+      task: 'Du bist Nora und bereitest die nächste Fahrt der Schreibgruppe vor. Fasse Leos Erfahrungen in einer Nachricht von 55 bis 85 Wörtern an die anderen Mitglieder zusammen. Erkläre, wie die Hotelpreise seinen Vergleich beeinflusst haben, weshalb er nachts aufwachte und unter welcher Bedingung er den Nachtzug für die Gruppe in Betracht ziehen würde. Nenne seinen Grund dafür.',
+      checks: [
+        'Ich habe die höheren Hotelpreise mit dem Zuschlag für das Einzelabteil in Beziehung gesetzt.',
+        'Ich habe beschrieben, weshalb Leo während der Halte aufwachte.',
+        'Ich habe seinen Terminwunsch mit den Gesprächen auf der Messe begründet.',
+      ],
+      model: 'Hallo zusammen, Leo fand den Zuschlag für ein Einzelabteil angesichts der hohen Hotelpreise zur Messe vertretbar. Allerdings wachte er bei längeren Halten auf, weil er die plötzliche Stille für ein Zeichen der Ankunft hielt. Nach seiner frühen Lesung fehlte ihm die Kraft für die wichtigen Gespräche mit den Verlagen. Für unsere Gruppe käme der Nachtzug aus seiner Sicht deshalb nur bei einer Lesung am Nachmittag infrage.',
+    },
+  },
+]

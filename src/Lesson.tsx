@@ -61,23 +61,24 @@ function Production({lesson:l,speaking,answer}:{lesson:Lesson;speaking:boolean;a
   const {state,set}=useStudy()
   const item:Prompt=speaking?l.speaking:l.writing
   const [review,toggle]=useState(false)
+  const [recording,setRecording]=useState(false)
   const [sent,submit]=useState(false)
   const draft=speaking?'':state.drafts[l.id]||''
   const [selfCheck,tick]=useState({draft,checks:item.check.map(()=>false)})
   const checks=sent||selfCheck.draft===draft?selfCheck.checks:item.check.map(()=>false)
   const good=checks.every(Boolean)
-  const disabled=!speaking&&!draft.trim()
+  const disabled=speaking?recording:!draft.trim()
   function keepVersion(){
     if(draft.trim())set(s=>s.writingOriginals?.[l.id]!==undefined?s:
       {...s,writingOriginals:{...s.writingOriginals,[l.id]:draft}})
   }
   return <div className="stack">
     {speaking?<><p className="task">{item.task}</p>
-      <Recorder/>
-      {!review?<button className="primary" onClick={()=>toggle(true)}>Ich habe laut geantwortet</button>:
+      <Recorder onBusy={setRecording}/>
+      {!review?<button className="primary" disabled={recording} onClick={()=>toggle(true)}>Ich habe laut geantwortet</button>:
         <div className="soft stack">
           <h3>Beispielantwort</h3>
-          <Player file={l.id+'-speaking'}/>
+          {!recording&&<Player file={l.id+'-speaking'}/>}
           <p className="prewrap">{item.model}</p>
         </div>}
     </>:<Suspense fallback={<p>Schreibaufgabe wird geladen …</p>}>

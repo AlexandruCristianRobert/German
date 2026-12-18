@@ -2,6 +2,8 @@ import { lessons } from '../src/content/index'
 import { shadow } from '../src/content/shadow'
 import { dialogs } from '../src/content/dialogs'
 import { fileName } from '../src/dialogLogic'
+import { articles } from '../src/content/reader'
+import { articleClip } from '../src/readerTypes'
 import { spawnSync } from 'node:child_process'
 const parts = lessons.flatMap(l => [
   ['listening', l.listening], ['reading', l.reading], ['speaking', l.speaking.model],
@@ -12,9 +14,12 @@ const conversation = dialogs.flatMap(d => d.lines.map((l,i) => ({
   file:fileName(d.lesson,i).slice(0,-4), text:l.text, role:i%2
 })))
 const [, , python, male, female]=process.argv
+const readings=articles.flatMap(a=>a.paragraphs.map((text,i)=>({
+  file:articleClip(a.id,i).slice(0,-4), text
+})))
 if(!male||!female)throw new Error('Provide Python, Thorsten and Kerstin paths. See README.')
 for(const [i,model] of [male,female].entries()){
-  const clips=[...(i===0?parts:[]),...conversation.filter(c=>c.role===i)]
+  const clips=[...(i===0?[...parts,...readings]:[]),...conversation.filter(c=>c.role===i)]
   const result = spawnSync(python, ['scripts/speech.py', model], {
     input: JSON.stringify(clips), stdio: ['pipe', 'inherit', 'inherit']
   })

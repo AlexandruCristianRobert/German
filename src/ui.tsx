@@ -22,6 +22,15 @@ export function ShadowLink({track}:{track?:Track}){
     <ChevronRight/>
   </a>
 }
+export function ReaderLink({track}:{track?:Track}){
+  const {state}=useStudy()
+  const count=Object.values(state.reader??{}).filter(log=>log.readDay).length
+  return <a className="activity-link row" href={track?'#lesen/'+track:'#lesen'}>
+    <span className="row tile alltag"><BookOpen/></span>
+    <div className="grow"><strong>Lesestudio</strong><p className="muted">{count&&!track?count+' von 9 gelesen · ':''}Finde Textbelege und fasse den Beitrag zusammen.</p></div>
+    <ChevronRight/>
+  </a>
+}
 export function DialogLink({track}:{track?:Track}){
   return <a className="activity-link row" href={'#dialog/'+(track??'mix')}>
     <span className="row tile azure"><Languages/></span>

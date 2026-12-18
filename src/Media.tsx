@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { initialRecorder, SentenceRecorder } from './recorderLogic'
 import { CircleStop, Mic, Play, RotateCcw, Square, Volume2 } from 'lucide-react'
 
 let current: HTMLAudioElement | null = null
@@ -42,55 +43,58 @@ export function Player({file}:{file:string}) {
   </div>
 }
 
-export function Recorder() {
-  const [src,change]=useState('')
-  const [phase,setPhase]=useState<'ready'|'waiting'|'recording'|'error'>('ready')
-  const [seconds,update]=useState(0)
-  const recorder=useRef<MediaRecorder|null>(null)
-  const mounted=useRef(true)
+export function Recorder({onBusy}:{onBusy:(busy:boolean)=>void}) {
+  const [{phase,error,src},update]=useState({...initialRecorder,src:''})
+  const [seconds,tick]=useState(0)
+  const recorder=useRef<SentenceRecorder|null>(null)
+  const player=useRef<HTMLAudioElement>(null)
   useEffect(()=>{
-    mounted.current=true
+    const sound=player.current
+    return ()=>{sound?.pause();if(current===sound)current=null}
+  },[phase,src])
+  useEffect(()=>{
+    const capture=new SentenceRecorder(state=>{
+      update({...state,src:capture.recordingUrl})
+      onBusy(state.phase!=='idle')
+    },undefined,180_000)
+    recorder.current=capture
+    function leave(){player.current?.pause();capture.discard()}
+    function onHide(){if(document.hidden){capture.stop();player.current?.pause()}}
+    window.addEventListener('pagehide',leave)
+    document.addEventListener('visibilitychange',onHide)
     return ()=>{
-      mounted.current=false
-      const r=recorder.current
-      if(r?.state==='recording')r.stop()
-      r?.stream.getTracks().forEach(t=>t.stop())
+      window.removeEventListener('pagehide',leave)
+      document.removeEventListener('visibilitychange',onHide)
+      recorder.current=null
+      capture.dispose()
     }
-  },[])
-  useEffect(()=>()=>{if(src)URL.revokeObjectURL(src)},[src])
+  },[onBusy])
   useEffect(()=>{
     if(phase!=='recording')return
-    const id=setInterval(()=>update(n=>n+1),1000)
-    const stop=setTimeout(()=>recorder.current?.stop(),180000)
-    return ()=>{clearInterval(id);clearTimeout(stop)}
+    const id=setInterval(()=>tick(n=>n+1),1000)
+    return ()=>clearInterval(id)
   },[phase])
-  async function begin(){
-    setPhase('waiting')
-    let stream:MediaStream|undefined
-    try {
-      stream=await navigator.mediaDevices.getUserMedia({audio:true})
-      if(!mounted.current){stream.getTracks().forEach(t=>t.stop());return}
-      const r=recorder.current=new MediaRecorder(stream)
-      const chunks: Blob[]=[]
-      r.ondataavailable=e=>chunks.push(e.data)
-      r.onstop=()=>{
-        r.stream.getTracks().forEach(t=>t.stop())
-        if(mounted.current){
-          change(URL.createObjectURL(new Blob(chunks,{type:r.mimeType})))
-          setPhase('ready')
-        }
-      }
-      r.start();change('');update(0);setPhase('recording')
-    } catch {stream?.getTracks().forEach(t=>t.stop());setPhase('error')}
+  function begin(){
+    player.current?.pause()
+    current?.pause()
+    tick(0)
+    void recorder.current?.record()
   }
   return <div className="stack soft">
     <div className="row wrap">
-      {phase==='recording'? <button className="secondary" onClick={()=>recorder.current?.stop()}><CircleStop color="#cd402a"/>Stopp · {seconds} s</button>
-       : <button className="secondary" disabled={phase==='waiting'} onClick={begin}>{src?<RotateCcw/>:<Mic/>}{phase==='waiting'?'Zugriff erlauben …':src?'Neu aufnehmen':'Aufnehmen'}</button>}
-      {src && <audio src={src} controls/>}
+      {phase==='idle'?
+        <button className="secondary" onClick={begin}>{src?<RotateCcw/>:<Mic/>}{src?'Neu aufnehmen':'Aufnehmen'}</button>:
+        <button className="secondary" disabled={phase==='finishing'} onClick={()=>recorder.current?.stop()}>
+          <CircleStop color="#cd402a"/>{phase==='waiting'?'Zugriff abbrechen':phase==='finishing'?'Aufnahme wird vorbereitet …':'Stopp · '+seconds+' s'}
+        </button>}
+      {phase==='idle'&&src&&<>
+        <audio ref={player} src={src} controls aria-label="Meine Aufnahme"
+          onPlay={()=>{if(current!==player.current)current?.pause();current=player.current}}/>
+        <button className="text-button" onClick={()=>recorder.current?.discard()}>Aufnahme verwerfen</button>
+      </>}
     </div>
-    {phase==='error' && <p role="alert">Mikrofon nicht verfügbar. Du kannst auch ohne Aufnahme laut üben.</p>}
-    <small>Optional, bis zu 3 Minuten. Die Aufnahme bleibt im Browser und wird beim Verlassen der Aufgabe verworfen.</small>
+    {error&&<p role="alert">{error}</p>}
+    <small>Optional, bis zu 3 Minuten. Beim Tabwechsel stoppt die Aufnahme. Sie bleibt im Browser und wird beim Verlassen der Aufgabe verworfen.</small>
   </div>
 }
 

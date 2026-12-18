@@ -7,6 +7,8 @@ import { yamlTasks } from './content/yaml'
 import { ReadReply } from './Media'
 import { useStudy } from './store'
 import { takeDialog } from './dialogBridge'
+import { articles } from './content/reader'
+import { readingPrompt } from './readerLogic'
 
 const modes = {
   conversation: ['Freies Gespräch','Was hat dich diese Woche überrascht?', 'Ich möchte mich über meinen Alltag unterhalten. Stell mir eine Einstiegsfrage.'],
@@ -73,7 +75,9 @@ export default function Tutor({lesson,mode,contextId}:{lesson?:string;mode?:stri
     draft?.comment?.trim()?'Mein Kommentar: '+draft.comment:'',
   ].filter(Boolean).join('\n\n'):undefined
   const dialog=type==='role'&&topic&&(contextId==='dialog-0'||contextId==='dialog-1')
-  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
+  const article=lesson==='lesen'&&(type==='conversation'||type==='writing')?articles.find(a=>a.id===contextId):undefined
+  const summary=type==='writing'&&article?state.reader?.[article.id]?.draft:undefined
+  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(article?'.reader.'+article.id:task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
   const sqlQuestion=task?['Ich übe SQL auf Deutsch. Stelle mir zuerst eine Rückfrage zu meiner Abfrage. Bitte gib mir einen Hinweis, ohne die Lösung vorwegzunehmen.',task.goal,task.schema,state.sql?.[task.id]?.query??task.starter].join('\n\n'):undefined
   const [history,save]=useState<Turn[]>(()=>saved(id))
   const [text,change]=useState(()=>dialog?takeDialog(topic!.id):'')
@@ -88,7 +92,19 @@ export default function Tutor({lesson,mode,contextId}:{lesson?:string;mode?:stri
     try{sessionStorage.setItem(id,JSON.stringify(history))}catch{/* In-memory fallback */}
     if(log.current)log.current.scrollTop=log.current.scrollHeight
   },[history,id,pending,notebook])
-  function choose(m:string,l:string){location.hash='tutor/'+m+'/'+l}
+  const selection=article?'lesen/'+article.id:topic?.id??''
+  function choose(m:string,l:string){
+    if(text.trim()&&!confirm('Die ungesendete Nachricht verwerfen und das Gespräch wechseln?'))return
+    const target=l.startsWith('lesen/')&&m!=='conversation'&&m!=='writing'?'':l
+    location.hash='tutor/'+m+'/'+target
+  }
+  function original(i:number){
+    const value=history[i-1].text
+    if(!article||type!=='writing')return value
+    const marker='\n\nMeine Kurzfassung\n'
+    const at=value.indexOf(marker)
+    return at>=0?value.slice(at+marker.length).trim()||value:value
+  }
   const writingDraft=type==='writing'&&topic&&state.drafts[topic.id]?.trim()?state.drafts[topic.id]:undefined
   function insert(value:string){
     if(text.trim()&&text!==value&&!confirm('Deine ungesendete Nachricht ersetzen?'))return
@@ -122,10 +138,11 @@ export default function Tutor({lesson,mode,contextId}:{lesson?:string;mode?:stri
     {unavailable&&<p role="alert" className="warning">Das Korrekturheft konnte nicht gelesen oder gespeichert werden.</p>}
     {notebook?<Notebook notes={notes} start={notebook===true?undefined:notebook} forget={forget} close={()=>openBook(false)}/>:<div className="panel stack">
       <div className="row chat-filters">
-        <label>Modus<select value={type} disabled={!!pending} onChange={e=>choose(e.target.value,topic?.id??'')}>
+        <label>Modus<select value={type} disabled={!!pending} onChange={e=>choose(e.target.value,selection)}>
           {Object.entries(modes).map(([m,[label]])=><option key={m} value={m}>{label}</option>)}
         </select></label>
-        <label>Lektion<select value={topic?.id??''} disabled={!!pending} onChange={e=>choose(type,e.target.value)}>
+        <label>Lektion<select value={selection} disabled={!!pending} onChange={e=>choose(type,e.target.value)}>
+          {article&&<option value={selection}>Lesestudio · {article.title}</option>}
           <option value="">Ohne Lektion</option>{lessons.map(l=><option key={l.id} value={l.id}>{tracks[l.track].title} · {l.title}</option>)}
         </select></label>
         <button className="icon" title="Verlauf dieses Gesprächs löschen" aria-label="Gespräch löschen" disabled={!!pending||!history.length} onClick={()=>{
@@ -141,9 +158,9 @@ export default function Tutor({lesson,mode,contextId}:{lesson?:string;mode?:stri
               {turn.correction && <div className="prewrap"><Formatted text={turn.correction}/></div>}
               {turn.explanation && <div><Formatted text={turn.explanation}/></div>}
               {turn.correction&&history[i-1]&&
-                (notes.some(note=>sameNote(note,{original:history[i-1].text,correction:turn.correction!}))?
-                <button className="text-button" onClick={()=>openBook({original:history[i-1].text,correction:turn.correction!,explanation:turn.explanation||''})}><BookMarked/>Im Korrekturheft</button>:
-                <button className="text-button" onClick={()=>remember({original:history[i-1].text,correction:turn.correction!,explanation:turn.explanation||''})}>
+                (notes.some(note=>sameNote(note,{original:original(i),correction:turn.correction!}))?
+                <button className="text-button" onClick={()=>openBook({original:original(i),correction:turn.correction!,explanation:turn.explanation||''})}><BookMarked/>Im Korrekturheft</button>:
+                <button className="text-button" onClick={()=>remember({original:original(i),correction:turn.correction!,explanation:turn.explanation||''})}>
                   <Bookmark/>Original und Korrektur lokal merken
                 </button>)}
             </div>}
@@ -152,7 +169,12 @@ export default function Tutor({lesson,mode,contextId}:{lesson?:string;mode?:stri
         </div>)}
         {pending&&<><div className="bubble user">{pending}</div><div className="muted">Codex antwortet …</div></>}
       </div>
-      {yamlQuestion&&!pending?<div className="row wrap">
+      {article&&!pending?<div className="row wrap">
+        <button className="secondary" onClick={()=>insert(readingPrompt(article,summary))}>
+          {summary?.trim()?'Text und Kurzfassung einsetzen':'Lesetext einsetzen'}
+        </button>
+        <small>„{article.title}“ · Prüfe den Entwurf vor dem Senden.</small>
+      </div>:yamlQuestion&&!pending?<div className="row wrap">
         <button className="secondary" onClick={()=>insert(yamlQuestion)}>YAML-Frage einsetzen</button>
         <small>Aufgabe und YAML{draft?.comment?.trim()?' mit deinem Kommentar':''}. Entferne private Daten vor dem Senden.</small>
       </div>:sqlQuestion&&!pending?<div className="row wrap">
@@ -176,7 +198,8 @@ export default function Tutor({lesson,mode,contextId}:{lesson?:string;mode?:stri
         <button disabled={!!pending} className="text-button" onClick={()=>openBook(true)}><BookMarked/>Korrekturheft ({notes.length})</button>
       </div>
     </div>}
-    {yaml?<a className="text-button" href={'#yaml/'+yaml.id}>Zurück zur YAML-Werkstatt</a>:
+    {article?<a className="text-button" href={'#lesen/'+article.id}>Zurück zum Lesestudio</a>:
+      yaml?<a className="text-button" href={'#yaml/'+yaml.id}>Zurück zur YAML-Werkstatt</a>:
       dialog?<a className="text-button" href={'#dialog/'+topic!.id}>Zurück zum Dialogtraining</a>:
       task?<a className="text-button" href={'#sql/'+task.id}>Zurück ins SQL-Labor</a>:
       topic&&<a className="text-button" href={'#lesson/'+topic.id+'/'+(type==='role'?'speaking':type==='writing'?'writing':type==='conversation'?'reading':'lab')}>Zurück zur Lektion</a>}
