@@ -1,3 +1,4 @@
+import { useCourseGuard } from './CourseNext'
 import { useEffect, useRef, useState } from 'react'
 import { initialRecorder, SentenceRecorder } from './recorderLogic'
 import { CircleStop, Mic, RotateCcw, Square, Volume2 } from 'lucide-react'
@@ -45,6 +46,7 @@ export function Player({file}:{file:string}) {
 
 export function Recorder({onBusy}:{onBusy:(busy:boolean)=>void}) {
   const [{phase,error,src},update]=useState({...initialRecorder,src:''})
+  useCourseGuard(()=>phase==='idle'&&(!src||confirm('Deine Aufnahme geht verloren. Fortfahren?')))
   const [seconds,tick]=useState(0)
   const recorder=useRef<SentenceRecorder|null>(null)
   const player=useRef<HTMLAudioElement>(null)

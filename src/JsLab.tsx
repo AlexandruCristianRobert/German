@@ -1,3 +1,4 @@
+import { OutsideCourse } from './CourseNext'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, CheckCircle2, ChevronLeft, CircleX, Code2, FlaskConical, MessagesSquare, Play } from 'lucide-react'
 import { jsTasks } from './content/javascript'
@@ -233,12 +234,12 @@ export default function JsLab({exercise}:{exercise?:string}){
     </div>
     <div className="row between wrap js-header">
       <h1 className="row"><Code2/>JavaScript-Labor</h1>
-      <div className="row js-nav">
+      <OutsideCourse><div className="row js-nav">
         <select aria-label="JavaScript-Aufgabe" value={task.id} onChange={e=>{location.hash='js/'+e.target.value}}>
           {jsTasks.map((item,i)=><option value={item.id} key={item.id}>{i+1}. {item.title}{done.includes(item)?' (gelöst)':''}</option>)}
         </select>
         <a className="icon" href={next} aria-label="Weiter zur nächsten Aufgabe" title="Weiter zur nächsten Aufgabe"><ArrowRight/></a>
-      </div>
+      </div></OutsideCourse>
     </div>
     <p>Teste die Funktion, behebe den Fehler und erkläre die Änderung auf Deutsch.</p>
     <Workspace key={task.id} task={task} next={next}/>

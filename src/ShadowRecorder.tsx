@@ -1,3 +1,4 @@
+import { useCourseGuard } from './CourseNext'
 import { useEffect, useRef, useState } from 'react'
 import { AudioLines, Mic, Play, RotateCcw, Square, Trash2 } from 'lucide-react'
 import { initialRecorder, SentenceRecorder } from './recorderLogic'
@@ -15,6 +16,7 @@ interface Props {
 
 export function ShadowRecorder({ model, speed, busy, stop, onBusy, conversation, hideModel, onTake }: Props) {
   const [{ phase, hasTake, error }, update] = useState(initialRecorder)
+  useCourseGuard(()=>phase==='idle'&&(!hasTake||confirm('Deine Aufnahme geht verloren. Fortfahren?')))
   const [seconds, tick] = useState(0)
   const recorder = useRef<SentenceRecorder | null>(null)
   const notify = useRef(onBusy)

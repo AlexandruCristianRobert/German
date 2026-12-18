@@ -7,6 +7,7 @@ import { initial, decode } from '../src/learning'
 import { grammarIndex } from '../src/grammarIndex'
 import { dialogs } from '../src/content/dialogs'
 import { articles } from '../src/content/reader'
+import { courses } from '../src/courseLogic'
 import { talkIds } from '../src/talkLog'
 import { talkClip } from '../src/talkPractice'
 import { radioIds, radioFile } from '../src/radioTypes'
@@ -18,6 +19,7 @@ test('all recordings are present and have a nontrivial MPEG audio payload',()=>{
   for(const d of dialogs)names.push(...d.lines.map((_,i)=>fileName(d.lesson,i)))
   for(const g of grammarIndex)names.push('form-'+g.id+'-fix.mp3','form-'+g.id+'-new.mp3')
   names.push(...radioIds.map(radioFile))
+  names.push(...courses.mix.map(c=>'kurs-'+c.id+'.mp3'))
   for(const id of talkIds){
     names.push(talkClip(id,'model')+'.mp3')
     for(const i of [0,1])names.push(talkClip(id,'ask',i)+'.mp3',talkClip(id,'reply',i)+'.mp3')

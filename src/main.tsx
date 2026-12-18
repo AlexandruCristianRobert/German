@@ -14,6 +14,7 @@ import '@fontsource-variable/dm-sans'
 import './styles.css'
 
 const Tutor=import.meta.env.DEV?lazy(()=>import('./Tutor')):null
+const GuidedCourse=lazy(()=>import('./GuidedCourse'))
 const Checkup=lazy(()=>import('./Checkup').then(m=>({default:m.Checkup})))
 const Dictation=lazy(()=>import('./Dictation').then(m=>({default:m.Dictation})))
 const Progress=lazy(()=>import('./Personal').then(m=>({default:m.Progress})))
@@ -46,6 +47,7 @@ function Page({path}:{path:string}){
   const lesson=findLesson(id)
   const filter=(section==='courses'?id:option) as Track
   const track=trackKeys.includes(filter)?filter:undefined
+  if(section==='kurs')return <Suspense fallback={<main>Dein Kurs wird geladen …</main>}><GuidedCourse mode={id} chapter={option} action={context} page={route=><Page path={route}/>}/></Suspense>
   if(section==='check')return <Checkup/>
   if(section==='plan')return <Suspense fallback={<main>Deine Runde wird zusammengestellt …</main>}><DailyRound route={path.slice(5)}/></Suspense>
   if(section==='grammatik')return <Suspense fallback={<main>Fehlersuche wird geladen …</main>}><Grammar start={id} filter={option}/></Suspense>
@@ -75,7 +77,7 @@ function Page({path}:{path:string}){
   return <Home/>
 }
 const routeTitles:Record<string,string>={
-  grammatik:'Fehlersuche',check:'B2-Kurzcheck',plan:'Tagesrunde',syntax:'Satzbau',workshop:'Code-Werkstatt',sql:'SQL-Labor',js:'JavaScript-Labor',
+  kurs:'B2-Kurs',grammatik:'Fehlersuche',check:'B2-Kurzcheck',plan:'Tagesrunde',syntax:'Satzbau',workshop:'Code-Werkstatt',sql:'SQL-Labor',js:'JavaScript-Labor',
   eigen:'Eigene Karten',radio:'Hörstudio',vortrag:'Kurzvortrag',git:'Git-Labor',yaml:'YAML-Werkstatt',shadow:'Sprechtraining',dialog:'Dialogtraining',lesen:'Lesestudio',
   pipelines:'Pipeline-Labor',dictation:'Diktat',settings:'Einstellungen',ueben:'Übungen finden',
 }
@@ -83,7 +85,7 @@ const route=(hash:string)=>hash.slice(1)||'home'
 function App(){
   const [{path,visit},setRoute]=useState(()=>({path:route(location.hash),visit:0}))
   const section=path.split('/')[0]
-  const active=section==='eigen'?'words':section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','grammatik','js','sql','yaml','git','shadow','dialog','lesen','radio','vortrag','ueben'].includes(section)?'courses':section
+  const active=section==='eigen'?'words':section==='plan'?'home':['kurs','lesson','drill','practice','check','pipelines','workshop','dictation','syntax','grammatik','js','sql','yaml','git','shadow','dialog','lesen','radio','vortrag','ueben'].includes(section)?'courses':section
   useEffect(()=>{
     function navigate(event:HashChangeEvent){
       // Even a rapid round trip must unmount recordings and other temporary state.

@@ -1,3 +1,4 @@
+import { CourseNext } from './CourseNext'
 import { OwnCapture } from './OwnCapture'
 import { fromPassage } from './ownSource'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
@@ -111,6 +112,20 @@ function Glossary({lesson}:{lesson:Lesson}){
   </details>
 }
 
+export function LessonContext({lesson,skill}:{lesson:Lesson;skill:Skill}){
+  return ['writing','speaking','lab'].includes(skill)&&
+      <details className="soft"><summary>Situation nachlesen</summary>
+        <div className="stack">
+          <p>{lesson.reading}</p>
+          {skill!=='lab'&&<>
+            <Player file={lesson.id+'-listening'}/>
+            <details><summary>Transkript anzeigen</summary><p>{lesson.listening}</p></details>
+            {lesson.lab&&<pre tabIndex={0}><code>{lesson.lab.code}</code></pre>}
+          </>}
+        </div>
+      </details>
+}
+
 export function Exercise({lesson:l,skill,advance}:{lesson:Lesson;skill:Skill;advance:()=>void}){
   const {set}=useStudy()
   const [result,grade]=useState<boolean|null>(null)
@@ -152,7 +167,7 @@ export function Exercise({lesson:l,skill,advance}:{lesson:Lesson;skill:Skill;adv
     {(skill==='writing'||skill==='speaking')&&<Production speaking={skill==='speaking'} lesson={l} answer={answer}/>}
     {skill==='words'&&(result===null?<WordRound cards={deck.filter(c=>c.lesson.id===l.id)} onFinish={()=>answer(true)}/>:<p>Die Wiederholungen sind eingeplant.</p>)}
     {skill==='words'&&<a href={'#words/context/'+l.id} className="text-button">Diese Wörter im Satz üben</a>}
-    {result!==null&&<div className="row wrap next"><button className="primary" onClick={advance}>Weiter <ArrowRight/></button></div>}
+    {result!==null&&<div className="row wrap next"><CourseNext><button className="primary" onClick={advance}>Weiter <ArrowRight/></button></CourseNext></div>}
   </div>
 }
 

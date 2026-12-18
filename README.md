@@ -17,6 +17,10 @@ A lesson counts one exercise per step. A standalone vocabulary session counts ea
 
 ## Learning paths
 
+Open the [B2-Kurs](https://alexandrucristianrobert.github.io/German/#kurs) for a guided sequence. Choose **Gemischt** to alternate everyday German, programming and AZ-400 across 18 chapters, or focus on six chapters in one field. Each chapter combines four existing activities and ends in a conversation, a text or a short presentation. Try [Ein höflicher Einwand im Code-Review](https://alexandrucristianrobert.github.io/German/#kurs/code/code-1) to read a bug report, correct a shipping rule in SQL, practice a diplomatic request and discuss the test with a colleague.
+
+The course recognizes results from independent practice. **Später** defers a task until you finish the others. **Noch üben** collects uncertain or incorrect attempts. Completed chapters unlock a recap where you can adapt a spoken example to your own situation. Find your versions under **Meine Sätze** or turn one into a personal review card. Backups include your position and sentences. The chapter overview adds no extra daily points.
+
 Open [Übungen finden](https://alexandrucristianrobert.github.io/German/#ueben) with the magnifying glass in the header or from **Lektionen**. Search 320 activities across sixteen formats by topic or expression. For example, try **Konjunktiv II**, **C# LINQ**, **CI/CD** or **hoefliche Bitte**. Filter by learning path and format. Press a pin to keep an exercise on **Heute**. The three most recent pins appear there, with a link to the full list. Pins are included in backups. Browser Back restores your search, scroll position and selected result.
 
 Visit **Fortschritt** for vocabulary, sentence and speaking reviews across all paths and for mistakes from lessons. **Weiterarbeiten** returns to saved lesson texts, articles, listening notes, speaking outlines, JavaScript functions, SQL queries, YAML drafts and Git simulations. A lab result records the last time you solved the exercise. After changing your code, run the checks again.

@@ -1,0 +1,13 @@
+.course-link{width:100%;padding:14px 18px;gap:14px;border:1px solid #cddfda;border-radius:16px;background:#f2faf6}
+.course-link:hover{border-color:var(--green)}
+.course-link>span{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:var(--green);color:white}
+.course-link>svg{color:var(--green)}
+.course-link strong{font-size:1.04rem;letter-spacing:-.02em}
+.course-link p{font-size:.94rem}
+.paths-section .course-link{margin-top:14px}
+@media(max-width:520px){
+  .course-link{gap:10px;padding:13px}
+  .course-link>span{height:36px;width:36px}
+  .course-link>span svg,.course-link>svg{width:20px}
+  .course-link p{font-size:.875rem}
+}

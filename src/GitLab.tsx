@@ -1,3 +1,4 @@
+import { CourseNext, OutsideCourse } from './CourseNext'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, ChevronLeft, GitBranch, MessagesSquare, PencilLine } from 'lucide-react'
 import { gitTasks } from './content/git'
@@ -108,7 +109,7 @@ function TeamMessage({task,draft,next,back}:WritingProps){
         <p>{lang.model}</p>
         {done?<div className="stack">
           <p>Für heute zählt diese Aufgabe einmal. Deine Nachricht bleibt in diesem Browser gespeichert.</p>
-          <a className="primary" href={'#git/'+next.id}>Weiter zu „{next.title}“<ArrowRight/></a>
+          <CourseNext><a className="primary" href={'#git/'+next.id}>Weiter zu „{next.title}“<ArrowRight/></a></CourseNext>
         </div>:<>
           <p>Überarbeite deine Nachricht bei Bedarf und prüfe beide Punkte selbst.</p>
           {lang.checklist.map((line,i)=><label className="row checkbox" key={line}>
@@ -146,13 +147,13 @@ function Workspace({task}:{task:GitScenario}){
   return <main className={'stack git-lab'+(current?' narrow':'')}>
     <div className="row wrap between git-top">
       <h1 className="row"><GitBranch/>Git-Labor</h1>
-      <label>Git-Aufgabe
+      <OutsideCourse><label>Git-Aufgabe
         <select value={task.id} onChange={e=>location.hash='git/'+e.target.value}>
           {gitTasks.map((item,i)=><option key={item.id} value={item.id}>
             {i+1}. {item.title}{state.git?.[item.id]?.day?' · Geübt':''}
           </option>)}
         </select>
-      </label>
+      </label></OutsideCourse>
     </div>
     <section className="git-mission stack">
       <div className="row wrap between">
@@ -177,7 +178,7 @@ function Workspace({task}:{task:GitScenario}){
     </div>
     <div className="row wrap between">
       <a className="text-button" href={'#lesson/'+lesson.id+'/lab'}><ChevronLeft/>Zur Lektion „{lesson.title}“</a>
-      {!current&&<a className="text-button" href={'#git/'+next.id}>Andere Aufgabe<ArrowRight/></a>}
+      <OutsideCourse>{!current&&<a className="text-button" href={'#git/'+next.id}>Andere Aufgabe<ArrowRight/></a>}</OutsideCourse>
     </div>
   </main>
 }

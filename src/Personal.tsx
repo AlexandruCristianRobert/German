@@ -1,3 +1,4 @@
+import { CourseLink } from './CourseLink'
 import { lazy, Suspense, useState } from 'react'
 import { Download, Upload, BookPlus, Flame, BookOpen, Layers, Check, ScanText, Blocks, Mic, ChevronRight } from 'lucide-react'
 import { useStudy } from './store'
@@ -54,6 +55,7 @@ export function Progress(){
   return <main className="narrow stack">
     <h1>Fortschritt</h1>
     <PlanLink/>
+    {state.course&&<CourseLink/>}
     <Reviews/>
     {hasWork&&<Suspense fallback={<p role="status">Gespeicherte Aufgaben werden geladen …</p>}><ResumeWork/></Suspense>}
     <div className="numbers">
@@ -132,7 +134,7 @@ export function Settings(){
     <section className="panel stack">
       <h2>Deine Daten</h2>
       <p>Der Lernstand und deine Texte bleiben in diesem Browser. Die lokale App und GitHub Pages haben getrennte Speicher. Mit einer Sicherung kannst du deinen Stand übertragen.</p>
-      <p>Die Sicherung enthält Lernstände, eigene Karten mit Beispielen, angeheftete Übungen, Entwürfe, erste Fassungen, Stichpunkte und Selbstchecks für Kurzvorträge, Notizen und Antworten im Hörstudio, SQL-Abfragen, JavaScript-Entwürfe, YAML mit Kommentaren sowie Git-Übungsschritte und Teamnachrichten. Gesprächsverläufe, Korrekturheft und Audioaufnahmen sind ausgenommen.</p>
+      <p>Die Sicherung enthält Lernstände, den zuletzt geöffneten Kursschritt, eigene Sätze aus dem B2-Kurs, eigene Karten mit Beispielen, angeheftete Übungen, Entwürfe, erste Fassungen, Stichpunkte und Selbstchecks für Kurzvorträge, Notizen und Antworten im Hörstudio, SQL-Abfragen, JavaScript-Entwürfe, YAML mit Kommentaren sowie Git-Übungsschritte und Teamnachrichten. Gesprächsverläufe, Korrekturheft und Audioaufnahmen sind ausgenommen.</p>
       <div className="row wrap">
         <button className="primary" onClick={backup}><Download/>Sicherung laden</button>
         <label className="secondary file"><Upload/>Sicherung einlesen<input type="file" accept=".json" onChange={e=>{

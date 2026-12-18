@@ -1,3 +1,4 @@
+import { CourseNext } from './CourseNext'
 import { OwnCapture } from './OwnCapture'
 import { fromPassage } from './ownSource'
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -127,6 +128,7 @@ function Questions({index,show,b,log,act,player,write}:QuestionsProps){
         {index<2?<button className="secondary" onClick={()=>change(index+1)}>Nächster Beleg<ArrowRight/></button>:null}
       </div>
       <button className="primary" onClick={write}>Deine Meinung schreiben<ArrowRight/></button>
+      <CourseNext/>
       <small>Pro Gespräch zählt täglich ein Versuch für dein Tagesziel. Deinen Bestwert kannst du jederzeit verbessern. Notizen und Antwort bleiben beim Üben erhalten.</small>
     </>}
   </div>
@@ -155,7 +157,7 @@ function Opinion({b,log,act,next}:{b:Broadcast;log:RadioLog;act:Update;next:stri
     {localTutor&&log.checked&&<a className="secondary" href={'#tutor/conversation/radio/'+b.id}>
       <MessagesSquare/>Beitrag mit KI besprechen
     </a>}
-    <a className="primary" href={next}>Nächstes Gespräch<ArrowRight/></a>
+    <CourseNext><a className="primary" href={next}>Nächstes Gespräch<ArrowRight/></a></CourseNext>
   </section>
 }
 

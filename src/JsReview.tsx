@@ -1,3 +1,4 @@
+import { CourseNext } from './CourseNext'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowRight, Check, Eye, PencilLine } from 'lucide-react'
 import { GermanKeys } from './GermanKeys'
@@ -123,7 +124,7 @@ function Review({task,passed,next}:Props){
         <p>{lang.model}</p>
         {done?<>
           <p>Die Aufgabe zählt heute einmal für dein Tagesziel. Deine Nachricht kannst du weiter bearbeiten.</p>
-          <a className="primary" href={next}>Nächste Aufgabe<ArrowRight/></a>
+          <CourseNext><a className="primary" href={next}>Nächste Aufgabe<ArrowRight/></a></CourseNext>
         </>:<>
           <p>Vergleiche die Aussage mit deiner eigenen Lösung. Prüfe nach jeder Änderung beide Punkte erneut.</p>
           {lang.checklist.map((line,i)=><label className="row checkbox" key={line}>

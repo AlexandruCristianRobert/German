@@ -1,3 +1,4 @@
+import { CourseNext, OutsideCourse } from './CourseNext'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, Check, ChevronLeft, CircleCheck, CircleX, ExternalLink, MessagesSquare, RotateCcw, Undo2 } from 'lucide-react'
 import { findLesson } from './content'
@@ -209,12 +210,12 @@ export default function YamlLab({exercise}:{exercise?:string}){
       <h1>YAML-Werkstatt</h1><span className="badge">Heute {done.length} von {yamlTasks.length} gelöst</span>
     </div>
     <p>Repariere die Pipeline und erkläre die Änderung auf Deutsch. Die Simulation läuft im Browser, ohne Skripte zu starten. Jede Aufgabe zählt einmal täglich.</p>
-    <nav className="tabs row wrap" aria-label="YAML-Aufgaben">
+    <OutsideCourse><nav className="tabs row wrap" aria-label="YAML-Aufgaben">
       {yamlTasks.map((task,i)=><a href={'#yaml/'+task.id} key={task.id} aria-current={task===item?'step':undefined}>
         {done.includes(task)&&<Check aria-label="Gelöst"/>}{i+1}. {labels[i]}
       </a>)}
-    </nav>
+    </nav></OutsideCourse>
     <Workspace task={item}/>
-    <a className="secondary" href={'#yaml/'+yamlTasks[(index+1)%yamlTasks.length].id}>Nächste Aufgabe<ArrowRight/></a>
+    <CourseNext><a className="secondary" href={'#yaml/'+yamlTasks[(index+1)%yamlTasks.length].id}>Nächste Aufgabe<ArrowRight/></a></CourseNext>
   </main>
 }

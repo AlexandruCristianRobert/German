@@ -1,3 +1,4 @@
+import { CourseNext, OutsideCourse, useCourseGuard } from './CourseNext'
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Lightbulb, Presentation, RefreshCw, Users } from 'lucide-react'
 import { tracks, trackKeys } from './content'
@@ -145,6 +146,7 @@ function Session({talk,retry}:{talk:Talk;retry:()=>void}){
   function leave(){
     return !hasAudio&&!hasDraft||confirm('Aufnahmen und ungespeicherte Texte gehen verloren. Fortfahren?')
   }
+  useCourseGuard(()=>!busy&&leave())
   function go(n:Step){
     if(busy||n>=2&&!speech||n>=3&&!reply)return
     panel.current?.querySelectorAll('audio').forEach(player=>player.pause())
@@ -185,13 +187,13 @@ function Session({talk,retry}:{talk:Talk;retry:()=>void}){
   }}>
     <div className="talk-head row wrap between">
       <h1 className="row"><Presentation/>Kurzvortrag</h1>
-      <select aria-label="Thema des Vortrags" value={talk.id} disabled={busy} onChange={e=>{
+      <OutsideCourse><select aria-label="Thema des Vortrags" value={talk.id} disabled={busy} onChange={e=>{
         if(leave())location.hash='vortrag/'+e.target.value
       }}>
         {trackKeys.map(track=><optgroup key={track} label={tracks[track].title}>
           {talks.filter(t=>t.track===track).map(t=><option key={t.id} value={t.id}>{t.title}{state.talks?.[t.id]?.last?' ✓':''}</option>)}
         </optgroup>)}
-      </select>
+      </select></OutsideCourse>
     </div>
     <section className={'talk-brief stack '+talk.track}>
       <div className="row wrap between">
@@ -244,7 +246,7 @@ function Session({talk,retry}:{talk:Talk;retry:()=>void}){
         {previous&&<p>Beim letzten Mal hast du {takeClock(previous.seconds)} min gesprochen. Diesmal waren es {takeClock(speech!.seconds)} min.</p>}
         <div className="row wrap between">
           <button className="secondary" onClick={()=>{if(leave())retry()}}><RefreshCw/>Noch einmal üben</button>
-          <a className="primary" href={'#vortrag/'+next.id} onClick={e=>{if(!leave())e.preventDefault()}}>Nächstes Thema<ArrowRight/></a>
+          <CourseNext><a className="primary" href={'#vortrag/'+next.id} onClick={e=>{if(!leave())e.preventDefault()}}>Nächstes Thema<ArrowRight/></a></CourseNext>
         </div>
       </div>}
       {step<4&&<div className="row wrap between talk-nav">

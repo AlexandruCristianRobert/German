@@ -1,3 +1,4 @@
+import { CourseLink } from './CourseLink'
 import { useState } from 'react'
 import { useSearchReturn } from './useSearchReturn'
 import { Check, ChevronRight, Search } from 'lucide-react'
@@ -39,6 +40,7 @@ export function Courses({track,skill}:{track?:Track;skill?:Skill}){
     </div>
     <nav aria-label="Lernpfad wählen" className="tabs row wrap">{[undefined,...trackKeys].filter(t=>!(skill==='lab'&&t==='alltag')).map(t=>
       <a key={t||'all'} aria-current={track===t?'page':undefined} href={(skill?'#practice/'+skill:'#courses')+(t?'/'+t:'')}>{t?tracks[t].title:'Alle'}</a>)}</nav>
+    {!skill&&<CourseLink track={track}/>}
     {track&&<p>{tracks[track].description} {track==='azure'&&<>Die Prüfung AZ-400 endet am 1. Februar 2027. <a className="text-button" target="_blank" rel="noreferrer" href={studyGuide}>Microsoft Learn</a></>}</p>}
     {((track&&!skill)||skill==='listening'||skill==='lab')&&<div className="panel rows">
       {dictation?<ActivityLink track="alltag" lessonId={lessonId}/>:track?<ActivityLink track={track}/>:<><ActivityLink track="code"/><ActivityLink track="azure"/></>}

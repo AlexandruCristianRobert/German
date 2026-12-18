@@ -1,3 +1,4 @@
+import { CourseNext } from './CourseNext'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowLeftRight, Check, ChevronLeft, Ear, Lightbulb, MessagesSquare, Mic, RotateCw, UserRound } from 'lucide-react'
 import { findLesson, tracks, trackKeys } from './content'
@@ -188,7 +189,7 @@ function Review({dialog:d,role,answers,restart}:{dialog:Dialog;role:Role;answers
       <h2>{answers.filter(a=>a.confident).length} von 3 Antworten sicher</h2>
       <small>Deine Selbsteinschätzung. Jede Rolle zählt einmal täglich für dein Ziel.</small>
       <div className="row wrap">
-        <a className="primary" href={link(d,other)}><ArrowLeftRight/>Rollen wechseln</a>
+        <CourseNext><a className="primary" href={link(d,other)}><ArrowLeftRight/>Rollen wechseln</a></CourseNext>
         <button className="secondary" onClick={restart}><RotateCw/>Erneut üben</button>
       </div>
     </section>

@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { CourseContext, CourseNext } from './CourseNext'
+import { useContext, useRef, useState } from 'react'
 import { ArrowRight, Check, MessagesSquare, RotateCcw } from 'lucide-react'
 import { GermanKeys } from './GermanKeys'
 import { localDay } from './learning'
@@ -11,6 +12,7 @@ type TaskProps={article:Article;index:number;showText:(i:number)=>void;move:(i:n
 
 function Summary({article:a,move}:Pick<TaskProps,'article'|'move'>){
   const {state,set}=useStudy()
+  const course=useContext(CourseContext)
   const entry=logFor(state,a.id)
   const {responses}=entry
   return <>
@@ -27,8 +29,10 @@ function Summary({article:a,move}:Pick<TaskProps,'article'|'move'>){
       set(s=>resetReading(s,a.id))
       move(0)
     }}><RotateCcw/>Fragen erneut versuchen</button>
+    <CourseNext/>
+    {course&&<small>Freiwillig · Mit einer Kurzfassung kannst du das Schreiben vertiefen.</small>}
     <SummaryEditor article={a}/>
-    <a className="text-button" href="#lesen">Weitere Texte<ArrowRight/></a>
+    {!course&&<a className="text-button" href="#lesen">Weitere Texte<ArrowRight/></a>}
   </>
 }
 

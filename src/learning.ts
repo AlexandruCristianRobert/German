@@ -1,3 +1,4 @@
+import { validPosition, isChapter, sentenceLimit, type CoursePosition } from './routeTypes'
 import { talkIds, validTalkLog, type TalkLog } from './talkLog'
 import { validOwn } from './ownLogic'
 import type { OwnCard } from './ownTypes'
@@ -19,6 +20,8 @@ export type SentenceReview = Memory & { day: string }
 export interface State {
   version: 1
   plan?:Plan
+  course?:CoursePosition
+  courseSentences?:Record<string,string>
   pinnedTasks?:string[]
   own?:OwnCard[]
   javascript?:Partial<Record<JsId,JsDraft>>
@@ -200,6 +203,8 @@ export function decode(text: string): State {
   const isCard = (k: string) => deck.some(c => c.id === k)
   const validDrafts = (value:unknown) => mapOf(value, v => typeof v === 'string' && v.length <= 8000, k => Boolean(findLesson(k)))
   if (s?.version !== 1 || ![3,5,8,12].includes(s.goal) || typeof s.name !== 'string' || s.name.length > 32 ||
+    (s.course!==undefined&&!validPosition(s.course)) ||
+    (s.courseSentences!==undefined&&!mapOf(s.courseSentences,v=>typeof v==='string'&&v.length<=sentenceLimit,isChapter)) ||
     (s.plan!==undefined&&!validPlan(s.plan)) ||
     (s.pinnedTasks!==undefined&&!validPins(s.pinnedTasks)) ||
     (s.own!==undefined&&!validOwn(s.own)) ||

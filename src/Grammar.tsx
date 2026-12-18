@@ -1,3 +1,4 @@
+import { CourseNext } from './CourseNext'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, ChevronLeft, ChevronRight, CircleCheck, Eye, Lightbulb, MessagesSquare, RotateCw, ScanText } from 'lucide-react'
 import { tracks, trackKeys } from './content'
@@ -235,8 +236,8 @@ function GrammarExercise({drill:d,focus,advance}:{drill:GrammarItem;focus:Focus;
       {help.length>0&&<p className="soft">Übe besonders <strong>{help.map(k=>names[k]).join(' und ')}</strong>. Komm später zu dieser Aufgabe zurück.</p>}
       <div className="row wrap between">
         {advance?<button className="primary" onClick={advance}>Weiter<ArrowRight/></button>:
-          next?<a className="primary" href={link(next.id,focus)}>{score===3?'Nächste Übung':'Gleiche Regel üben'}<ArrowRight/></a>:
-          <a className="primary" href={menu(focus)}>Weitere Themen<ArrowRight/></a>}
+          <CourseNext>{next?<a className="primary" href={link(next.id,focus)}>{score===3?'Nächste Übung':'Gleiche Regel üben'}<ArrowRight/></a>:
+          <a className="primary" href={menu(focus)}>Weitere Themen<ArrowRight/></a>}</CourseNext>}
         {!advance&&<button className="text-button" onClick={()=>{
           mark([]);miss([]);fix('');saveForm('');go('find')
           requestAnimationFrame(()=>heading.current?.focus())

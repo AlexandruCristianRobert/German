@@ -3,8 +3,7 @@ import { ArrowRight, Check, ChevronLeft, ChevronRight, RotateCw, Target } from '
 import { deck, findLesson, skills, trackKeys, tracks } from './content'
 import { grammarInfo, grammarTopics } from './grammarIndex'
 import { suggest, type PlanItem, type PlanReason } from './dailyPlan'
-import { Exercise } from './Lesson'
-import { Player } from './Media'
+import { Exercise, LessonContext } from './Lesson'
 import { localDay } from './learning'
 import { planKey, type Plan } from './planState'
 import { useStudy } from './store'
@@ -54,17 +53,7 @@ function Task({round,index,expired}:{round:Plan;index:number;expired:boolean}){
       <h1>{item.kind==='drill'?label:title}</h1>
     </div>
     {expired&&<p role="status" className="soft">Ein neuer Tag hat begonnen. Du kannst diese Aufgabe noch abschließen und danach die neue Runde starten.</p>}
-    {lesson&&item.kind==='drill'&&['writing','speaking','lab'].includes(skill)&&
-      <details className="soft"><summary>Situation nachlesen</summary>
-        <div className="stack">
-          <p>{lesson.reading}</p>
-          {skill!=='lab'&&<>
-            <Player file={lesson.id+'-listening'}/>
-            <details><summary>Transkript anzeigen</summary><p>{lesson.listening}</p></details>
-            {lesson.lab&&<pre tabIndex={0}><code>{lesson.lab.code}</code></pre>}
-          </>}
-        </div>
-      </details>}
+    {lesson&&item.kind==='drill'&&<LessonContext lesson={lesson} skill={skill}/>}
     {lesson&&item.kind==='drill'&&<Exercise lesson={lesson} skill={skill} advance={advance}/>}
     {card&&<div className="recall"><RecallPrompt card={card} last={false} onNext={advance}/></div>}
     {item.kind==='shadow'&&<Shadow start={item.id} advance={advance}/>}

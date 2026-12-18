@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, Clock3, Flame, Layers, ListChecks, PencilLine, RotateCw, Sun, Target } from 'lucide-react'
+import { CourseLink } from './CourseLink'
 import { lazy, Suspense, useState, useSyncExternalStore } from 'react'
 import { byTrack, steps, trackKeys, tracks } from './content'
 import { complete, dayCard, dueCards, finished, localDay, offset, recommended, streak } from './learning'
@@ -133,6 +134,7 @@ export function Home(){
         <section className="paths-section">
           <div className="row between section-title"><h2>Deine Lernpfade</h2><a className="text-button" href="#courses">Alle Lektionen <ChevronRight/></a></div>
           <Paths/>
+          <CourseLink/>
         </section>
         <section className="targeted">
           <div className="row between section-title"><h2>Gezielt üben</h2><a href="#check" className="text-button">B2-Kurzcheck <ChevronRight/></a></div>

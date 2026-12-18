@@ -1,3 +1,4 @@
+import { CourseNext, OutsideCourse } from './CourseNext'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, CheckCircle2, ChevronLeft, CircleX, Database, MessagesSquare, Play, RotateCcw } from 'lucide-react'
 import { sqlExercises, type SqlExercise } from './content/sql'
@@ -75,6 +76,7 @@ function Explain({item,query}:{item:SqlExercise;query:string}){
       <details><summary>Beispiellösung</summary>{before}<strong>{item.german.answers[0]}</strong>{after}</details>
       <button className="primary" disabled={!text.trim()}>Formulierung prüfen</button></>}
     {checked&&<div className="feedback good" role="status"><h3>Abfrage und Erklärung geschafft!</h3><p>{item.german.why}</p></div>}
+    {checked&&<CourseNext/>}
   </form>
 }
 
@@ -189,12 +191,12 @@ export default function SqlLab({exercise}:{exercise?:string}){
     <a className="text-button" href="#courses/code"><ChevronLeft/>Programmieren</a>
     <div className="row wrap between"><h1>SQL-Labor</h1><strong>Heute {done.length} von {sqlExercises.length} gelöst</strong></div>
     <p>Korrigiere die Abfrage. Wenn alle Tests bestehen, ergänze den deutschen Kommentar. Jede Aufgabe zählt einmal am Tag.</p>
-    <div className="row wrap sql-picker">
+    <OutsideCourse><div className="row wrap sql-picker">
       <select aria-label="SQL-Aufgabe" value={item.id} onChange={e=>{location.hash='sql/'+e.target.value}}>
         {sqlExercises.map((x,i)=><option key={x.id} value={x.id}>{i+1}. {x.title}{done.includes(x)?' (gelöst)':''}</option>)}
       </select>
       <a className="secondary" href={'#sql/'+next.id}>Nächste Aufgabe<ArrowRight/></a>
-    </div>
+    </div></OutsideCourse>
     <Editor item={item}/>
   </main>
 }
