@@ -48,7 +48,7 @@ export function Progress(){
   const max=Math.max(state.goal,...days.map(d=>state.days[localDay(d)]??0))
   const hasWork=Object.values(state.drafts).some(t=>t.trim())||Object.keys(state.writingOriginals??{}).length>0||
     Object.values(state.reader??{}).some(r=>r.responses.length||r.draft.trim())||
-    Object.keys(state.sql??{}).length>0||Object.keys(state.yaml??{}).length>0||Object.keys(state.git??{}).length>0
+    Object.keys(state.sql??{}).length>0||Object.keys(state.yaml??{}).length>0||Object.keys(state.git??{}).length>0||!!state.radio
   return <main className="narrow stack">
     <h1>Fortschritt</h1>
     <PlanLink/>
@@ -126,7 +126,7 @@ export function Settings(){
     <section className="panel stack">
       <h2>Deine Daten</h2>
       <p>Der Lernstand und deine Texte bleiben in diesem Browser. Die lokale App und GitHub Pages haben getrennte Speicher. Mit einer Sicherung kannst du deinen Stand übertragen.</p>
-      <p>Die Sicherung enthält Lernstände, angeheftete Übungen, Entwürfe, erste Fassungen, SQL-Abfragen, YAML mit Kommentaren sowie Git-Übungsschritte und Teamnachrichten. Gesprächsverläufe, Korrekturheft und Audioaufnahmen sind ausgenommen.</p>
+      <p>Die Sicherung enthält Lernstände, angeheftete Übungen, Entwürfe, erste Fassungen, Notizen und Antworten im Hörstudio, SQL-Abfragen, YAML mit Kommentaren sowie Git-Übungsschritte und Teamnachrichten. Gesprächsverläufe, Korrekturheft und Audioaufnahmen sind ausgenommen.</p>
       <div className="row wrap">
         <button className="primary" onClick={backup}><Download/>Sicherung laden</button>
         <label className="secondary file"><Upload/>Sicherung einlesen<input type="file" accept=".json" onChange={e=>{

@@ -1,0 +1,212 @@
+import { test, expect, type Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { broadcasts } from '../src/content/radio'
+import { localDay, storageKey, type State } from '../src/learning'
+import { radioPrompt } from '../src/radioPractice'
+import type { Broadcast } from '../src/radioTypes'
+import timing from '../src/radioTiming.json' with {type:'json'}
+
+const [first]=broadcasts
+const btn=(page:Page,name:string)=>page.getByRole('button',{name,exact:true})
+const saved=(page:Page):Promise<State>=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),storageKey)
+const audio=(page:Page)=>page.locator('audio')
+const time=(page:Page)=>audio(page).evaluate((a:HTMLAudioElement)=>a.currentTime)
+const paused=(page:Page)=>audio(page).evaluate((a:HTMLAudioElement)=>a.paused)
+const step=(p:Page,i:number)=>p.getByRole('group',{name:'Frage auswählen'}).getByRole('button').nth(i)
+
+async function accessible(page:Page){
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
+  expect((await new AxeBuilder({page}).analyze()).violations.map(v=>[v.id,v.nodes[0].html])).toEqual([])
+}
+async function answer(page:Page,b:Broadcast,wrong=-1){
+  for(const [i,q] of b.questions.entries()){
+    await step(page,i).click()
+    await page.getByRole('radio',{name:q.options[(q.correct+Number(wrong===i))%3]}).check()
+  }
+  await btn(page,'Antworten prüfen').click()
+  await expect(page.getByRole('heading',{name:(wrong<0?'3':'2')+' von 3 richtig'})).toBeVisible()
+}
+
+test('mobile listening, transcript-assisted score, notes and opinion survive retry and resume',async({page})=>{
+  await page.setViewportSize({width:320,height:730})
+  await page.goto('./#home')
+  await page.getByRole('link',{name:/Hörstudio/}).click()
+  await expect(page.locator('.radio-card')).toHaveCount(9)
+  await page.getByRole('navigation',{name:'Lernpfad wählen'}).getByRole('link',{name:'Alltag'}).click()
+  await expect(page.locator('.radio-card')).toHaveCount(3)
+  await accessible(page)
+  await page.getByRole('link',{name:new RegExp(first.title)}).press('Enter')
+  await expect(page.getByText('Ohne Transkript')).toBeVisible()
+  await page.locator('summary').filter({hasText:'Notizen'}).click()
+  const notes=page.getByRole('textbox',{name:'Deine Stichpunkte'})
+  await notes.fill('Signal auf dem Tisch')
+  await btn(page,'Audio starten').click()
+  await expect.poll(()=>time(page)).toBeGreaterThan(.1)
+  await btn(page,'Audio pausieren').click()
+  await page.getByRole('radio').first().press('Space')
+  await btn(page,'Weiter').click()
+  await expect(step(page,1)).toHaveAttribute('aria-pressed','true')
+  await btn(page,'Transkript').click()
+  await expect(page.getByText(first.turns[1])).toBeVisible()
+  await btn(page,'Zu den Fragen').click()
+  await expect(step(page,1)).toHaveAttribute('aria-pressed','true')
+  await expect(page.getByText('Mit Transkript')).toBeVisible()
+  await accessible(page)
+  await page.reload()
+  await expect(page.getByText('1 von 3 beantwortet')).toBeVisible()
+  await page.locator('summary').filter({hasText:'Notizen'}).click()
+  await expect(notes).toHaveValue('Signal auf dem Tisch')
+  await answer(page,first,1)
+  await expect(page.getByText(first.questions[1].why)).toBeVisible()
+  await btn(page,'Transkript').click()
+  await btn(page,'Auswertung').click()
+  await expect(step(page,1)).toHaveAttribute('aria-pressed','true')
+  await page.locator('summary').filter({hasText:'Text zum Beleg'}).click()
+  await expect(page.getByText(first.turns[first.questions[1].turn])).toBeVisible()
+  await accessible(page)
+  await btn(page,'Deine Meinung schreiben').click()
+  const field=page.getByRole('textbox',{name:'Dein Beitrag'})
+  await field.fill(first.model)
+  await page.getByText('Mit Beispiel vergleichen').click()
+  await expect(page.locator('.radio-write details p').first()).toHaveText(first.model)
+  await expect(page.getByRole('link',{name:'Nächstes Gespräch'})).toHaveAttribute('href','#radio/nachtbus/alltag')
+  if(process.env.STATIC_TEST)await expect(page.getByText('Beitrag mit KI besprechen')).toHaveCount(0)
+  await accessible(page)
+  const snapshot=await saved(page)
+  expect(snapshot.radio!.markt.unaided).toBeUndefined()
+  expect(snapshot.radio!.markt.best).toBe(2)
+  await btn(page,'Auswertung').click()
+  await btn(page,'Erneut üben').click()
+  await expect(page.getByText('Ohne Transkript')).toBeVisible()
+  await btn(page,'Antwort').click()
+  await expect(field).toHaveValue(first.model)
+  await btn(page,'Fragen').click()
+  await page.getByRole('link',{name:'Hörstudio',exact:true}).click()
+  await expect(page.getByText('1 von 3 ausgewertet')).toBeVisible()
+  await page.getByRole('link',{name:'Fortschritt',exact:true}).click()
+  await page.getByRole('link',{name:new RegExp(first.title)}).click()
+  await answer(page,first)
+  expect((await saved(page)).radio!.markt.unaided).toBe(3)
+  expect((await saved(page)).days).toEqual({[localDay()]:1})
+})
+
+test('the last speaker loops, native pauses sync and changing questions ends excerpt playback',async({page})=>{
+  await page.goto('./#radio/markt')
+  const points=timing.markt.points
+  await page.getByRole('combobox',{name:'Hörtempo'}).selectOption('0.85')
+  await btn(page,'Gespräch abspielen').click()
+  await expect.poll(()=>time(page)).toBeGreaterThan(.15)
+  expect(await audio(page).evaluate((a:HTMLAudioElement)=>a.playbackRate)).toBe(.85)
+  await audio(page).evaluate((a:HTMLAudioElement)=>a.pause())
+  await expect(btn(page,'Weiterhören')).toBeVisible()
+  await btn(page,'10 Sekunden weiter').click()
+  await expect.poll(()=>time(page)).toBeGreaterThan(10)
+  await page.getByRole('slider').press('End')
+  await expect.poll(()=>time(page)).toBeGreaterThanOrEqual(points[6]-.02)
+  await btn(page,'Zum Anfang').click()
+  await answer(page,first)
+  await btn(page,'Ausschnitt wiederholen').click()
+  await page.getByRole('button',{name:/Beleg anhören/}).click()
+  await expect.poll(()=>time(page)).toBeGreaterThan(points[5]+.05)
+  await audio(page).evaluate((a:HTMLAudioElement)=>{a.currentTime=a.duration-.02})
+  await expect.poll(()=>time(page)).toBeLessThan(points[5]+2)
+  expect(await paused(page)).toBe(false)
+  await btn(page,'Nächster Beleg').click()
+  await expect.poll(()=>paused(page)).toBe(true)
+  await page.getByRole('button',{name:/Beleg anhören/}).click()
+  await expect.poll(()=>time(page)).toBeGreaterThan(points[3]+.05)
+  await btn(page,'Antwort').click()
+  await expect.poll(()=>paused(page)).toBe(true)
+  await btn(page,'Transkript').click()
+  await page.getByRole('button',{name:/Teil 2 anhören/}).click()
+  await expect(page.locator('.radio-text .current p')).toHaveText(first.turns[1])
+  await btn(page,'Ausschnitt wiederholen').click()
+  await audio(page).evaluate((a:HTMLAudioElement,t)=>{a.currentTime=t},points[2]-.15)
+  await expect.poll(()=>paused(page)).toBe(true)
+  expect(await time(page)).toBeLessThan(points[2]+.16)
+  await page.getByRole('button',{name:/Teil 3 anhören/}).click()
+  const old=await audio(page).elementHandle()
+  await page.goto('./#home')
+  await expect(page.locator('.hero')).toBeVisible()
+  await expect.poll(()=>old!.evaluate(node=>(node as HTMLAudioElement).paused)).toBe(true)
+})
+
+test('nine broadcasts have accurate timing for all six turns and 27 working evidence buttons',async({page,context})=>{
+  await page.goto('./#radio')
+  await expect(page.locator('.radio-card')).toHaveCount(9)
+  if(process.env.STATIC_TEST){
+    await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+    await page.evaluate(async ids=>{
+      for(const id of ids){
+        const r=await fetch('./audio/radio-'+id+'.mp3')
+        if(!r.ok)throw Error(id)
+        await r.arrayBuffer()
+      }
+    },broadcasts.map(b=>b.id))
+    await context.setOffline(true)
+    await page.reload()
+  }
+  for(const b of broadcasts){
+    await page.goto('./#radio/'+b.id)
+    const {points,wave}=timing[b.id]
+    expect(points).toHaveLength(7)
+    expect(points[0]).toBe(0)
+    expect(wave).toHaveLength(112)
+    expect(wave.every(n=>n>=0&&n<=100)).toBe(true)
+    for(let i=0;i<6;i++)expect(points[i+1]-points[i]).toBeGreaterThan(3)
+    await expect.poll(()=>audio(page).evaluate((a:HTMLAudioElement)=>a.duration)).toBeGreaterThan(40)
+    expect(Math.abs(await audio(page).evaluate((a:HTMLAudioElement)=>a.duration)-points[6])).toBeLessThan(.2)
+    await answer(page,b)
+    for(const [index,q] of b.questions.entries()){
+      await step(page,index).click()
+      await expect(page.getByText(q.why)).toBeVisible()
+      await page.getByRole('button',{name:/Beleg anhören/}).click()
+      await expect.poll(async()=>{const t=await time(page);return t>points[q.turn]+.04&&t<points[q.turn+1]}).toBe(true)
+      await page.getByRole('button',{name:/Beleg stoppen/}).click()
+    }
+  }
+  expect((await saved(page)).days).toEqual({[localDay()]:9})
+})
+
+test('a failed audio request offers the transcript and a working retry',async({page})=>{
+  test.skip(!!process.env.STATIC_TEST,'Intercept requests on the local server')
+  const url='**/audio/radio-prueflauf.mp3'
+  await page.route(url,r=>r.abort())
+  await page.goto('./#radio/prueflauf')
+  await expect(page.getByRole('alert')).toContainText('Transkript')
+  await btn(page,'Transkript').click()
+  await expect(page.getByText(broadcasts[6].turns[0])).toBeVisible()
+  await page.unroute(url)
+  await btn(page,'Erneut laden').click()
+  await expect.poll(()=>time(page)).toBeGreaterThan(.1)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+test('radio tutor draft contains only this transcript and the opinion, never private listening notes',async({page})=>{
+  test.skip(!!process.env.STATIC_TEST,'Local only')
+  const messages:{messages:{text:string}[]}[]=[]
+  await page.route('**/api/tutor',async r=>{
+    messages.push(r.request().postDataJSON())
+    await r.fulfill({json:{reply:'Wie begründest du deine Entscheidung?',correction:'',explanation:''}})
+  })
+  const b=broadcasts[7]
+  await page.goto('./#radio/'+b.id)
+  await page.locator('summary').filter({hasText:'Notizen'}).click()
+  await page.getByRole('textbox',{name:'Deine Stichpunkte'}).fill('Private Übungsnotiz')
+  await answer(page,b)
+  await btn(page,'Deine Meinung schreiben').click()
+  await page.getByRole('textbox',{name:'Dein Beitrag'}).fill(b.model)
+  await page.getByRole('link',{name:'Beitrag mit KI besprechen'}).click()
+  await btn(page,'Hörbeitrag einsetzen').click()
+  const prompt=radioPrompt(b,b.model)
+  await expect(page.getByRole('textbox',{name:'Deine Nachricht'})).toHaveValue(prompt)
+  expect(messages).toHaveLength(0)
+  await btn(page,'Senden').click()
+  await expect(page.getByText('Wie begründest du deine Entscheidung?')).toBeVisible()
+  expect(messages[0].messages).toEqual([{role:'user',text:prompt}])
+  expect(prompt).not.toContain('Private Übungsnotiz')
+  await page.getByRole('link',{name:'Zurück ins Hörstudio'}).click()
+  await btn(page,'Antwort').click()
+  await expect(page.getByRole('textbox',{name:'Dein Beitrag'})).toHaveValue(b.model)
+})

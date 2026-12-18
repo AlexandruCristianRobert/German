@@ -4,7 +4,7 @@ import { byTrack, steps, trackKeys, tracks } from './content'
 import { complete, dayCard, dueCards, finished, localDay, offset, recommended, streak } from './learning'
 import { useStudy } from './store'
 import { Speaker } from './Media'
-import { ActivityLink, DialogLink, GitLink, GrammarLink, ReaderLink, SaveWord, ShadowLink, SkillLinks, SqlLink, SyntaxLink, YamlLink } from './ui'
+import { ActivityLink, DialogLink, GitLink, GrammarLink, RadioLink, ReaderLink, SaveWord, ShadowLink, SkillLinks, SqlLink, SyntaxLink, YamlLink } from './ui'
 
 const Pins=lazy(()=>import('./PracticeFinder').then(m=>({default:m.Pins})))
 const compact=window.matchMedia('(max-width:1030px)')
@@ -142,6 +142,7 @@ export function Home(){
           <div className="tools-menu panel">
             <section><h3>Sprachpraxis</h3>
               <ReaderLink track={focus}/>
+              <RadioLink track={focus}/>
               <SyntaxLink track={focus}/>
               <GrammarLink track={focus}/>
               <ShadowLink track={focus}/>

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { GermanKeys } from './GermanKeys'
 import { dialogLessons } from './dialogIndex'
+import { relatedRadio } from './radioTypes'
 import { relatedGit } from './gitTypes'
 import { relatedSql } from './sqlLinks'
 import { ArrowRight, Check, ChevronLeft, CircleCheck, Info, MessagesSquare, RotateCcw } from 'lucide-react'
@@ -125,6 +126,7 @@ export function Exercise({lesson:l,skill,advance}:{lesson:Lesson;skill:Skill;adv
       <p>Hör dir die Nachricht an und beantworte die Frage.</p>
       <Player file={l.id+'-listening'}/>
       <details><summary>Transkript anzeigen</summary><p>{l.listening}</p></details>
+      {relatedRadio(l.id)&&<a className="text-button" href={'#radio/'+relatedRadio(l.id)}>Passendes Gespräch im Hörstudio</a>}
       <Choice quiz={l.listen} answer={answer}/>
       <a href={'#dictation/'+l.id} className="text-button">Diese Nachricht als Diktat üben</a>
     </>}

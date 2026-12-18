@@ -1,5 +1,6 @@
-import { BookOpen, Braces, ChevronRight, CodeXml, GitFork, NotebookPen, type LucideIcon } from 'lucide-react'
+import { BookOpen, Braces, Headphones, ChevronRight, CodeXml, GitFork, NotebookPen, type LucideIcon } from 'lucide-react'
 import { lessons } from './content'
+import { broadcasts } from './content/radio'
 import { gitTasks } from './content/git'
 import { articles } from './content/reader'
 import { sqlExercises } from './content/sql'
@@ -79,17 +80,24 @@ export default function ResumeWork(){
     if(!entry||(!entry.day&&!entry.comment?.trim()&&(!entry.source.trim()||entry.source===item.starter)))return []
     return [{title:item.title,href:'#yaml/'+item.id,status:labStatus(entry.day),completed:!!entry.day}]
   })
+  const radio=broadcasts.flatMap(b=>{
+    const log=state.radio?.[b.id]
+    if(!log)return []
+    const status=log.checked?'Auswertung · Bestwert '+log.best+'/3':log.choices.filter(n=>n>=0).length+' von 3 beantwortet'
+    return [{title:b.title,href:'#radio/'+b.id,status,completed:log.checked}]
+  })
   const git=gitTasks.flatMap(item=>{
     const draft=state.git?.[item.id]
     if(!draft||(!draft.day&&!draft.commands.length&&!draft.note.trim()))return []
     const status=draft.day?labStatus(draft.day):draft.gap?'Teamnachricht bearbeiten':'Simulation fortsetzen'
     return [{title:item.title,href:'#git/'+item.id,status,completed:!!draft.day}]
   })
-  if(!writing.length&&!reading.length&&!sql.length&&!yaml.length&&!git.length)return null
+  if(!writing.length&&!reading.length&&!sql.length&&!yaml.length&&!git.length&&!radio.length)return null
   return <section className="panel stack resume-work" aria-labelledby="resume-heading">
     <h2 id="resume-heading">Weiterarbeiten</h2>
     <div className="resume-groups">
       <Group title="Deine Texte" Icon={NotebookPen} items={writing}/>
+      <Group title="Hörstudio" Icon={Headphones} items={radio}/>
       <Group title="Lesestudio" Icon={BookOpen} items={reading}/>
       <Group title="SQL-Labor" Icon={Braces} items={sql}/>
       <Group title="Git-Labor" Icon={GitFork} items={git}/>

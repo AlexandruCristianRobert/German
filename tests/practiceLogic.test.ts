@@ -8,7 +8,7 @@ const matching=(query:string)=>searchPractice({...clearFilters,query}).map(item=
 
 test('search offers different formats first and finds each exercise by its own name',()=>{
   const results=searchPractice(clearFilters)
-  assert.equal(results.length,294)
+  assert.equal(results.length,303)
   assert.deepEqual(new Set(results.slice(0,kinds.length).map(item=>item.kind)),new Set(kinds))
   assert.equal(new Set(results.slice(0,3).map(item=>item.track)).size,3)
   for(const item of practiceIndex){

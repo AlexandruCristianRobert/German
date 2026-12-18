@@ -1,3 +1,4 @@
+import { broadcasts, radioLesson } from './content/radio'
 import { gitTasks } from './content/git'
 import { gitLessons, type GitId } from './gitTypes'
 import { grammar, grammarNotes } from './content/grammar'
@@ -5,7 +6,7 @@ import { grammarTopics } from './grammarIndex'
 import { lessons } from './content'
 import type { Lesson, Track } from './types'
 
-export type PracticeKind = 'lesen' | 'dialog' | 'shadow' | 'syntax' | 'grammatik' | 'dictation' | 'context' | 'writing'
+export type PracticeKind = 'lesen' | 'radio' | 'dialog' | 'shadow' | 'syntax' | 'grammatik' | 'dictation' | 'context' | 'writing'
   | 'sql' | 'yaml' | 'git' | 'workshop' | 'pipelines'
 
 export type PracticeItem = {
@@ -28,6 +29,7 @@ const activityTerms: Record<PracticeKind, string> = {
   context: 'Wörter im Satz Wortschatz Kontext Vokabeln Lückentext Ausdrücke Redemittel',
   writing: 'Schreiben Schreibaufgabe Textproduktion schriftlicher Ausdruck',
   sql: 'SQL Labor SQLite Datenbank Abfrage SELECT',
+  radio: 'Hörstudio Hörverstehen hören Gespräch Interview Radiobeitrag Notizen Haltung',
   git: 'Git Labor Branch Versionskontrolle Commit Verlauf Teamnachricht deutsch',
   yaml: 'YAML Werkstatt Azure Pipelines CI/CD Konfiguration Testfälle',
   workshop: 'Code Werkstatt Programmieren Tests Code Review',
@@ -494,6 +496,8 @@ export const practiceIndex: PracticeItem[] = [
     'Teste die Veröffentlichung von Ergebnissen bei Fehlern.', 'Berichte PublishTestResults Testberichte Tests Veröffentlichung Fehler Build YAML'),
 
   ...lessons.flatMap(practiceFor),
+  ...broadcasts.map(b=>item('radio',b.id,radioLesson(b).track,b.title,
+    'Hör zu, prüfe drei Aussagen am Tonbeleg und begründe deine Meinung.',b.intro+' '+radioLesson(b).title)),
   ...gitTasks.map(g=>item('git',g.id,gitLessons[g.id].startsWith('azure-')?'azure':'code',g.title,
     g.skill+' und dem Team auf Deutsch berichten.',gitTerms[g.id])),
   ...grammar.map(g=>item('grammatik',g.id,g.track,g.title,

@@ -1,4 +1,5 @@
 import type { Lesson, Skill, Track } from './types'
+import { radioIds, radioLessons, noteLimit, replyLimit, type RadioLog } from './radioTypes'
 import { gitIds, gitLessons, gitLimits, type GitDraft } from './gitTypes'
 import { grammarIndex, grammarInfo } from './grammarIndex'
 import { dialogLessons } from './dialogIndex'
@@ -15,6 +16,7 @@ export interface State {
   version: 1
   plan?:Plan
   pinnedTasks?:string[]
+  radio?:Record<string,RadioLog>
   reader?:Record<string,ReadingLog>
   dialogs?:Record<string,{day:string;confident:number}>
   check?: {answers:number[];day:string}
@@ -119,6 +121,19 @@ function validArticle(value:unknown){
     (entry.writingDay===undefined||entry.readDay!==undefined&&validDay(entry.writingDay))&&
     Object.keys(entry).every(k=>['draft','pinned','responses','best','readDay','writingDay'].includes(k))
 }
+function validRadio(value:unknown){
+  const entry=value as RadioLog
+  const score=(n:unknown)=>typeof n==='number'&&Number.isInteger(n)&&n>=0&&n<=3
+  return !!entry&&typeof entry.notes==='string'&&entry.notes.length<=noteLimit&&
+    typeof entry.reply==='string'&&entry.reply.length<=replyLimit&&
+    typeof entry.checked==='boolean'&&typeof entry.withText==='boolean'&&
+    Array.isArray(entry.choices)&&entry.choices.length===3&&
+    entry.choices.every(n=>Number.isInteger(n)&&n>=(entry.checked?0:-1)&&n<=2)&&
+    (!entry.checked||entry.withText||entry.unaided!==undefined)&&
+    (entry.day===undefined?!entry.checked&&entry.best===undefined&&entry.unaided===undefined:
+      validDay(entry.day)&&score(entry.best)&&(entry.unaided===undefined||score(entry.unaided)&&entry.unaided<=entry.best!))&&
+    Object.keys(entry).every(k=>['notes','reply','choices','checked','withText','day','best','unaided'].includes(k))
+}
 function validGit(value:unknown){
   const v=value as GitDraft
   return !!v&&Array.isArray(v.commands)&&v.commands.length<=gitLimits.steps&&
@@ -140,6 +155,7 @@ function mapOf(obj: unknown, accept: (v: unknown) => boolean, validKey: (k: stri
 const practiceIds=new Set([
   ...grammarIndex.map(g=>'grammatik:'+g.id),
   ...lessons.flatMap(l=>['shadow','syntax','context','dictation','writing'].map(k=>k+':'+l.id)),
+  ...radioIds.map(id=>'radio:'+id),
   ...articleIds.map(id=>'lesen:'+id),
   ...dialogLessons.map(id=>'dialog:'+id),
   ...Object.keys(sqlLessons).map(id=>'sql:'+id),
@@ -168,6 +184,7 @@ export function decode(text: string): State {
   if (s?.version !== 1 || ![3,5,8,12].includes(s.goal) || typeof s.name !== 'string' || s.name.length > 32 ||
     (s.plan!==undefined&&!validPlan(s.plan)) ||
     (s.pinnedTasks!==undefined&&!validPins(s.pinnedTasks)) ||
+    (s.radio!==undefined&&!mapOf(s.radio,validRadio,k=>Object.hasOwn(radioLessons,k))) ||
     (s.reader!==undefined&&!mapOf(s.reader,validArticle,k=>articleIds.includes(k))) ||
     (s.dialogs!==undefined&&!mapOf(s.dialogs,v=>{
       const m=v as {day:string;confident:number}

@@ -31,6 +31,13 @@ export function ShadowLink({track}:{track?:Track}){
     <ChevronRight/>
   </a>
 }
+export function RadioLink({track}:{track?:Track}){
+  return <a className="activity-link row" href={track?'#radio/'+track:'#radio'}>
+    <span className="row tile alltag"><Headphones/></span>
+    <div className="grow"><strong>Hörstudio</strong><p className="muted">Hör zwei Stimmen zu und prüfe deine Antworten am Tonbeleg.</p></div>
+    <ChevronRight/>
+  </a>
+}
 export function ReaderLink({track}:{track?:Track}){
   const {state}=useStudy()
   const count=Object.values(state.reader??{}).filter(log=>log.readDay).length

@@ -17,9 +17,13 @@ A lesson counts one exercise per step. A standalone vocabulary session counts ea
 
 ## Learning paths
 
-Open [Übungen finden](https://alexandrucristianrobert.github.io/German/#ueben) with the magnifying glass in the header or from **Lektionen**. Search 294 activities across thirteen formats by topic or expression. For example, try **Konjunktiv II**, **C# LINQ**, **CI/CD** or **hoefliche Bitte**. Filter by learning path and format. Press a pin to keep an exercise on **Heute**. The three most recent pins appear there, with a link to the full list. Pins are included in backups. Browser Back restores your search, scroll position and selected result.
+Open [Übungen finden](https://alexandrucristianrobert.github.io/German/#ueben) with the magnifying glass in the header or from **Lektionen**. Search 303 activities across fourteen formats by topic or expression. For example, try **Konjunktiv II**, **C# LINQ**, **CI/CD** or **hoefliche Bitte**. Filter by learning path and format. Press a pin to keep an exercise on **Heute**. The three most recent pins appear there, with a link to the full list. Pins are included in backups. Browser Back restores your search, scroll position and selected result.
 
-Visit **Fortschritt** for vocabulary, sentence and speaking reviews across all paths and for mistakes from lessons. **Weiterarbeiten** returns to saved lesson texts, articles, SQL queries, YAML drafts and Git simulations. A lab result records the last time you solved the exercise. After changing your code, run the checks again.
+Visit **Fortschritt** for vocabulary, sentence and speaking reviews across all paths and for mistakes from lessons. **Weiterarbeiten** returns to saved lesson texts, articles, listening notes, SQL queries, YAML drafts and Git simulations. A lab result records the last time you solved the exercise. After changing your code, run the checks again.
+
+[Hörstudio](https://alexandrucristianrobert.github.io/German/#radio) has nine original two-person conversations about everyday life, programming and DevOps. In **Die gelbe Kanne**, listen for what a market vendor will decide in May. Take notes and choose an answer for each of the three questions. Try the first pass at normal speed and the second at 0.85×. After **Antworten prüfen**, listen to the evidence for each answer or loop the relevant exchange. Selecting **Transkript** before scoring marks that attempt as assisted. Best scores with any support and without opening the transcript in the current attempt are kept separately. A completed set counts once per conversation per day.
+
+**Deine Meinung schreiben** invites you to respond in 25–50 words. Then compare your text with an example or discuss it in the local tutor. **Hörbeitrag einsetzen** prepares this transcript and your opinion for review. Only **Senden** sends the draft. Listening notes stay out of the conversation. These are fictional scripts with synthetic voices. Download the audio in **Einstellungen** for offline practice.
 
 **Lesestudio** has nine fictional articles about everyday decisions, programming and Azure delivery. For example, listen to Leo’s night train journey with **Nur hören**, then switch back to the text to identify evidence. Each of the 45 paragraphs has its own audio. Tap underlined expressions for explanations in German and English. Choose **Ausdruck merken** to practice the missing phrase under **Gemerkte Ausdrücke**.
 
@@ -116,10 +120,11 @@ $dir = (Resolve-Path .voice).Path.Replace('\','/')
 Set-Content .env.local @("SPRACHWERK_PYTHON=$dir/Scripts/python.exe","SPRACHWERK_VOICE=$dir/de_DE-thorsten-high.onnx")
 ```
 
-Restart the server. Keep `.voice` and `.env.local` out of Git. Audio is synthesized with [Piper](https://github.com/OHF-Voice/piper1-gpl) using [Thorsten High](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/high/MODEL_CARD) and [Kerstin Low](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/kerstin/low/MODEL_CARD). The second model is only needed to regenerate dialogues. Technical terms and English names may sound approximate. Regenerate changed lesson audio with the following command.
+Restart the server. Keep `.voice` and `.env.local` out of Git. Audio is synthesized with [Piper](https://github.com/OHF-Voice/piper1-gpl) using [Thorsten High](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/high/MODEL_CARD) and [Kerstin Low](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/kerstin/low/MODEL_CARD). The second model is needed for dialogues and Hörstudio interviews. Technical terms and English names may sound approximate. Regenerate the lesson audio and timed interviews with these commands.
 
 ```powershell
 .\node_modules\.bin\tsx.cmd scripts/speech.ts .voice/Scripts/python.exe .voice/de_DE-thorsten-high.onnx .voice/de_DE-kerstin-low.onnx
+.\node_modules\.bin\tsx.cmd scripts/radio.ts .voice/Scripts/python.exe .voice/de_DE-thorsten-high.onnx .voice/de_DE-kerstin-low.onnx
 ```
 
 ## Verification and release

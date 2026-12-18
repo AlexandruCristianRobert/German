@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUp, BookMarked, Bookmark, MessagesSquare, Square, Trash2 } from 'lucide-react'
 import { Notebook, useNotes, sameNote, type Note } from './Notebook'
 import { findLesson, lessons, tracks, trackKeys } from './content'
+import { radioById } from './content/radio'
+import { radioPrompt } from './radioPractice'
 import { gitTasks } from './content/git'
 import { gitLessons } from './gitTypes'
 import { gitPrompt } from './gitPractice'
@@ -58,10 +60,12 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
     draft?.comment?.trim()?'Mein Kommentar: '+draft.comment:'',
   ].filter(Boolean).join('\n\n'):undefined
   const dialog=type==='role'&&topic&&(contextId==='dialog-0'||contextId==='dialog-1')
+  const radio=lesson==='radio'&&type==='conversation'?radioById(contextId):undefined
+  const broadcast=radio?state.radio?.[radio.id]:undefined
   const grammar=lesson==='grammatik'&&type==='conversation'?findGrammar(contextId):undefined
   const article=lesson==='lesen'&&(type==='conversation'||type==='writing')?articles.find(a=>a.id===contextId):undefined
   const summary=type==='writing'&&article?state.reader?.[article.id]?.draft:undefined
-  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(git?'.git.'+git.id:grammar?'.grammatik.'+grammar.id:article?'.reader.'+article.id:task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
+  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(radio?'.radio.'+radio.id:git?'.git.'+git.id:grammar?'.grammatik.'+grammar.id:article?'.reader.'+article.id:task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
   const sqlQuestion=task?['Ich übe SQL auf Deutsch. Stelle mir zuerst eine Rückfrage zu meiner Abfrage. Bitte gib mir einen Hinweis, ohne die Lösung vorwegzunehmen.',task.goal,task.schema,state.sql?.[task.id]?.query??task.starter].join('\n\n'):undefined
   const [history,save]=useState<Turn[]>(()=>saved(id))
   const [nextIndex,increment]=useState(history.length)
@@ -110,10 +114,10 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
       view.scrollTop=tall?view.scrollTop+last.getBoundingClientRect().top-view.getBoundingClientRect().top-4:view.scrollHeight
     }
   },[history,id,pending,notebook])
-  const selection=grammar?'grammatik/'+grammar.id:article?'lesen/'+article.id:topic?.id??''
+  const selection=radio?'radio/'+radio.id:grammar?'grammatik/'+grammar.id:article?'lesen/'+article.id:topic?.id??''
   function choose(m:string,l:string){
     if(text.trim()&&!confirm('Die ungesendete Nachricht verwerfen und das Gespräch wechseln?'))return
-    const drop=(l.startsWith('grammatik/')&&m!=='conversation')||(l.startsWith('lesen/')&&m!=='conversation'&&m!=='writing')
+    const drop=((l.startsWith('grammatik/')||l.startsWith('radio/'))&&m!=='conversation')||(l.startsWith('lesen/')&&m!=='conversation'&&m!=='writing')
     const target=drop?'':l
     location.hash='tutor/'+m+'/'+target
   }
@@ -169,6 +173,7 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
           {Object.entries(modes).map(([m,[label]])=><option key={m} value={m}>{label}</option>)}
         </select></label>
         <label>Lektion<select value={selection} disabled={busy} onChange={e=>choose(type,e.target.value)}>
+          {radio&&<option value={selection}>Hörstudio · {radio.title}</option>}
           {grammar&&<option value={selection}>Fehlersuche · {grammar.title}</option>}
           {article&&<option value={selection}>Lesestudio · {article.title}</option>}
           <option value="">Ohne Lektion</option>{lessons.map(l=><option key={l.id} value={l.id}>{tracks[l.track].title} · {l.title}</option>)}
@@ -197,7 +202,12 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
         </div>)}
         {pending&&<><div className="bubble user" role="group" aria-label="Du">{pending}</div><div className="muted">Codex antwortet …</div></>}
       </div>
-      {git&&!pending?<div className="row wrap">
+      {radio&&!pending?<div className="row wrap">
+        {broadcast?.checked?<><button className="secondary" disabled={busy}
+          onClick={()=>insert(radioPrompt(radio,broadcast.reply))}>Hörbeitrag einsetzen</button>
+          <small>Transkript{broadcast.reply.trim()?' und deine Meinung':''}. Die Notizen bleiben auf deinem Gerät. Prüfe den Text vor dem Senden.</small></>:
+          <small>Beantworte zuerst die Fragen im Hörstudio, um das Gespräch einzusetzen.</small>}
+      </div>:git&&!pending?<div className="row wrap">
         <button className="secondary" disabled={busy} onClick={()=>insert(gitPrompt(git,gitNote))}>Git-Frage einsetzen</button>
         <small>Auftrag{gitNote.trim()?' und deine Teamnachricht':''}. Entferne private Daten vor dem Senden.</small>
       </div>:grammar&&!pending?<div className="row wrap">
@@ -253,7 +263,8 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
         <button disabled={busy} className="text-button" onClick={()=>showBook(true)}><BookMarked/>Korrekturheft ({notes.length})</button>
       </div>
     </div>}
-    {git?<a className="text-button" href={'#git/'+git.id}>Zurück ins Git-Labor</a>:
+    {radio?<a className="text-button" href={'#radio/'+radio.id}>Zurück ins Hörstudio</a>:
+      git?<a className="text-button" href={'#git/'+git.id}>Zurück ins Git-Labor</a>:
       grammar?<a className="text-button" href={from==='plan'?'#plan':'#grammatik/'+(trackKeys.find(k=>k===from)??'mix')}>
       {from==='plan'?'Zurück zur Tagesrunde':'Zurück zur Fehlersuche'}
     </a>:

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { deck, findLesson, lessons, trackKeys } from '../src/content'
+import { broadcasts, radioLesson } from '../src/content/radio'
 import { gitTasks } from '../src/content/git'
 import { grammar } from '../src/content/grammar'
 import { dialogs } from '../src/content/dialogs'
@@ -37,7 +38,7 @@ function verify(kind: PracticeKind, target: string, track: Track, title?: string
 
 test('every activity has a unique direct link, a short label and normalized searchable text', () => {
   const counts: Record<PracticeKind, number> = {
-    git:gitTasks.length,grammatik:grammar.length, lesen: articles.length, dialog: dialogs.length, shadow: Object.keys(shadow).length,
+    radio:broadcasts.length,git:gitTasks.length,grammatik:grammar.length, lesen: articles.length, dialog: dialogs.length, shadow: Object.keys(shadow).length,
     syntax: puzzles.length, dictation: lessons.length, writing: lessons.length, context: lessons.length,
     sql: sqlExercises.length, yaml: yamlTasks.length, workshop: workshop.length, pipelines: pipelines.length,
   }
@@ -45,6 +46,7 @@ test('every activity has a unique direct link, a short label and normalized sear
   assert.equal(byId.size, practiceIndex.length)
   assert.equal(new Set(practiceIndex.map(item => item.href)).size, practiceIndex.length)
   assert.equal(new Set(practiceIndex.map(item => item.title)).size, practiceIndex.length)
+  for(const b of broadcasts)verify('radio',b.id,radioLesson(b).track,b.title)
   for (const [kind, count] of Object.entries(counts)) {
     assert.equal(practiceIndex.filter(item => item.kind === kind).length, count, kind)
   }
