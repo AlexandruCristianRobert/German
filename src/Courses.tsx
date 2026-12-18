@@ -5,7 +5,7 @@ import type { Lesson, Skill, Track } from './types'
 import { lessons, skills, steps, studyGuide, trackKeys, tracks } from './content'
 import { complete, finished, keyFor, normalize, recommended } from './learning'
 import { useStudy } from './store'
-import { ActivityLink, DialogLink, ReaderLink, ShadowLink, SkillIcon, SqlLink, SyntaxLink, YamlLink } from './ui'
+import { ActivityLink, DialogLink, GrammarLink, ReaderLink, ShadowLink, SkillIcon, SqlLink, SyntaxLink, YamlLink } from './ui'
 
 export function LessonLink({lesson:l,skill,repeat=false}:{lesson:Lesson;skill?:Skill;repeat?:boolean}){
   const {state}=useStudy()
@@ -46,7 +46,7 @@ export function Courses({track,skill}:{track?:Track;skill?:Skill}){
       {skill!=='listening'&&(!track||track==='azure')&&<YamlLink/>}
     </div>}
     {skill==='reading'&&<div className="panel rows"><ReaderLink track={track}/></div>}
-    {skill==='grammar'&&<div className="panel rows"><SyntaxLink track={track}/></div>}
+    {skill==='grammar'&&<div className="panel rows"><SyntaxLink track={track}/><GrammarLink track={track}/></div>}
     {(skill==='speaking'||skill==='listening')&&<div className="panel rows"><ShadowLink track={track}/><DialogLink track={track}/></div>}
     <label className="search row"><Search/><input placeholder="Thema, Wort oder Code suchen" aria-label="Lektionen durchsuchen" type="search" value={query} onChange={e=>change(e.target.value)}/></label>
     <div className="panel rows">{list.length?list.map(l=><LessonLink key={l.id} lesson={l} skill={skill}/>):<p>Keine passende Lektion. Versuche ein anderes Stichwort.</p>}</div>

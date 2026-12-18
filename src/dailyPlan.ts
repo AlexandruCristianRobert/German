@@ -1,15 +1,17 @@
 import { checkItems } from './check'
 import { byTrack, deck, lessons, steps, trackKeys } from './content'
 import type { State } from './learning'
-import type { Lesson, Skill } from './types'
+import { grammarIndex } from './grammarIndex'
+import type { Lesson, Skill, Track } from './types'
 
 export type PlanReason = 'due' | 'missed' | 'check' | 'continue' | 'new' | 'refresh'
-export type PlanItem = { kind: 'drill' | 'recall' | 'syntax' | 'shadow'; id: string; reason: PlanReason }
+export type PlanItem = { kind: 'drill' | 'recall' | 'syntax' | 'shadow' | 'grammatik'; id: string; reason: PlanReason }
 
 type Review = Exclude<PlanItem['kind'], 'drill'>
 interface Candidate {
   item: PlanItem
-  lesson: Lesson
+  lesson?: Lesson
+  track: Track
   activity: Skill | Review
   due: number
 }
@@ -20,7 +22,7 @@ function lowest(list: Candidate[], rank: (c: Candidate) => number) {
 }
 
 const productive = (c: Candidate) => c.activity === 'speaking' || c.activity === 'writing'
-const technical = (c: Candidate) => !!c.lesson.lab
+const technical = (c: Candidate) => c.lesson ? !!c.lesson.lab : c.track !== 'alltag'
 const variety: Candidate['activity'][] = ['reading', 'lab', 'speaking', 'listening', 'writing', 'grammar']
 const groups = trackKeys.map(byTrack)
 
@@ -36,7 +38,7 @@ export function suggest(state: State, now: Date, count: number, exclude: string[
     .map(q => q.target.join('/')))
   const pool: Candidate[] = []
   function add(item: PlanItem, lesson: Lesson, activity: Candidate['activity'], due = 0) {
-    if (!blocked.has(item.kind + ':' + item.id)) pool.push({ item, lesson, activity, due })
+    if (!blocked.has(item.kind + ':' + item.id)) pool.push({ item, lesson, track:lesson.track, activity, due })
   }
   function review(kind: Review, id: string, lesson: Lesson, due?: number, credited?: string) {
     if (due !== undefined && due <= now.getTime() && credited !== day) {
@@ -53,12 +55,18 @@ export function suggest(state: State, now: Date, count: number, exclude: string[
   const picked: Candidate[] = []
   if (closing) {
     const item: PlanItem = { kind: 'drill', id: closing.id + '/words', reason: 'continue' }
-    picked.push({ item, lesson: closing, activity: 'words', due: 0 })
+    picked.push({ item, lesson: closing, track:closing.track, activity: 'words', due: 0 })
   }
   for (const card of deck) {
     if (card.lesson !== closing && focus(card.lesson)) {
       review('recall', card.id, card.lesson, state.reviews[card.id]?.due, state.recall?.[card.id]?.day)
     }
+  }
+  for (const task of grammarIndex) {
+    const memory = state.grammatik?.[task.id]
+    if (!memory || memory.due > now.getTime() || memory.day === day ||
+      (state.focus !== 'mix' && state.focus !== task.track) || blocked.has('grammatik:' + task.id)) continue
+    pool.push({item:{kind:'grammatik',id:task.id,reason:'due'}, activity:'grammatik',track:task.track,due:memory.due})
   }
   for (const lesson of topics) {
     for (const kind of ['syntax', 'shadow'] as const) {
@@ -78,7 +86,7 @@ export function suggest(state: State, now: Date, count: number, exclude: string[
   }
 
   const activityCount = (c: Candidate) => picked.filter(p => p.activity === c.activity).length
-  const trackCount = (c: Candidate) => picked.filter(p => p.lesson.track === c.lesson.track).length
+  const trackCount = (c: Candidate) => picked.filter(p => p.track === c.track).length
   function take(choice: Candidate) {
     picked.push(choice)
     pool.splice(pool.indexOf(choice), 1)
@@ -112,6 +120,7 @@ export function suggest(state: State, now: Date, count: number, exclude: string[
     return [...group.slice(offset), ...group.slice(0, offset)]
   })
   const topicRank = (c: Candidate) => {
+    if (!c.lesson) return 0
     if (c.item.reason === 'refresh') return rotation.indexOf(c.lesson)
     if (c.lesson.id === state.last) return -2
     if (state.drafts[c.lesson.id]?.trim()) return -1
@@ -143,7 +152,7 @@ export function suggest(state: State, now: Date, count: number, exclude: string[
     const resuming = !picked.length && options.some(c => c.item.reason === 'continue')
     if (resuming) {
       options = lowest(options, topicRank)
-      options = lowest(options, c => Number(c.activity !== 'writing' || !state.drafts[c.lesson.id]?.trim()))
+      options = lowest(options, c => Number(c.activity !== 'writing' || !c.lesson || !state.drafts[c.lesson.id]?.trim()))
     } else {
       options = lowest(options, activityCount)
       options = lowest(options, topicRank)
@@ -157,8 +166,8 @@ export function suggest(state: State, now: Date, count: number, exclude: string[
   if (state.focus !== 'mix') return picked.map(c => c.item)
   const ordered: Candidate[] = []
   while (picked.length) {
-    const balanced = lowest(picked, c => ordered.filter(p => p.lesson.track === c.lesson.track).length)
-    const next = balanced.find(c => c.lesson.track !== ordered.at(-1)?.lesson.track) ?? balanced[0]
+    const balanced = lowest(picked, c => ordered.filter(p => p.track === c.track).length)
+    const next = balanced.find(c => c.track !== ordered.at(-1)?.track) ?? balanced[0]
     ordered.push(next)
     picked.splice(picked.indexOf(next), 1)
   }

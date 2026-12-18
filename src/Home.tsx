@@ -4,7 +4,7 @@ import { byTrack, steps, trackKeys, tracks } from './content'
 import { complete, dayCard, dueCards, finished, localDay, offset, recommended, streak } from './learning'
 import { useStudy } from './store'
 import { Speaker } from './Media'
-import { ActivityLink, DialogLink, ReaderLink, SaveWord, ShadowLink, SkillLinks, SqlLink, SyntaxLink, YamlLink } from './ui'
+import { ActivityLink, DialogLink, GrammarLink, ReaderLink, SaveWord, ShadowLink, SkillLinks, SqlLink, SyntaxLink, YamlLink } from './ui'
 
 const Pins=lazy(()=>import('./PracticeFinder').then(m=>({default:m.Pins})))
 const compact=window.matchMedia('(max-width:1030px)')
@@ -95,7 +95,7 @@ function ReviewLinks(){
   const due=dueCards(state,now.getTime()).length
   const missed=Object.values(state.missed).filter(Boolean).length
   const practiced=Object.keys(state.recall??{}).filter(id=>state.focus==='mix'||id.startsWith(state.focus+'-')).length
-  const extra=[...Object.values(state.syntax??{}),...Object.values(state.shadow??{})].filter(r=>r.due<=now.getTime()).length
+  const extra=[...Object.values(state.grammatik??{}),...Object.values(state.syntax??{}),...Object.values(state.shadow??{})].filter(r=>r.due<=now.getTime()).length
   return <div className="panel recap">
     <a className="row" href={due?'#words/due':'#words'}><Layers/>Karteikarten <span>{due} fällig</span><ChevronRight/></a>
     <a className="row" href={'#words/context/'+state.focus}><PencilLine/>Wörter im Satz <span>{practiced} geübt</span><ChevronRight/></a>
@@ -143,6 +143,7 @@ export function Home(){
             <section><h3>Sprachpraxis</h3>
               <ReaderLink track={focus}/>
               <SyntaxLink track={focus}/>
+              <GrammarLink track={focus}/>
               <ShadowLink track={focus}/>
               <DialogLink track={focus}/>
               <ActivityLink track="alltag"/>

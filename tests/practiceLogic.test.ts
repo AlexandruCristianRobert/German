@@ -8,7 +8,7 @@ const matching=(query:string)=>searchPractice({...clearFilters,query}).map(item=
 
 test('search offers different formats first and finds each exercise by its own name',()=>{
   const results=searchPractice(clearFilters)
-  assert.equal(results.length,240)
+  assert.equal(results.length,288)
   assert.deepEqual(new Set(results.slice(0,kinds.length).map(item=>item.kind)),new Set(kinds))
   assert.equal(new Set(results.slice(0,3).map(item=>item.track)).size,3)
   for(const item of practiceIndex){
@@ -26,7 +26,8 @@ test('filters support German, keyboards without umlauts, technical punctuation a
   assert.ok(matching('Konjunktiv I').includes('syntax:alltag-08'))
   assert.ok(!matching('Konjunktiv I').includes('syntax:alltag-04'))
   assert.ok(matching('Konjunktiv II').includes('syntax:alltag-04'))
-  assert.ok(matching('Konjunktiv').every(k=>k.startsWith('syntax:')))
+  assert.ok(matching('Konjunktiv').every(k=>k.startsWith('syntax:')||k.startsWith('grammatik:')))
+  assert.equal(matching('Fehlersuche Konjunktiv II').length,6)
   assert.deepEqual(matching('AZ-400'),matching('az400'))
   assert.deepEqual(matching('AZ 400'),matching('az400'))
   assert.deepEqual(matching('Konjunktiv 2'),matching('Konjunktiv II'))

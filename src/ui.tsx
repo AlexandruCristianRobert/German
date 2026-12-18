@@ -1,9 +1,18 @@
-import { BookOpen, Braces, Headphones, Languages, Mic, NotebookPen, SpellCheck, Bookmark, GitBranch, CodeXml, AudioLines, ChevronRight, Blocks } from 'lucide-react'
+import { BookOpen, Braces, Headphones, Languages, Mic, NotebookPen, SpellCheck, Bookmark, GitBranch, CodeXml, AudioLines, ChevronRight, Blocks, ScanText } from 'lucide-react'
 import type { Skill, Track } from './types'
 import { type Card, skills } from './content'
 import { useStudy } from './store'
 
 export const localTutor = import.meta.env.DEV && location.hostname === '127.0.0.1'
+export function GrammarLink({track}:{track?:Track}){
+  const {state,now}=useStudy()
+  const due=Object.entries(state.grammatik??{}).filter(([id,m])=>(!track||id.startsWith(track+'-'))&&m.due<=now.getTime()).length
+  return <a className="activity-link row" href={'#grammatik/'+(track??'mix')}>
+    <span className="row tile azure"><ScanText/></span>
+    <div className="grow"><strong>Fehlersuche</strong><p className="muted">{due?due+' zur Wiederholung · ':''}Finde Grammatikfehler und verbessere sie.</p></div>
+    <ChevronRight/>
+  </a>
+}
 export function SyntaxLink({track}:{track?:Track}){
   const {state,now}=useStudy()
   const due=Object.entries(state.syntax??{}).filter(([id,m])=>(!track||id.startsWith(track+'-'))&&m.due<=now.getTime()).length

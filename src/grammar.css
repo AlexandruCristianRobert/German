@@ -1,0 +1,54 @@
+.grammar-next{padding:24px 28px;border-radius:20px;background:#dff3ea;gap:14px}
+.grammar-next .stack{gap:4px;flex-basis:260px}
+.grammar-next small{color:#16594b;font-weight:650}
+.grammar-topics{gap:0}
+.grammar-topics>div{padding-bottom:18px}
+.grammar-topics>div p{margin-top:5px}
+.grammar-topics details{padding:0}
+.grammar-topics details:last-child:not([open]) summary{padding-bottom:0}
+.grammar-topics summary{display:flex;align-items:center;gap:10px;padding-block:14px;font-size:1.04rem}
+.grammar-topics summary::-webkit-details-marker{display:none}
+.grammar-topics details[open] summary{margin:0}
+.grammar-topics summary small,.grammar-choice small{display:block;font-weight:480}
+.grammar-topics details[open] .topic-arrow{transform:rotate(90deg)}
+.grammar-choice{padding:12px 4px;gap:8px}
+.grammar-choice+.grammar-choice{border-top:1px solid var(--line)}
+.grammar-choice svg,.grammar-choice:hover strong{color:var(--green)}
+.grammar-choice>small{max-width:38%}
+.grammar-note,.grammar-why,.grammar-example,.grammar-question{background:#f0f5f5;border-radius:14px;padding:18px 20px;gap:6px}
+.grammar-note p:last-child{font-style:italic}
+.grammar-note strong,.grammar-why strong{color:var(--green)}
+.grammar-task h2:focus{outline:none}
+.grammar-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none;padding:0;margin:0}
+.grammar-steps li{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--muted);border-bottom:3px solid var(--line);padding-bottom:12px}
+.grammar-steps li[aria-current],.grammar-steps li.complete{border-color:var(--green);color:var(--green)}
+.grammar-steps li span{display:grid;place-items:center;flex:none;width:26px;height:26px;font-size:.86rem;border-radius:50%;background:#eef1f1}
+.grammar-steps li[aria-current] span{background:var(--green);color:white}
+.grammar-steps li.complete span{background:var(--mint)}
+.grammar-task .text-button{min-height:44px}
+.grammar-parts,.grammar-question,.grammar-example{font-size:clamp(1.09rem,2vw,1.3rem);line-height:1.65}
+.grammar-question,.grammar-example p{font-weight:550}
+.grammar-parts{gap:9px}
+.grammar-parts button{display:inline-flex;align-items:center;gap:5px;max-width:100%;text-align:left;padding:9px 14px;min-height:48px;border-radius:11px;background:#f5f8f8;border:1px solid #b2c7c2}
+.grammar-parts button.fits{color:var(--green);border-color:#c5e1d6;background:#ecf7f2}
+.grammar-parts button:hover{border-color:var(--green)}
+.grammar-question mark,.grammar-example mark{padding:2px 4px;border-radius:5px;color:inherit;box-decoration-break:clone;background:var(--gold)}
+.grammar-example{background:#eff9f5}
+.grammar-example mark{background:#cdf1e0;color:#004b3f}
+.grammar-example .row+.row{margin-top:8px}
+.grammar-gap{display:inline-block;width:3em;border-bottom:2px dashed var(--green);color:var(--green);text-align:center}
+.grammar-input,.grammar-own{gap:10px}
+.grammar-input label{display:grid;gap:6px;font-weight:650}
+.grammar-input input[aria-invalid=true]{border-color:#b05522}
+@media(max-width:600px){
+  .grammar-next{padding:18px}
+  .grammar-task,.grammar-task form{gap:14px}
+  .grammar-steps{gap:5px}
+  .grammar-steps li{flex-direction:column;gap:4px;padding-bottom:8px;font-size:clamp(.76rem,3.55vw,.9rem)}
+  .grammar-topics summary{flex-wrap:wrap;font-size:1rem}
+  .grammar-topics summary .grow{flex-basis:60%}
+  .grammar-topics .badge{font-size:.82rem;padding:5px 8px}
+  .grammar-note,.grammar-why,.grammar-example,.grammar-question{padding:13px 15px}
+  .grammar-parts{gap:7px}
+  .grammar-parts button{padding:9px 11px;line-height:1.45}
+}

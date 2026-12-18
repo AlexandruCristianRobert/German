@@ -1,6 +1,7 @@
 import { lazy, useState } from 'react'
 import { ArrowRight, Check, ChevronLeft, ChevronRight, RotateCw, Target } from 'lucide-react'
 import { deck, findLesson, skills, trackKeys, tracks } from './content'
+import { grammarInfo, grammarTopics } from './grammarIndex'
 import { suggest, type PlanItem, type PlanReason } from './dailyPlan'
 import { Exercise } from './Lesson'
 import { Player } from './Media'
@@ -12,6 +13,7 @@ import { SkillIcon } from './ui'
 import './daily.css'
 
 const Shadow=lazy(()=>import('./Shadow'))
+const PlannedGrammar=lazy(()=>import('./Grammar').then(m=>({default:m.PlannedGrammar})))
 const PlannedSyntax=lazy(()=>import('./Syntax').then(m=>({default:m.PlannedSyntax})))
 const RecallPrompt=lazy(()=>import('./Recall').then(m=>({default:m.RecallPrompt})))
 
@@ -24,15 +26,18 @@ const link=(item:PlanItem)=>'#plan/'+path(item)
 function context(item:PlanItem){
   const [id,step]=item.id.split('/')
   const card=item.kind==='recall'?deck.find(c=>c.id===id):undefined
-  const lesson=card?.lesson??findLesson(id)!
+  const grammar=item.kind==='grammatik'?grammarInfo(id):undefined
+  const lesson=card?.lesson??findLesson(id)
+  if(grammar)return {skill:'grammar' as Skill,title:'Fehlersuche',track:grammar.track,label:grammarTopics[grammar.topic]}
+  if(!lesson)throw Error('Missing lesson in daily round')
   const skill:Skill=item.kind==='drill'?step as Skill:item.kind==='recall'?'words':item.kind==='syntax'?'grammar':'speaking'
   const title=item.kind==='syntax'?'Satzbau':item.kind==='shadow'?'Sprechtraining':card?'Wörter im Satz':skills[skill]
-  return {lesson,card,skill,title}
+  return {lesson,card,skill,title,track:lesson.track,label:card?.en??lesson.title}
 }
 
 function Task({round,index,expired}:{round:Plan;index:number;expired:boolean}){
   const item=round.items[index]
-  const {lesson,skill,card,title}=context(item)
+  const {lesson,skill,card,title,track,label}=context(item)
   const [reviewing]=useState(()=>round.items.every(i=>round.marks[planKey(i)]))
   const later=round.items.slice(index+1)
   const next=expired?undefined:reviewing?later.find(i=>round.marks[planKey(i)]==='practice'):
@@ -45,11 +50,11 @@ function Task({round,index,expired}:{round:Plan;index:number;expired:boolean}){
       {next&&<a className="text-button" href={destination}>Später<ChevronRight/></a>}
     </div>
     <div className="round-title">
-      <small>Aufgabe {index+1} von {round.items.length} · {tracks[lesson.track].title} · {reasons[item.reason]}</small>
-      <h1>{item.kind==='drill'?lesson.title:title}</h1>
+      <small>Aufgabe {index+1} von {round.items.length} · {tracks[track].title} · {reasons[item.reason]}</small>
+      <h1>{item.kind==='drill'?label:title}</h1>
     </div>
     {expired&&<p role="status" className="soft">Ein neuer Tag hat begonnen. Du kannst diese Aufgabe noch abschließen und danach die neue Runde starten.</p>}
-    {item.kind==='drill'&&['writing','speaking','lab'].includes(skill)&&
+    {lesson&&item.kind==='drill'&&['writing','speaking','lab'].includes(skill)&&
       <details className="soft"><summary>Situation nachlesen</summary>
         <div className="stack">
           <p>{lesson.reading}</p>
@@ -60,9 +65,10 @@ function Task({round,index,expired}:{round:Plan;index:number;expired:boolean}){
           </>}
         </div>
       </details>}
-    {item.kind==='drill'&&<Exercise lesson={lesson} skill={skill} advance={advance}/>}
+    {lesson&&item.kind==='drill'&&<Exercise lesson={lesson} skill={skill} advance={advance}/>}
     {card&&<div className="recall"><RecallPrompt card={card} last={false} onNext={advance}/></div>}
     {item.kind==='shadow'&&<Shadow start={item.id} advance={advance}/>}
+    {item.kind==='grammatik'&&<PlannedGrammar id={item.id} advance={advance}/>}
     {item.kind==='syntax'&&<PlannedSyntax id={item.id} advance={advance}/>}
   </main>
 }
@@ -127,14 +133,14 @@ export default function DailyRound({route}:{route:string}){
         <small aria-live="polite">{kept.length} von {items.length} bearbeitet</small>
       </div>
       <ol>{items.map(item=>{
-        const {lesson,skill,card,title}=context(item)
+        const {skill,card,title,track,label}=context(item)
         const mark=marks[planKey(item)]
         return <li key={planKey(item)}>
           <button className="row" onClick={()=>open(item)}>
-            <span className={'row tile '+lesson.track}><SkillIcon skill={skill}/></span>
+            <span className={'row tile '+track}><SkillIcon skill={skill}/></span>
             <span className="grow">
-              <small>{title} · {tracks[lesson.track].title}</small>
-              <strong lang={card?'en':'de'}>{card?.en??lesson.title}</strong>
+              <small>{title} · {tracks[track].title}</small>
+              <strong lang={card?'en':'de'}>{label}</strong>
             </span>
             <span className={'row round-reason '+(mark??'')}>
               {mark==='ok'?<><Check/>Gelöst</>:mark==='practice'?<><RotateCw/>Noch üben</>:reasons[item.reason]}

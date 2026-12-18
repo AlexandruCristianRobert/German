@@ -9,6 +9,7 @@ export const formats:Record<PracticeKind,string>={
   yaml:'YAML-Werkstatt',
   dialog:'Dialogtraining',
   syntax:'Satzbau',
+  grammatik:'Fehlersuche',
   writing:'Schreiben',
   shadow:'Sprechtraining',
   dictation:'Diktat',
@@ -18,6 +19,7 @@ export const formats:Record<PracticeKind,string>={
 }
 export const kinds=Object.keys(formats) as PracticeKind[]
 const hints:Record<PracticeKind,string>={
+  grammatik:'grammar error correction verbessern',
   lesen:'Kurzfassung reading',workshop:'programming debug reparieren',yaml:'bearbeiten',
   dialog:'hören Unterhaltung conversation',syntax:'Wortfolge grammar',writing:'writing',
   shadow:'pronunciation speaking',dictation:'listening dictation',
@@ -100,6 +102,7 @@ export function searchPractice(filters:Filters,pinned:string[]=[]){
 export function practiceStatus(s:State,item:PracticeItem,now:number){
   const id=item.id.split(':')[1]
   switch(item.kind){
+    case 'grammatik':
     case 'shadow':
     case 'syntax': {
       const review=s[item.kind]?.[id]

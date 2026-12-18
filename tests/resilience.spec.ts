@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { byTrack, steps, deck, lessons } from '../src/content'
 import { initial, storageKey, keyFor } from '../src/learning'
+import { grammarIndex } from '../src/grammarIndex'
 import { dialogs } from '../src/content/dialogs'
 import { articles } from '../src/content/reader'
 import { articleClip } from '../src/readerTypes'
@@ -123,6 +124,7 @@ test('public app has no tutor and plays downloaded German audio after disconnect
   await expect.poll(()=>page.locator('audio').evaluate((audio:HTMLAudioElement)=>audio.currentTime)).toBeGreaterThan(1)
   const files=lessons.flatMap(l=>['listening','reading','speaking','shadow-0','shadow-1','shadow-2',...l.words.map((_,i)=>'word-'+i)].map(key=>l.id+'-'+key+'.mp3'))
   for(const d of dialogs)files.push(...d.lines.map((_,i)=>fileName(d.lesson,i)))
+  for(const g of grammarIndex)files.push('form-'+g.id+'-fix.mp3','form-'+g.id+'-new.mp3')
   for(const a of articles)files.push(...a.paragraphs.map((_,i)=>articleClip(a.id,i)))
   const failures=await page.evaluate(async list=>{
     const ctx=new OfflineAudioContext(1,22050,22050)
@@ -132,7 +134,7 @@ test('public app has no tutor and plays downloaded German audio after disconnect
       try{
         const clip=await fetch('./audio/'+file)
         const buffer=await ctx.decodeAudioData(await clip.arrayBuffer())
-        const minimum=file.includes('-word-')?0.25:file.includes('-shadow-')?0.8:file.includes('-dialog-')?1.7:3
+        const minimum=file.includes('-word-')?0.25:file.includes('-shadow-')?0.8:file.includes('-dialog-')?1.7:file.startsWith('form-')?1:3
         if(buffer.duration<minimum||!buffer.getChannelData(0).some(sample=>Math.abs(sample)>.02))errors.push(file)
       }catch{errors.push(file)}
     }

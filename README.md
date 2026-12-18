@@ -4,7 +4,7 @@
 
 Sprachwerk helps a returning B2 speaker practice real conversations, technical work and precise German. The interface and exercises are in German. English vocabulary cues let you practice in both directions.
 
-Start **Deine Tagesrunde** on **Heute** to work toward the remaining daily goal. It balances due words, sentence building and speaking reviews with previous mistakes, results from the B2 check and unfinished or new lessons. Preview a different track without changing your defaults. Starting saves the queue for the local calendar day. You can skip, resume, switch tracks while keeping finished items or retry difficult tasks. A completed daily goal unlocks a voluntary three-task preview if you haven't started a round yet.
+Start **Deine Tagesrunde** on **Heute** to work toward the remaining daily goal. It balances due words, grammar, sentence building and speaking reviews with previous mistakes, results from the B2 check and unfinished or new lessons. Preview a different track without changing your defaults. Starting saves the queue for the local calendar day. You can skip, resume, switch tracks while keeping finished items or retry difficult tasks. A completed daily goal unlocks a voluntary three-task preview if you haven't started a round yet.
 
 ## Your first session
 
@@ -17,7 +17,7 @@ A lesson counts one exercise per step. A standalone vocabulary session counts ea
 
 ## Learning paths
 
-Open [Übungen finden](https://alexandrucristianrobert.github.io/German/#ueben) with the magnifying glass in the header or from **Lektionen**. Search 240 activities across eleven formats by topic or expression. For example, try **Konjunktiv II**, **C# LINQ**, **CI/CD** or **hoefliche Bitte**. Filter by learning path and format. Press a pin to keep an exercise on **Heute**. The three most recent pins appear there, with a link to the full list. Pins are included in backups. Browser Back restores your search, scroll position and selected result.
+Open [Übungen finden](https://alexandrucristianrobert.github.io/German/#ueben) with the magnifying glass in the header or from **Lektionen**. Search 288 activities across twelve formats by topic or expression. For example, try **Konjunktiv II**, **C# LINQ**, **CI/CD** or **hoefliche Bitte**. Filter by learning path and format. Press a pin to keep an exercise on **Heute**. The three most recent pins appear there, with a link to the full list. Pins are included in backups. Browser Back restores your search, scroll position and selected result.
 
 Visit **Fortschritt** for vocabulary, sentence and speaking reviews across all paths and for mistakes from lessons. **Weiterarbeiten** returns to saved lesson texts, articles, SQL queries and YAML drafts. A lab result records the last time you solved the exercise. After changing your code, run the checks again.
 
@@ -40,6 +40,10 @@ Launch a six-sentence round from **Heute**, practice the words of one lesson or 
 **Sprechtraining** offers 39 three-sentence scenarios. Choose **Alle mit Pausen** to hear a sentence and repeat it aloud in the gap. Turn off the transcript, change speed or play an individual sentence. Stress marks are coaching suggestions for your own delivery. The voice examples are synthetic.
 
 The optional recorder holds one take per sentence in memory for this topic. Choose **Vorbild und Aufnahme** to hear the example and your own voice in sequence. Your recordings stay in the tab and are discarded on leaving the topic. No recording is sent to the tutor. You assess your own pronunciation. Answer the follow-up prompt in your own words and rate your fluency to schedule another practice session. Each topic counts once per day.
+
+**[Fehlersuche](https://alexandrucristianrobert.github.io/German/#grammatik)** offers 48 grammar exercises across eight topics. Choose a learning path or open a rule to compare examples. Find the error, type the correction, read the explanation and apply the pattern in another sentence. The 96 correct examples have German audio. Try saying them from memory before inventing your own example. The local tutor can continue the conversation with both model sentences after you review and send a draft.
+
+Each step solved on the first attempt without a hint earns one point. Capitalization counts. The exercises accept a curated set of forms, so use the specific words the cue asks for. Completing a pair counts once per day. After a mistake or hint, it comes back in ten minutes. Otherwise the interval grows with successful reviews. Progress, pins and the daily plan include grammar practice. Your backup keeps the latest score and review schedule, without your typed responses.
 
 **Satzbau** offers one sentence per lesson. Arrange German phrases, or finish the same sentence from memory using an English cue. Sample answers and hints explain why a particular order works. Free writing is compared with authored examples, so other correct phrasings may differ. Try them with the local tutor. Difficult sentences return after ten minutes. Each sentence counts once per day and its schedule is included in backups.
 

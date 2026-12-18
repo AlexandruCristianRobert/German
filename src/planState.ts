@@ -1,4 +1,5 @@
 import { deck, findLesson, lessons, steps, trackKeys } from './content'
+import { grammarInfo } from './grammarIndex'
 import type { PlanItem, PlanReason } from './dailyPlan'
 import type { State } from './learning'
 
@@ -34,6 +35,8 @@ function validItem(item: unknown): item is PlanItem {
       return lessons.some(l => steps(l).some(skill => item.id === l.id + '/' + skill))
     case 'recall':
       return deck.some(card => card.id === item.id)
+    case 'grammatik':
+      return !!grammarInfo(item.id)
     case 'syntax':
     case 'shadow':
       return !!findLesson(item.id)

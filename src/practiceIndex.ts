@@ -1,7 +1,9 @@
+import { grammar, grammarNotes } from './content/grammar'
+import { grammarTopics } from './grammarIndex'
 import { lessons } from './content'
 import type { Lesson, Track } from './types'
 
-export type PracticeKind = 'lesen' | 'dialog' | 'shadow' | 'syntax' | 'dictation' | 'context' | 'writing'
+export type PracticeKind = 'lesen' | 'dialog' | 'shadow' | 'syntax' | 'grammatik' | 'dictation' | 'context' | 'writing'
   | 'sql' | 'yaml' | 'workshop' | 'pipelines'
 
 export type PracticeItem = {
@@ -18,6 +20,7 @@ const activityTerms: Record<PracticeKind, string> = {
   lesen: 'Lesestudio Leseverstehen Artikel Text lesen hören Zusammenfassung',
   dialog: 'Dialogtraining Gespräch Rollenspiel Sprechen antworten',
   shadow: 'Sprechtraining Shadowing Nachsprechen Aussprache Betonung Hören',
+  grammatik: 'Fehlersuche Grammatikfehler Korrektur Grammatik üben',
   syntax: 'Satzbau Grammatik Wortstellung Satzstellung Satzteile',
   dictation: 'Diktat Hörverstehen hören mitschreiben Rechtschreibung',
   context: 'Wörter im Satz Wortschatz Kontext Vokabeln Lückentext Ausdrücke Redemittel',
@@ -41,7 +44,7 @@ function item(kind: PracticeKind, target: string, track: Track, title: string, d
   return { id: kind + ':' + target, track, kind, title, description, href, keywords }
 }
 
-// Keep the catalogue independent of lazy-loaded scripts, solutions and full texts.
+// Index exercise labels and topic terms, never solutions or full texts.
 // Tests compare these labels and targets with the corresponding exercise banks.
 type Preview = [title: string, description: string]
 type LessonPreviews = {
@@ -480,4 +483,6 @@ export const practiceIndex: PracticeItem[] = [
     'Teste die Veröffentlichung von Ergebnissen bei Fehlern.', 'Berichte PublishTestResults Testberichte Tests Veröffentlichung Fehler Build YAML'),
 
   ...lessons.flatMap(practiceFor),
+  ...grammar.map(g=>item('grammatik',g.id,g.track,g.title,
+    grammarTopics[g.topic]+' · Finde den Fehler und wende die Regel selbst an.',grammarNotes[g.topic].terms)),
 ]

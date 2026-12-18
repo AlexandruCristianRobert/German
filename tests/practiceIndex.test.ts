@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { deck, findLesson, lessons, trackKeys } from '../src/content'
+import { grammar } from '../src/content/grammar'
 import { dialogs } from '../src/content/dialogs'
 import { articles } from '../src/content/reader'
 import { shadow } from '../src/content/shadow'
@@ -35,7 +36,7 @@ function verify(kind: PracticeKind, target: string, track: Track, title?: string
 
 test('every activity has a unique direct link, a short label and normalized searchable text', () => {
   const counts: Record<PracticeKind, number> = {
-    lesen: articles.length, dialog: dialogs.length, shadow: Object.keys(shadow).length,
+    grammatik:grammar.length, lesen: articles.length, dialog: dialogs.length, shadow: Object.keys(shadow).length,
     syntax: puzzles.length, dictation: lessons.length, writing: lessons.length, context: lessons.length,
     sql: sqlExercises.length, yaml: yamlTasks.length, workshop: workshop.length, pipelines: pipelines.length,
   }
@@ -156,7 +157,8 @@ test('topic terms cover workplace vocabulary, grammar, technology names and Germ
 
 test('grammar tags stay with the relevant puzzle while CI/CD and printer searches include the related exercises', () => {
   const grammar = practiceIndex.filter(item => item.keywords.includes('konjunktiv'))
-  assert.ok(grammar.every(item => item.kind === 'syntax'))
+  assert.ok(grammar.every(item => item.kind === 'syntax'||item.id.startsWith('grammatik:')&&item.id.includes('-konjunktiv-')))
+  assert.equal(grammar.filter(item=>item.kind==='grammatik').length,6)
   for (const id of ['alltag-04', 'alltag-08', 'code-06', 'azure-06', 'azure-09']) {
     assert.ok(grammar.some(item => item.id === 'syntax:' + id), id)
   }

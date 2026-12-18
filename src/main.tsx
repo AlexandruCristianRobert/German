@@ -16,6 +16,7 @@ import '@fontsource-variable/dm-sans'
 import './styles.css'
 
 const Tutor=import.meta.env.DEV?lazy(()=>import('./Tutor')):null
+const Grammar=lazy(()=>import('./Grammar'))
 const Syntax=lazy(()=>import('./Syntax'))
 const SqlLab=lazy(()=>import('./SqlLab'))
 const YamlLab=lazy(()=>import('./YamlLab'))
@@ -40,6 +41,7 @@ function Page({path}:{path:string}){
   const track=trackKeys.includes(filter)?filter:undefined
   if(section==='check')return <Checkup/>
   if(section==='plan')return <Suspense fallback={<main>Deine Runde wird zusammengestellt …</main>}><DailyRound route={path.slice(5)}/></Suspense>
+  if(section==='grammatik')return <Suspense fallback={<main>Fehlersuche wird geladen …</main>}><Grammar start={id} filter={option}/></Suspense>
   if(section==='syntax')return <Suspense fallback={<main>Satzbau wird geladen …</main>}><Syntax filter={id}/></Suspense>
   if(section==='ueben')return <Suspense fallback={<main>Übungen werden geladen …</main>}><Finder start={id}/></Suspense>
   if(section==='workshop')return <Suspense fallback={<main>Code-Werkstatt wird geladen …</main>}><Workshop exercise={id}/></Suspense>
@@ -57,11 +59,11 @@ function Page({path}:{path:string}){
   if(section==='words')return <Vocabulary filter={id||''} scope={option}/>
   if(section==='progress')return <Progress/>
   if(section==='settings')return <Settings/>
-  if(section==='tutor'&&localTutor&&Tutor)return <Suspense fallback={<main>KI-Tutor wird geladen …</main>}><Tutor lesson={option} mode={id} contextId={context}/></Suspense>
+  if(section==='tutor'&&localTutor&&Tutor)return <Suspense fallback={<main>KI-Tutor wird geladen …</main>}><Tutor lesson={option} mode={id} contextId={context} from={path.split('/')[4]}/></Suspense>
   return <Home/>
 }
 const routeTitles:Record<string,string>={
-  check:'B2-Kurzcheck',plan:'Tagesrunde',syntax:'Satzbau',workshop:'Code-Werkstatt',sql:'SQL-Labor',
+  grammatik:'Fehlersuche',check:'B2-Kurzcheck',plan:'Tagesrunde',syntax:'Satzbau',workshop:'Code-Werkstatt',sql:'SQL-Labor',
   yaml:'YAML-Werkstatt',shadow:'Sprechtraining',dialog:'Dialogtraining',lesen:'Lesestudio',
   pipelines:'Pipeline-Labor',dictation:'Diktat',settings:'Einstellungen',ueben:'Übungen finden',
 }
@@ -69,7 +71,7 @@ const route=(hash:string)=>hash.slice(1)||'home'
 function App(){
   const [{path,visit},setRoute]=useState(()=>({path:route(location.hash),visit:0}))
   const section=path.split('/')[0]
-  const active=section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','sql','yaml','shadow','dialog','lesen','ueben'].includes(section)?'courses':section
+  const active=section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','grammatik','sql','yaml','shadow','dialog','lesen','ueben'].includes(section)?'courses':section
   useEffect(()=>{
     function navigate(event:HashChangeEvent){
       // Even a rapid round trip must unmount recordings and other temporary state.

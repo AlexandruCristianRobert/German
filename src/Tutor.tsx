@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, BookMarked, Bookmark, MessagesSquare, Square, Trash2 } from 'lucide-react'
 import { Notebook, useNotes, sameNote, type Note } from './Notebook'
-import { findLesson, lessons, tracks } from './content'
+import { findLesson, lessons, tracks, trackKeys } from './content'
 import { sqlExercises } from './content/sql'
 import { yamlTasks } from './content/yaml'
 import { ReadReply, stopTutorVoice } from './TutorVoice'
@@ -10,6 +10,8 @@ import './tutor.css'
 import { useStudy } from './store'
 import { takeDialog } from './dialogBridge'
 import { articles } from './content/reader'
+import { findGrammar } from './content/grammar'
+import { tutorExercise } from './grammarLogic'
 import { readingPrompt } from './readerLogic'
 
 const modes = {
@@ -36,7 +38,7 @@ function Formatted({text}:{text:string}){
     return part
   })}</>
 }
-export default function Tutor({lesson,mode,contextId}:{lesson?:string;mode?:string;contextId?:string}){
+export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?:string;contextId?:string;from?:string}){
   const {notes,save:remember,forget,unavailable}=useNotes()
   const [notebook,openBook]=useState<Note|boolean>(false)
   const {state}=useStudy()
@@ -51,9 +53,10 @@ export default function Tutor({lesson,mode,contextId}:{lesson?:string;mode?:stri
     draft?.comment?.trim()?'Mein Kommentar: '+draft.comment:'',
   ].filter(Boolean).join('\n\n'):undefined
   const dialog=type==='role'&&topic&&(contextId==='dialog-0'||contextId==='dialog-1')
+  const grammar=lesson==='grammatik'&&type==='conversation'?findGrammar(contextId):undefined
   const article=lesson==='lesen'&&(type==='conversation'||type==='writing')?articles.find(a=>a.id===contextId):undefined
   const summary=type==='writing'&&article?state.reader?.[article.id]?.draft:undefined
-  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(article?'.reader.'+article.id:task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
+  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(grammar?'.grammatik.'+grammar.id:article?'.reader.'+article.id:task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
   const sqlQuestion=task?['Ich übe SQL auf Deutsch. Stelle mir zuerst eine Rückfrage zu meiner Abfrage. Bitte gib mir einen Hinweis, ohne die Lösung vorwegzunehmen.',task.goal,task.schema,state.sql?.[task.id]?.query??task.starter].join('\n\n'):undefined
   const [history,save]=useState<Turn[]>(()=>saved(id))
   const [nextIndex,increment]=useState(history.length)
@@ -93,10 +96,11 @@ export default function Tutor({lesson,mode,contextId}:{lesson?:string;mode?:stri
       view.scrollTop=tall?view.scrollTop+last.getBoundingClientRect().top-view.getBoundingClientRect().top-4:view.scrollHeight
     }
   },[history,id,pending,notebook])
-  const selection=article?'lesen/'+article.id:topic?.id??''
+  const selection=grammar?'grammatik/'+grammar.id:article?'lesen/'+article.id:topic?.id??''
   function choose(m:string,l:string){
     if(text.trim()&&!confirm('Die ungesendete Nachricht verwerfen und das Gespräch wechseln?'))return
-    const target=l.startsWith('lesen/')&&m!=='conversation'&&m!=='writing'?'':l
+    const drop=(l.startsWith('grammatik/')&&m!=='conversation')||(l.startsWith('lesen/')&&m!=='conversation'&&m!=='writing')
+    const target=drop?'':l
     location.hash='tutor/'+m+'/'+target
   }
   function original(i:number){
@@ -154,6 +158,7 @@ export default function Tutor({lesson,mode,contextId}:{lesson?:string;mode?:stri
           {Object.entries(modes).map(([m,[label]])=><option key={m} value={m}>{label}</option>)}
         </select></label>
         <label>Lektion<select value={selection} disabled={busy} onChange={e=>choose(type,e.target.value)}>
+          {grammar&&<option value={selection}>Fehlersuche · {grammar.title}</option>}
           {article&&<option value={selection}>Lesestudio · {article.title}</option>}
           <option value="">Ohne Lektion</option>{lessons.map(l=><option key={l.id} value={l.id}>{tracks[l.track].title} · {l.title}</option>)}
         </select></label>
@@ -181,7 +186,10 @@ export default function Tutor({lesson,mode,contextId}:{lesson?:string;mode?:stri
         </div>)}
         {pending&&<><div className="bubble user" role="group" aria-label="Du">{pending}</div><div className="muted">Codex antwortet …</div></>}
       </div>
-      {article&&!pending?<div className="row wrap">
+      {grammar&&!pending?<div className="row wrap">
+        <button className="secondary" disabled={busy} onClick={()=>insert(tutorExercise(grammar))}>Grammatikfrage einsetzen</button>
+        <small>„{grammar.title}“ · Prüfe die beiden Beispielsätze vor dem Senden.</small>
+      </div>:article&&!pending?<div className="row wrap">
         <button className="secondary" disabled={busy} onClick={()=>insert(readingPrompt(article,summary))}>
           {summary?.trim()?'Text und Kurzfassung einsetzen':'Lesetext einsetzen'}
         </button>
@@ -228,7 +236,10 @@ export default function Tutor({lesson,mode,contextId}:{lesson?:string;mode?:stri
         <button disabled={busy} className="text-button" onClick={()=>showBook(true)}><BookMarked/>Korrekturheft ({notes.length})</button>
       </div>
     </div>}
-    {article?<a className="text-button" href={'#lesen/'+article.id}>Zurück zum Lesestudio</a>:
+    {grammar?<a className="text-button" href={from==='plan'?'#plan':'#grammatik/'+(trackKeys.find(k=>k===from)??'mix')}>
+      {from==='plan'?'Zurück zur Tagesrunde':'Zurück zur Fehlersuche'}
+    </a>:
+      article?<a className="text-button" href={'#lesen/'+article.id}>Zurück zum Lesestudio</a>:
       yaml?<a className="text-button" href={'#yaml/'+yaml.id}>Zurück zur YAML-Werkstatt</a>:
       dialog?<a className="text-button" href={'#dialog/'+topic!.id}>Zurück zum Dialogtraining</a>:
       task?<a className="text-button" href={'#sql/'+task.id}>Zurück ins SQL-Labor</a>:

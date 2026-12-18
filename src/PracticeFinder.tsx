@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { ArrowDown, ArrowRight, AudioLines, Blocks, BookOpen, Braces, CodeXml, FileCode, GitBranch, Languages, Megaphone, Mic, NotebookPen, Pin, Search, X } from 'lucide-react'
+import { ArrowDown, ArrowRight, AudioLines, Blocks, BookOpen, Braces, CodeXml, FileCode, GitBranch, Languages, Megaphone, Mic, NotebookPen, Pin, ScanText, Search, X } from 'lucide-react'
 import { tracks, trackKeys } from './content'
 import { toggleTask } from './learning'
 import { practiceIndex, type PracticeItem, type PracticeKind } from './practiceIndex'
@@ -9,7 +9,7 @@ import { useStudy } from './store'
 import './finder.css'
 
 const icons={
-  lesen:BookOpen,dialog:Languages,dictation:AudioLines,syntax:Blocks,shadow:Mic,
+  grammatik:ScanText,lesen:BookOpen,dialog:Languages,dictation:AudioLines,syntax:Blocks,shadow:Mic,
   writing:NotebookPen,context:Megaphone,sql:Braces,workshop:CodeXml,pipelines:GitBranch,yaml:FileCode,
 }
 const size=12

@@ -1,12 +1,12 @@
 import { lazy, Suspense, useState } from 'react'
-import { Download, Upload, Flame, BookOpen, Layers, Check, Blocks, Mic, ChevronRight } from 'lucide-react'
+import { Download, Upload, Flame, BookOpen, Layers, Check, ScanText, Blocks, Mic, ChevronRight } from 'lucide-react'
 import { useStudy } from './store'
 import { decode, dueCards, finished, keyFor, localDay, offset, streak } from './learning'
 import { deck, lessons, skills, steps, trackKeys, tracks } from './content'
 import type { Skill } from './types'
 import { LessonLink } from './Courses'
 import { PlanLink } from './Home'
-import { DialogLink, ReaderLink, SkillIcon } from './ui'
+import { DialogLink, GrammarLink, ReaderLink, SkillIcon } from './ui'
 import { Offline } from './Offline'
 import { results } from './check'
 import './resume.css'
@@ -19,6 +19,7 @@ function Reviews(){
   const due=[
     {label:'Karteikarten',href:'#words/due',Icon:Layers,count:dueCards(state,time).length},
     {label:'Satzbau',href:'#syntax/mix',Icon:Blocks,count:Object.values(state.syntax??{}).filter(m=>m.due<=time).length},
+    {label:'Fehlersuche',href:'#grammatik/mix',Icon:ScanText,count:Object.values(state.grammatik??{}).filter(m=>m.due<=time).length},
     {label:'Sprechtraining',href:'#shadow/mix',Icon:Mic,count:Object.values(state.shadow??{}).filter(m=>m.due<=time).length},
   ].filter(item=>item.count>0)
   const missed=lessons.flatMap(l=>steps(l).filter(k=>state.missed[keyFor(l,k)])
@@ -67,6 +68,11 @@ export function Progress(){
       })}</div>
     </section>
     <a className="text-button" href="#check">{state.check?'B2-Kurzcheck · '+results(state.check.answers).score+' von 9 richtig · Auswertung ansehen':'B2-Kurzcheck starten'}</a>
+    {state.grammatik&&<section className="panel rows">
+      <h2>Grammatikfehler erkennen</h2>
+      <p className="muted">{Object.values(state.grammatik).filter(m=>m.score===3).length} von {Object.keys(state.grammatik).length} geübten Aufgaben zuletzt auf Anhieb gelöst.</p>
+      <GrammarLink/>
+    </section>}
     {state.reader&&<div className="panel rows"><ReaderLink/></div>}
     {state.dialogs&&<div className="panel rows"><h2>{Object.keys(state.dialogs).length} Rollen geübt</h2><DialogLink/></div>}
     <section className="panel stack"><h2>Geübte Aufgaben</h2>

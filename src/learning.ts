@@ -1,4 +1,5 @@
 import type { Lesson, Skill, Track } from './types'
+import { grammarIndex, grammarInfo } from './grammarIndex'
 import { dialogLessons } from './dialogIndex'
 import { articleIds, summaryLimit, type ReadingLog } from './readerTypes'
 import { sqlLessons } from './sqlLinks'
@@ -27,6 +28,7 @@ export interface State {
   writingOriginals?: Record<string, string>
   reviews: Record<string, Memory>
   recall?: Record<string, {day:string;independent:boolean}>
+  grammatik?: Record<string, SentenceReview & {score:number}>
   syntax?: Record<string, SentenceReview>
   shadow?: Record<string, SentenceReview>
   sql?: Record<string, {query:string;day?:string}>
@@ -126,6 +128,7 @@ function mapOf(obj: unknown, accept: (v: unknown) => boolean, validKey: (k: stri
     Object.entries(obj).every(([k,v]) => validKey(k) && accept(v))
 }
 const practiceIds=new Set([
+  ...grammarIndex.map(g=>'grammatik:'+g.id),
   ...lessons.flatMap(l=>['shadow','syntax','context','dictation','writing'].map(k=>k+':'+l.id)),
   ...articleIds.map(id=>'lesen:'+id),
   ...dialogLessons.map(id=>'dialog:'+id),
@@ -167,6 +170,11 @@ export function decode(text: string): State {
     !mapOf(s.done, isBool, isStep) || !mapOf(s.missed, isBool, isStep) ||
     !validDrafts(s.drafts) || (s.writingOriginals!==undefined&&!validDrafts(s.writingOriginals)) ||
     !mapOf(s.bookmarks, isBool, isCard) ||
+    (s.grammatik!==undefined&&!mapOf(s.grammatik,v=>{
+      const item=v as SentenceReview & {score:number}
+      return validReview(item)&&Object.keys(item).length===4&&validDay(item.day)&&
+        Number.isInteger(item.score)&&item.score>=0&&item.score<=3
+    },k=>!!grammarInfo(k))) ||
     (s.syntax!==undefined && !mapOf(s.syntax,v=>validReview(v) && validDay((v as SentenceReview).day),k=>!!findLesson(k))) ||
     (s.shadow!==undefined && !mapOf(s.shadow,v=>validReview(v) && validDay((v as SentenceReview).day),k=>!!findLesson(k))) ||
     (s.recall!==undefined && !mapOf(s.recall,v=>{
