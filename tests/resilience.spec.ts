@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Request } from '@playwright/test'
 import { byTrack, steps, deck, lessons } from '../src/content'
 import { initial, storageKey, keyFor } from '../src/learning'
 import { incidentIds } from '../src/incidentTypes'
@@ -114,15 +114,36 @@ test('local tutor keeps distinct originals, opens the right correction and respe
 
 test('public app has no tutor and plays downloaded German audio after disconnect',async({page,context})=>{
   test.setTimeout(150000)
-  await page.goto('./#settings')
   test.skip(!process.env.STATIC_TEST,'Set STATIC_TEST=1 for a local preview of the production build')
+  const initialAudio:string[]=[]
+  const observe=(request:Request)=>{
+    const path=new URL(request.url()).pathname
+    if(path.includes('/audio/')||path.endsWith('.mp3'))initialAudio.push(path)
+  }
+  context.on('request',observe)
+  await page.goto('./#settings')
   await expect(page.locator('a[href^="#tutor"]')).toHaveCount(0)
   await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
   await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBeTruthy()
-  await page.getByRole('button',{name:'Alle Audios speichern'}).click()
-  await expect(page.getByText(/Audiodateien sind offline verfügbar/)).toBeVisible({timeout:110000})
+  const progress=page.getByRole('progressbar',{name:'Gespeicherte Audiodateien',exact:true})
+  const complete=page.getByText('Alle 774 Audiodateien sind offline verfügbar.',{exact:true})
+  const save=page.getByRole('button',{name:'Alle Audios speichern'})
+  await expect(progress).toBeVisible()
+  await expect(progress).toHaveAttribute('max','774')
+  await expect(progress).toHaveAttribute('value','0')
+  await expect(save).toBeEnabled()
+  context.off('request',observe)
+  expect(initialAudio).toEqual([])
+  await save.click()
+  await expect(complete).toBeVisible({timeout:110000})
+  await expect(progress).toHaveAttribute('value','774')
+  await expect(progress).toHaveAttribute('max','774')
   await context.setOffline(true)
   await page.reload()
+  await expect(complete).toBeVisible()
+  await expect(progress).toBeVisible()
+  await expect(progress).toHaveAttribute('value','774')
+  await expect(progress).toHaveAttribute('max','774')
   await page.goto('./#drill/'+deck.at(-1)!.lesson.id+'/listening')
   await expect.poll(()=>page.locator('audio').evaluate((audio:HTMLAudioElement)=>audio.duration)).toBeGreaterThan(1)
   await page.locator('audio').evaluate((audio:HTMLAudioElement)=>{audio.currentTime=2})

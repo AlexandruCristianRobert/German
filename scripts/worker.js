@@ -24,8 +24,13 @@ async function sound(name){
   const id=audioKey(name)
   const stored=await cache.match(id)
   if(stored)return stored
-  const response=await fetch(id)
+  const response=await fetch(id,{signal:AbortSignal.timeout?.(20000)})
   if(response.status!==200)throw Error('Audio unavailable')
+  // An HTTP 200 from a login page or an incomplete transfer is not a
+  // usable MP3. Check the same digest prefix that versions this clip.
+  const hash=await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer())
+  const revision=Array.from(new Uint8Array(hash,0,8),n=>n.toString(16).padStart(2,'0')).join('')
+  if(revision!==audio[name])throw Error('Invalid audio')
   await cache.put(id,response.clone())
   return response
 }
@@ -47,24 +52,55 @@ self.addEventListener('fetch',event=>{
   const request=event.request
   if(request.method!=='GET'||!request.url.startsWith(root))return
   const name=request.url.slice(root.length).split(/[?#]/)[0]||'index.html'
-  if(Object.hasOwn(audio,name))event.respondWith(play(request,name))
+  if(Object.hasOwn(audio,name))event.respondWith(play(request,name).catch(()=>fetch(request)))
   else if(assets.includes(name))event.respondWith(caches.open(core).then(async cache=>
     (await cache.match(url(name)))||fetch(request)))
 })
+// A retry, reload or second tab can subscribe while a download is
+// underway. Each worker services all interested clients with one queue.
+let downloading
+const observers=new Set()
+async function download(names){
+  const total=names.length
+  let done=0
+  let failed=0
+  async function batch(){
+    while(names.length){
+      try{await sound(names.pop())}catch{failed++}
+      done++
+      for(const port of observers){
+        try{port.postMessage({done,total,failed})}catch{observers.delete(port)}
+      }
+    }
+  }
+  await Promise.all([batch(),batch(),batch(),batch()])
+}
 self.addEventListener('message',event=>{
-  if(event.data!=='download' || !event.ports[0])return
+  if((event.data!=='download'&&event.data!=='status')||!event.ports[0])return
   const port=event.ports[0]
   event.waitUntil((async()=>{
     const names=Object.keys(audio)
     const total=names.length
-    let done=0
-    let failed=0
-    async function batch(){
-      while(names.length){
-        try{await sound(names.pop())}catch{failed++}
-        port.postMessage({done:++done,total,failed})
+    if(event.data==='status'){
+      if(downloading){
+        observers.add(port)
+        port.postMessage({running:true})
+        await downloading
+        return
       }
+      try{
+        const cache=await caches.open(clips)
+        const cached=new Set((await cache.keys()).map(request=>request.url))
+        const done=names.filter(name=>cached.has(audioKey(name))).length
+        port.postMessage({done,total,failed:0})
+      }catch{port.postMessage({error:true})}
+      return
     }
-    await Promise.all([batch(),batch(),batch(),batch()])
+    observers.add(port)
+    downloading??=download(names).finally(()=>{
+      downloading=undefined
+      observers.clear()
+    })
+    await downloading
   })())
 })
