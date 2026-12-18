@@ -2,6 +2,7 @@ import { validOwn } from './ownLogic'
 import type { OwnCard } from './ownTypes'
 import type { Lesson, Skill, Track } from './types'
 import { radioIds, radioLessons, noteLimit, replyLimit, type RadioLog } from './radioTypes'
+import { jsIds, jsLessons, jsLimits, type JsId, type JsDraft } from './jsTypes'
 import { gitIds, gitLessons, gitLimits, type GitDraft } from './gitTypes'
 import { grammarIndex, grammarInfo } from './grammarIndex'
 import { dialogLessons } from './dialogIndex'
@@ -19,6 +20,7 @@ export interface State {
   plan?:Plan
   pinnedTasks?:string[]
   own?:OwnCard[]
+  javascript?:Partial<Record<JsId,JsDraft>>
   radio?:Record<string,RadioLog>
   reader?:Record<string,ReadingLog>
   dialogs?:Record<string,{day:string;confident:number}>
@@ -137,6 +139,15 @@ function validRadio(value:unknown){
       validDay(entry.day)&&score(entry.best)&&(entry.unaided===undefined||score(entry.unaided)&&entry.unaided<=entry.best!))&&
     Object.keys(entry).every(k=>['notes','reply','choices','checked','withText','day','best','unaided'].includes(k))
 }
+function validJs(value:unknown){
+  if(!value||typeof value!=='object'||Array.isArray(value))return false
+  const draft=value as JsDraft
+  return Object.keys(draft).every(k=>['source','note','gap','day'].includes(k))&&
+    typeof draft.source==='string'&&draft.source.length<=jsLimits.source&&
+    typeof draft.note==='string'&&draft.note.length<=jsLimits.note&&
+    typeof draft.gap==='string'&&draft.gap.length<=jsLimits.gap&&
+    (draft.day===undefined||validDay(draft.day))
+}
 function validGit(value:unknown){
   const v=value as GitDraft
   return !!v&&Array.isArray(v.commands)&&v.commands.length<=gitLimits.steps&&
@@ -163,6 +174,7 @@ const practiceIds=new Set([
   ...dialogLessons.map(id=>'dialog:'+id),
   ...Object.keys(sqlLessons).map(id=>'sql:'+id),
   ...yamlIds.map(id=>'yaml:'+id),
+  ...jsIds.map(id=>'js:'+id),
   ...gitIds.map(id=>'git:'+id),
   ...['code-01','code-03','code-07','code-08','code-09'].map(id=>'workshop:'+id),
   ...['branches','paths','jobs','reports'].map(id=>'pipelines:'+id),
@@ -214,10 +226,14 @@ export function decode(text: string): State {
       return !!item&&validDay(item.day)&&isBool(item.independent)
     },isCard)) ||
     (s.sql!==undefined && !mapOf(s.sql,validSql,k=>Object.hasOwn(sqlLessons,k))) ||
+    (s.javascript!==undefined&&!mapOf(s.javascript,validJs,k=>Object.hasOwn(jsLessons,k))) ||
     (s.git!==undefined&&!mapOf(s.git,validGit,k=>Object.hasOwn(gitLessons,k))) ||
     (s.yaml!==undefined&&!mapOf(s.yaml,validYaml,k=>yamlIds.includes(k))) ||
     !mapOf(s.reviews,validReview,isCard)) throw new Error('Ungültige Sicherung')
   // Match textarea offsets for transferred Windows drafts.
+  for(const entry of Object.values<JsDraft>(s.javascript??{})){
+    entry.source=entry.source.replace(/\r\n?/g,'\n')
+  }
   for(const entry of Object.values<YamlDraft>(s.yaml??{})){
     entry.source=entry.source.replace(/\r\n?/g,'\n')
   }

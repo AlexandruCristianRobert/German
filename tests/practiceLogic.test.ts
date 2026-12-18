@@ -8,7 +8,7 @@ const matching=(query:string)=>searchPractice({...clearFilters,query}).map(item=
 
 test('search offers different formats first and finds each exercise by its own name',()=>{
   const results=searchPractice(clearFilters)
-  assert.equal(results.length,303)
+  assert.equal(results.length,311)
   assert.deepEqual(new Set(results.slice(0,kinds.length).map(item=>item.kind)),new Set(kinds))
   assert.equal(new Set(results.slice(0,3).map(item=>item.track)).size,3)
   for(const item of practiceIndex){
@@ -33,6 +33,7 @@ test('filters support German, keyboards without umlauts, technical punctuation a
   assert.deepEqual(matching('Konjunktiv 2'),matching('Konjunktiv II'))
   assert.deepEqual(matching('Konjunktiv 1'),matching('Konjunktiv I'))
   assert.ok(!matching('git').includes('yaml:path-filter'))
+  assert.ok(matching('JavaScript Porto').includes('js:porto'))
   assert.ok(matching('Git Cherry-Pick').includes('git:hotfix'))
   assert.ok(!matching('.NET').some(id=>id.startsWith('dialog:alltag')))
   assert.ok(matching('.NET').includes('workshop:code-08'))

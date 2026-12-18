@@ -1,0 +1,24 @@
+.js-review{gap:16px}
+.js-review .stack{gap:12px}
+.js-review h2,.js-review h3{scroll-margin-block-start:18px}
+.js-review :is(h2,h3)[tabindex]:focus{outline:none}
+.js-review .js-review-cloze,.js-review .feedback strong{font-size:clamp(1.05rem,2vw,1.22rem);line-height:1.6}
+.js-review-cloze{background:#f1f5f6;padding:16px 18px;border-radius:14px;font-weight:550}
+.js-review mark{padding:1px 5px;border-radius:5px;color:var(--ink);background:var(--gold);box-decoration-break:clone}
+.js-review-cloze mark{display:inline-block;min-width:3em;text-align:center}
+.js-review .feedback{gap:6px}
+.js-review .soft,.js-review .feedback,.js-review .warning{padding:16px 18px}
+.js-review label:not(.checkbox){display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-weight:650}
+.js-review input[aria-invalid=true]{border-color:#ad5120}
+.js-review textarea{font-weight:450}
+.js-review .text-button{min-height:40px}
+.js-review .german-keys{width:100%}
+.js-review-message{border-top:1px solid var(--line);padding-top:16px}
+.js-review-message [role=status]:empty{display:none}
+.js-review-checks .checkbox{align-items:flex-start;padding:4px 0}
+.js-review-checks input{margin-top:2px}
+@media(max-width:500px){
+  .js-review.panel{padding:15px;gap:14px}
+  .js-review .soft,.js-review .feedback,.js-review .warning,.js-review-cloze{padding:12px 14px}
+  .js-review .primary{padding:12px 14px}
+}

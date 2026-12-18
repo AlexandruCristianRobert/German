@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { deck, findLesson, lessons, trackKeys } from '../src/content'
 import { broadcasts, radioLesson } from '../src/content/radio'
+import { jsTasks } from '../src/content/javascript'
+import { jsLessons } from '../src/jsTypes'
 import { gitTasks } from '../src/content/git'
 import { grammar } from '../src/content/grammar'
 import { dialogs } from '../src/content/dialogs'
@@ -38,7 +40,7 @@ function verify(kind: PracticeKind, target: string, track: Track, title?: string
 
 test('every activity has a unique direct link, a short label and normalized searchable text', () => {
   const counts: Record<PracticeKind, number> = {
-    radio:broadcasts.length,git:gitTasks.length,grammatik:grammar.length, lesen: articles.length, dialog: dialogs.length, shadow: Object.keys(shadow).length,
+    radio:broadcasts.length,git:gitTasks.length,js:jsTasks.length,grammatik:grammar.length, lesen: articles.length, dialog: dialogs.length, shadow: Object.keys(shadow).length,
     syntax: puzzles.length, dictation: lessons.length, writing: lessons.length, context: lessons.length,
     sql: sqlExercises.length, yaml: yamlTasks.length, workshop: workshop.length, pipelines: pipelines.length,
   }
@@ -120,6 +122,11 @@ test('article and dialogue titles, tracks and addresses match the source materia
 })
 
 test('technical labs use their native target keys and linked course tracks', () => {
+  for (const task of jsTasks) {
+    const item=verify('js',task.id,findLesson(jsLessons[task.id])!.track,task.title)
+    assert.ok(item.keywords.includes(lower(task.skill)))
+    assert.ok(!item.keywords.includes(lower(task.solution)))
+  }
   for (const task of sqlExercises) {
     const item = verify('sql', task.id, findLesson(task.lesson)!.track, task.title)
     assert.ok(item.keywords.includes(lower(task.concept)))

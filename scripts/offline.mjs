@@ -4,6 +4,8 @@ import { readdir, readFile, writeFile } from 'node:fs/promises'
 await writeFile('dist/sql-js-license.txt',await readFile('node_modules/sql.js/LICENSE'))
 await writeFile('dist/yaml-license.txt',await readFile('node_modules/yaml/LICENSE'))
 
+await writeFile('dist/quickjs-license.txt',await readFile('node_modules/@jitl/quickjs-wasmfile-release-sync/LICENSE'))
+
 const app = []
 const voice = {}
 const hash = createHash('sha256')

@@ -1,4 +1,4 @@
-import { BookOpen, Braces, Headphones, Languages, Mic, NotebookPen, SpellCheck, Bookmark, GitBranch, GitFork, CodeXml, AudioLines, ChevronRight, Blocks, ScanText } from 'lucide-react'
+import { FileCode2, BookOpen, Braces, Headphones, Languages, Mic, NotebookPen, SpellCheck, Bookmark, GitBranch, GitFork, CodeXml, AudioLines, ChevronRight, Blocks, ScanText } from 'lucide-react'
 import type { Skill, Track } from './types'
 import { type Card, skills } from './content'
 import { useStudy } from './store'
@@ -51,6 +51,13 @@ export function DialogLink({track}:{track?:Track}){
   return <a className="activity-link row" href={'#dialog/'+(track??'mix')}>
     <span className="row tile azure"><Languages/></span>
     <div className="grow"><strong>Dialogtraining</strong><p className="muted">Hör zu, antworte frei und wechsle die Rolle.</p></div>
+    <ChevronRight/>
+  </a>
+}
+export function JsLink({track}:{track?:Track}){
+  return <a className="activity-link row" href={track==='azure'?'#js/tests':track==='code'?'#js/porto':'#js'}>
+    <span className="row tile code"><FileCode2/></span>
+    <div className="grow"><strong>JavaScript-Labor</strong><p className="muted">Schreibe Code, teste ihn und begründe die Änderung.</p></div>
     <ChevronRight/>
   </a>
 }

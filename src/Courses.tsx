@@ -5,7 +5,7 @@ import type { Lesson, Skill, Track } from './types'
 import { lessons, skills, steps, studyGuide, trackKeys, tracks } from './content'
 import { complete, finished, keyFor, normalize, recommended } from './learning'
 import { useStudy } from './store'
-import { ActivityLink, DialogLink, GitLink, GrammarLink, RadioLink, ReaderLink, ShadowLink, SkillIcon, SqlLink, SyntaxLink, YamlLink } from './ui'
+import { ActivityLink, DialogLink, GitLink, JsLink, GrammarLink, RadioLink, ReaderLink, ShadowLink, SkillIcon, SqlLink, SyntaxLink, YamlLink } from './ui'
 
 export function LessonLink({lesson:l,skill,repeat=false}:{lesson:Lesson;skill?:Skill;repeat?:boolean}){
   const {state}=useStudy()
@@ -42,7 +42,7 @@ export function Courses({track,skill}:{track?:Track;skill?:Skill}){
     {track&&<p>{tracks[track].description} {track==='azure'&&<>Die Prüfung AZ-400 endet am 1. Februar 2027. <a className="text-button" target="_blank" rel="noreferrer" href={studyGuide}>Microsoft Learn</a></>}</p>}
     {((track&&!skill)||skill==='listening'||skill==='lab')&&<div className="panel rows">
       {dictation?<ActivityLink track="alltag" lessonId={lessonId}/>:track?<ActivityLink track={track}/>:<><ActivityLink track="code"/><ActivityLink track="azure"/></>}
-      {skill!=='listening'&&track!=='alltag'&&<><SqlLink/><GitLink track={track}/></>}
+      {skill!=='listening'&&track!=='alltag'&&<><JsLink track={track}/><SqlLink/><GitLink track={track}/></>}
       {skill!=='listening'&&(!track||track==='azure')&&<YamlLink/>}
     </div>}
     {skill==='reading'&&<div className="panel rows"><ReaderLink track={track}/></div>}

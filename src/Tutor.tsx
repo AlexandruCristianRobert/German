@@ -4,6 +4,9 @@ import { Notebook, useNotes, sameNote, type Note } from './Notebook'
 import { findLesson, lessons, tracks, trackKeys } from './content'
 import { radioById } from './content/radio'
 import { radioPrompt } from './radioPractice'
+import { jsTasks } from './content/javascript'
+import { jsLessons } from './jsTypes'
+import { draftFor as jsDraft, jsPrompt } from './jsPractice'
 import { gitTasks } from './content/git'
 import { gitLessons } from './gitTypes'
 import { gitPrompt } from './gitPractice'
@@ -50,6 +53,7 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
   const topic=findLesson(lesson||'')
   const type:Mode=mode && Object.hasOwn(modes,mode)?mode as Mode:'conversation'
   const task=type==='code'?sqlExercises.find(x=>x.id===contextId&&x.lesson===topic?.id):undefined
+  const js=type==='code'?jsTasks.find(t=>'js-'+t.id===contextId&&jsLessons[t.id]===topic?.id):undefined
   const git=type==='code'?gitTasks.find(t=>'git-'+t.id===contextId&&gitLessons[t.id]===topic?.id):undefined
   const gitNote=git?state.git?.[git.id]?.note??'':''
   const yaml=type==='azure'?yamlTasks.find(x=>x.id===contextId&&x.lesson===topic?.id):undefined
@@ -65,7 +69,7 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
   const grammar=lesson==='grammatik'&&type==='conversation'?findGrammar(contextId):undefined
   const article=lesson==='lesen'&&(type==='conversation'||type==='writing')?articles.find(a=>a.id===contextId):undefined
   const summary=type==='writing'&&article?state.reader?.[article.id]?.draft:undefined
-  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(radio?'.radio.'+radio.id:git?'.git.'+git.id:grammar?'.grammatik.'+grammar.id:article?'.reader.'+article.id:task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
+  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(radio?'.radio.'+radio.id:js?'.js.'+js.id:git?'.git.'+git.id:grammar?'.grammatik.'+grammar.id:article?'.reader.'+article.id:task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
   const sqlQuestion=task?['Ich übe SQL auf Deutsch. Stelle mir zuerst eine Rückfrage zu meiner Abfrage. Bitte gib mir einen Hinweis, ohne die Lösung vorwegzunehmen.',task.goal,task.schema,state.sql?.[task.id]?.query??task.starter].join('\n\n'):undefined
   const [history,save]=useState<Turn[]>(()=>saved(id))
   const [nextIndex,increment]=useState(history.length)
@@ -114,18 +118,18 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
       view.scrollTop=tall?view.scrollTop+last.getBoundingClientRect().top-view.getBoundingClientRect().top-4:view.scrollHeight
     }
   },[history,id,pending,notebook])
-  const selection=radio?'radio/'+radio.id:grammar?'grammatik/'+grammar.id:article?'lesen/'+article.id:topic?.id??''
+  const selection=js?topic!.id+'/js-'+js.id:radio?'radio/'+radio.id:grammar?'grammatik/'+grammar.id:article?'lesen/'+article.id:topic?.id??''
   function choose(m:string,l:string){
     if(text.trim()&&!confirm('Die ungesendete Nachricht verwerfen und das Gespräch wechseln?'))return
     const drop=((l.startsWith('grammatik/')||l.startsWith('radio/'))&&m!=='conversation')||(l.startsWith('lesen/')&&m!=='conversation'&&m!=='writing')
-    const target=drop?'':l
+    const target=drop?'':js&&l===selection&&m!=='code'?topic!.id:l
     location.hash='tutor/'+m+'/'+target
   }
   function original(i:number){
     const value=history[i-1].text
-    if(!article||type!=='writing')return value
-    const marker='\n\nMeine Kurzfassung\n'
-    const at=value.indexOf(marker)
+    if(!js&&(!article||type!=='writing'))return value
+    const marker=js?'\n\nMeine Nachricht\n':'\n\nMeine Kurzfassung\n'
+    const at=value.lastIndexOf(marker)
     return at>=0?value.slice(at+marker.length).trim()||value:value
   }
   const writingDraft=type==='writing'&&topic&&state.drafts[topic.id]?.trim()?state.drafts[topic.id]:undefined
@@ -146,7 +150,7 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
     warn(''); wait(value);change('')
     try{
       const response=await fetch('./api/tutor',{method:'POST',headers:{'Content-Type':'application/json','X-Sprachwerk':'1'},
-        signal:abort.signal,body:JSON.stringify({mode:type,lesson:topic?.id,messages:context})})
+        signal:abort.signal,body:JSON.stringify({mode:type,lesson:js?undefined:topic?.id,messages:context})})
       if(!response.ok)throw Error(response.status.toString())
       const {reply,correction,explanation}=await response.json()
       if(abort.signal.aborted)return
@@ -173,6 +177,7 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
           {Object.entries(modes).map(([m,[label]])=><option key={m} value={m}>{label}</option>)}
         </select></label>
         <label>Lektion<select value={selection} disabled={busy} onChange={e=>choose(type,e.target.value)}>
+          {js&&<option value={selection}>JavaScript · {js.title}</option>}
           {radio&&<option value={selection}>Hörstudio · {radio.title}</option>}
           {grammar&&<option value={selection}>Fehlersuche · {grammar.title}</option>}
           {article&&<option value={selection}>Lesestudio · {article.title}</option>}
@@ -207,6 +212,9 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
           onClick={()=>insert(radioPrompt(radio,broadcast.reply))}>Hörbeitrag einsetzen</button>
           <small>Transkript{broadcast.reply.trim()?' und deine Meinung':''}. Die Notizen bleiben auf deinem Gerät. Prüfe den Text vor dem Senden.</small></>:
           <small>Beantworte zuerst die Fragen im Hörstudio, um das Gespräch einzusetzen.</small>}
+      </div>:js&&!pending?<div className="row wrap">
+        <button className="secondary" disabled={busy} onClick={()=>insert(jsPrompt(js,jsDraft(state,js)))}>JavaScript-Frage einsetzen</button>
+        <small>„{js.title}“ · Nur diese Aufgabe, dein Code und ggf. deine Nachricht. Entferne private Daten vor dem Senden.</small>
       </div>:git&&!pending?<div className="row wrap">
         <button className="secondary" disabled={busy} onClick={()=>insert(gitPrompt(git,gitNote))}>Git-Frage einsetzen</button>
         <small>Auftrag{gitNote.trim()?' und deine Teamnachricht':''}. Entferne private Daten vor dem Senden.</small>
@@ -264,6 +272,7 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
       </div>
     </div>}
     {radio?<a className="text-button" href={'#radio/'+radio.id}>Zurück ins Hörstudio</a>:
+      js?<a className="text-button" href={'#js/'+js.id}>Zurück ins JavaScript-Labor</a>:
       git?<a className="text-button" href={'#git/'+git.id}>Zurück ins Git-Labor</a>:
       grammar?<a className="text-button" href={from==='plan'?'#plan':'#grammatik/'+(trackKeys.find(k=>k===from)??'mix')}>
       {from==='plan'?'Zurück zur Tagesrunde':'Zurück zur Fehlersuche'}

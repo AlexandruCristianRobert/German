@@ -5,7 +5,7 @@ import type { Lesson, Skill, Track } from '../types'
 
 export const tracks = {
   alltag: { title: 'Alltag', full: 'Deutsch im Alltag', description: 'Gespräche, Briefe und Diskussionen im Alltag.' },
-  code: { title: 'Programmieren', full: 'Programmieren', description: 'Besprich Code und Fehler in TypeScript, C#, SQL und Python.' },
+  code: { title: 'Programmieren', full: 'Programmieren', description: 'Besprich Code und Fehler in JavaScript, TypeScript, C#, SQL und Python.' },
   azure: { title: 'Azure AZ-400', full: 'Azure AZ-400', description: 'Erkläre DevOps-Entscheidungen im Team. Mit Aufgaben zu Git, Pipelines und Monitoring.' },
 }
 export const trackKeys = Object.keys(tracks) as Track[]

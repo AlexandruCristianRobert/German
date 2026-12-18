@@ -9,7 +9,7 @@ import { useStudy } from './store'
 import './finder.css'
 
 const icons={
-  radio:Headphones,git:GitFork,grammatik:ScanText,lesen:BookOpen,dialog:Languages,dictation:AudioLines,syntax:Blocks,shadow:Mic,
+  radio:Headphones,js:FileCode,git:GitFork,grammatik:ScanText,lesen:BookOpen,dialog:Languages,dictation:AudioLines,syntax:Blocks,shadow:Mic,
   writing:NotebookPen,context:Megaphone,sql:Braces,workshop:CodeXml,pipelines:GitBranch,yaml:FileCode,
 }
 const size=12

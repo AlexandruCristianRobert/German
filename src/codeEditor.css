@@ -1,0 +1,20 @@
+.lab-code{gap:12px}
+.lab-editor{background:#182e41;color:white;display:grid;grid-template-columns:auto minmax(0,1fr);border-radius:14px;overflow:hidden}
+.lab-editor:focus-within{outline:3px solid #1977dd;outline-offset:3px}
+.lab-editor textarea,.lab-numbers{font:1rem/1.6 Consolas,monospace;padding:14px 12px}
+.lab-editor textarea{display:block;color:#f8fbff;background:transparent;outline:none;border:none;resize:vertical;min-height:180px;max-height:75vh;tab-size:2;caret-color:#94ffe1;white-space:pre;overflow-wrap:normal}
+.lab-editor.lab-wrap{display:block}
+.lab-editor.lab-wrap textarea{white-space:pre-wrap;overflow-wrap:anywhere;field-sizing:content;max-height:min(60dvh,520px)}
+.lab-editor.lab-wrap .lab-numbers{display:none}
+.lab-wrap-toggle{font-size:.875rem;gap:6px;color:var(--muted)}
+.lab-editor textarea::selection{background:#34786b;color:#fff}
+.lab-numbers{padding-inline:0;color:#b1c6d6;background:#10273a;text-align:right;overflow:hidden;height:0;min-height:100%;user-select:none}
+.lab-numbers span{display:block;padding:0 10px}
+.lab-numbers span.fault{background:var(--gold);color:var(--ink);font-weight:bold}
+.lab-code .text-button{min-height:35px}
+.lab-code button:disabled{opacity:.75}
+@media(max-width:560px){
+  .lab-editor textarea{padding-inline:8px}
+  .lab-numbers span{padding:0 6px}
+  .lab-code .text-button{font-size:.88rem}
+}

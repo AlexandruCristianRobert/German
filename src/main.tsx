@@ -20,6 +20,7 @@ const Progress=lazy(()=>import('./Personal').then(m=>({default:m.Progress})))
 const Settings=lazy(()=>import('./Personal').then(m=>({default:m.Settings})))
 const Grammar=lazy(()=>import('./Grammar'))
 const Syntax=lazy(()=>import('./Syntax'))
+const JsLab=lazy(()=>import('./JsLab'))
 const SqlLab=lazy(()=>import('./SqlLab'))
 const OwnCards=lazy(()=>import('./OwnCards'))
 const Radio=lazy(()=>import('./Radio'))
@@ -50,6 +51,7 @@ function Page({path}:{path:string}){
   if(section==='syntax')return <Suspense fallback={<main>Satzbau wird geladen …</main>}><Syntax filter={id}/></Suspense>
   if(section==='ueben')return <Suspense fallback={<main>Übungen werden geladen …</main>}><Finder start={id}/></Suspense>
   if(section==='workshop')return <Suspense fallback={<main>Code-Werkstatt wird geladen …</main>}><Workshop exercise={id}/></Suspense>
+  if(section==='js')return <Suspense fallback={<main>JavaScript-Labor wird geladen …</main>}><JsLab exercise={id}/></Suspense>
   if(section==='sql')return <Suspense fallback={<main>SQL-Labor wird geladen …</main>}><SqlLab exercise={id}/></Suspense>
   if(section==='radio')return <Suspense fallback={<main>Hörstudio wird geladen …</main>}><Radio start={id} scope={option}/></Suspense>
   if(section==='git')return <Suspense fallback={<main>Git-Labor wird geladen …</main>}><GitLab exercise={id}/></Suspense>
@@ -71,7 +73,7 @@ function Page({path}:{path:string}){
   return <Home/>
 }
 const routeTitles:Record<string,string>={
-  grammatik:'Fehlersuche',check:'B2-Kurzcheck',plan:'Tagesrunde',syntax:'Satzbau',workshop:'Code-Werkstatt',sql:'SQL-Labor',
+  grammatik:'Fehlersuche',check:'B2-Kurzcheck',plan:'Tagesrunde',syntax:'Satzbau',workshop:'Code-Werkstatt',sql:'SQL-Labor',js:'JavaScript-Labor',
   eigen:'Eigene Karten',radio:'Hörstudio',git:'Git-Labor',yaml:'YAML-Werkstatt',shadow:'Sprechtraining',dialog:'Dialogtraining',lesen:'Lesestudio',
   pipelines:'Pipeline-Labor',dictation:'Diktat',settings:'Einstellungen',ueben:'Übungen finden',
 }
@@ -79,7 +81,7 @@ const route=(hash:string)=>hash.slice(1)||'home'
 function App(){
   const [{path,visit},setRoute]=useState(()=>({path:route(location.hash),visit:0}))
   const section=path.split('/')[0]
-  const active=section==='eigen'?'words':section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','grammatik','sql','yaml','git','shadow','dialog','lesen','radio','ueben'].includes(section)?'courses':section
+  const active=section==='eigen'?'words':section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','grammatik','js','sql','yaml','git','shadow','dialog','lesen','radio','ueben'].includes(section)?'courses':section
   useEffect(()=>{
     function navigate(event:HashChangeEvent){
       // Even a rapid round trip must unmount recordings and other temporary state.

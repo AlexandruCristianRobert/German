@@ -1,0 +1,63 @@
+.js-lab{gap:15px}
+.js-lab>p{margin-bottom:5px}
+.js-header h1 svg{color:var(--green);height:1em;width:1em}
+.js-nav{width:min(100%,386px);gap:8px}
+.js-nav .icon{background:#e2f2ef;width:46px;height:46px}
+.js-nav .icon:hover{background:#c8e9dc}
+.js-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start;gap:20px}
+.js-grid>*{min-width:0}
+.js-grid .js-review,.js-lesson{grid-column:1}
+.js-cases{grid-column:2;grid-row:1/3}
+.js-grid :is(code,pre){font: .967rem/1.48 Consolas,monospace}
+.js-main,.js-cases{gap:16px}
+.js-main .lab-code{gap:9px}
+.js-options{gap:0}
+.js-options>details{border-block-start:1px solid var(--line);padding-block:11px}
+.js-options p,.js-options pre,.js-options details details{margin-block:10px}
+.js-experiment>summary svg{margin-right:4px;vertical-align:-3px}
+.js-experiment form{gap:11px;border-radius:14px;padding:14px;background:#eef5f4}
+.js-experiment form label{display:grid;font-size:.95rem;font-weight:650;gap:6px}
+.js-experiment form p{margin:0}
+.js-experiment form :is(textarea,input){font:1rem/1.5 Consolas,monospace;padding:9px 12px}
+.js-trial-result{gap:8px}
+.js-logs pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;padding:12px}
+.js-logs strong{font-size:.92rem}
+.js-lesson{padding-bottom:10px}
+.js-results:focus,h2#js-results:focus{outline:none}
+.js-cases h2,.js-review h2,.lab-code textarea{scroll-margin-block:28px 92px}
+.js-cases .feedback{gap:8px;padding:14px 16px}
+.js-cases .text-button{min-height:36px}
+.js-good,.js-cases .js-good small{color:var(--green)}
+.js-miss,.js-cases .js-miss small{color:#943f22}
+.js-case-list details{border-top:1px solid var(--line)}
+.js-case-list details:last-child{border-bottom:1px solid var(--line)}
+.js-case-list summary{display:flex;align-items:center;gap:10px;list-style:none;padding-block:13px;font-weight:650;color:var(--ink)}
+.js-case-list summary::-webkit-details-marker{display:none}
+.js-case-list summary:after{content:'';margin-left:auto;margin-right:6px;flex-shrink:0;width:7px;height:7px;transform:rotate(45deg);border-right:2px solid #546c70;border-bottom:2px solid #546c70}
+.js-case-list details[open] summary{margin-bottom:0}
+.js-case-list details[open] summary:after{transform:rotate(225deg)}
+.js-case-list summary span{flex:none;display:grid;place-items:center;width:26px;height:26px}
+.js-case-list summary svg{width:21px;height:21px}
+.js-number{border-radius:8px;background:#e6eeef;color:#395058;font-size:.83rem}
+.js-detail{gap:10px;padding-bottom:12px}
+.js-pair{display:flex;flex-wrap:wrap;gap:10px}
+.js-pair>div{display:grid;gap:3px;flex:1 1 98px;align-content:start;min-width:0;padding:9px 12px;border-radius:12px;background:#f2f5f6}
+.js-pair small{font-weight:550}
+.js-pair>div.js-good{background:var(--mint)}
+.js-pair>div.js-miss{background:#ffefd9}
+.js-call,.js-pair code,.js-trial-result code{white-space:pre-wrap;overflow-wrap:anywhere}
+.js-call{color:#244855;padding-block:4px}
+@media(max-width:900px){
+ .js-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+ .js-cases{grid-column:1;grid-row:auto}
+}
+@media(max-width:560px){
+ .js-lab{gap:12px}
+ .js-grid .panel{padding:16px;gap:12px}
+ .js-grid .lab-code .primary{width:100%}
+ .js-main .lab-code small{font-size:.82rem}
+ .js-header h1 svg{display:none}
+ .js-main .text-button{min-height:40px}
+ .js-experiment form{padding:12px}
+ .js-experiment form .secondary{padding:10px 12px}
+}

@@ -1,6 +1,7 @@
-import { BookOpen, Braces, Headphones, ChevronRight, CodeXml, GitFork, NotebookPen, type LucideIcon } from 'lucide-react'
+import { FileCode2, BookOpen, Braces, Headphones, ChevronRight, CodeXml, GitFork, NotebookPen, type LucideIcon } from 'lucide-react'
 import { lessons } from './content'
 import { broadcasts } from './content/radio'
+import { jsTasks } from './content/javascript'
 import { gitTasks } from './content/git'
 import { articles } from './content/reader'
 import { sqlExercises } from './content/sql'
@@ -86,13 +87,18 @@ export default function ResumeWork(){
     const status=log.checked?'Auswertung · Bestwert '+log.best+'/3':log.choices.filter(n=>n>=0).length+' von 3 beantwortet'
     return [{title:b.title,href:'#radio/'+b.id,status,completed:log.checked}]
   })
+  const javascript=jsTasks.flatMap(item=>{
+    const draft=state.javascript?.[item.id]
+    if(!draft)return []
+    return [{title:item.title,href:'#js/'+item.id,status:labStatus(draft.day),completed:!!draft.day}]
+  })
   const git=gitTasks.flatMap(item=>{
     const draft=state.git?.[item.id]
     if(!draft||(!draft.day&&!draft.commands.length&&!draft.note.trim()))return []
     const status=draft.day?labStatus(draft.day):draft.gap?'Teamnachricht bearbeiten':'Simulation fortsetzen'
     return [{title:item.title,href:'#git/'+item.id,status,completed:!!draft.day}]
   })
-  if(!writing.length&&!reading.length&&!sql.length&&!yaml.length&&!git.length&&!radio.length)return null
+  if(!writing.length&&!reading.length&&!sql.length&&!yaml.length&&!git.length&&!radio.length&&!javascript.length)return null
   return <section className="panel stack resume-work" aria-labelledby="resume-heading">
     <h2 id="resume-heading">Weiterarbeiten</h2>
     <div className="resume-groups">
@@ -100,6 +106,7 @@ export default function ResumeWork(){
       <Group title="Hörstudio" Icon={Headphones} items={radio}/>
       <Group title="Lesestudio" Icon={BookOpen} items={reading}/>
       <Group title="SQL-Labor" Icon={Braces} items={sql}/>
+      <Group title="JavaScript-Labor" Icon={FileCode2} items={javascript}/>
       <Group title="Git-Labor" Icon={GitFork} items={git}/>
       <Group title="YAML-Werkstatt" Icon={CodeXml} items={yaml}/>
     </div>
