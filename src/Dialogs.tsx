@@ -142,7 +142,11 @@ function Turn({dialog:d,index,role,speed,advance}:TurnProps){
     </>:<>
       <p className="task">{line.goal}</p>
       {!open&&<details><summary>Formulierungshilfe</summary><p>{line.hint}</p></details>}
-      <ShadowRecorder conversation onTake={captured} hideModel={!open} model={'./audio/'+fileName(d.lesson,index)}
+      <ShadowRecorder conversation onInsert={open?undefined:words=>{
+        if(text.trim()&&text!==words&&!confirm('Deine geschriebene Antwort durch den erkannten Text ersetzen?'))return
+        change(words)
+        requestAnimationFrame(()=>editor.current?.focus())
+      }} onTake={captured} hideModel={!open} model={'./audio/'+fileName(d.lesson,index)}
         speed={speed} busy={voice.playing} stop={voice.stop} onBusy={lock}/>
       {!open?<div className="stack dialog-answer">
         {!hasTake&&<label className="row checkbox">
@@ -205,7 +209,7 @@ function Review({dialog:d,role,answers,restart}:{dialog:Dialog;role:Role;answers
           prepareDialog(d,role,answers)
           location.hash='tutor/role/'+d.lesson+'/dialog-'+role
         }}><MessagesSquare/>Als Entwurf im KI-Tutor öffnen</button>
-        <small>Das öffnet einen Entwurf mit der Situation und deinen geschriebenen Antworten. Erst beim Senden gehen sie an OpenAI und werden Teil des Chatverlaufs. Aufnahmen werden nie übertragen.</small>
+        <small>Das öffnet einen Entwurf mit der Situation und den Texten deiner Antworten. Erst beim Senden gehen sie an OpenAI und werden Teil des Chatverlaufs. Der KI-Tutor erhält kein Audio.</small>
       </>}
       <small>Im Lernfortschritt wird nur dein Ergebnis gespeichert.</small>
     </section>

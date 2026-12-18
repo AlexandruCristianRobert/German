@@ -1,9 +1,17 @@
 import { useCourseGuard } from './CourseNext'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { AudioLines, Mic, Play, RotateCcw, Square, Trash2 } from 'lucide-react'
 import { initialRecorder, SentenceRecorder } from './recorderLogic'
 
+const RhythmPanel=lazy(()=>import('./RhythmPanel').catch(()=>({
+  default:()=> <small role="alert">Der Vergleich konnte nicht geladen werden. Du kannst deine Aufnahme weiter anhören.</small>
+})))
+
 interface Props {
+  expected?:string
+  visible?:boolean
+  current?:boolean
+  onInsert?:(text:string)=>void
   model: string
   conversation?: boolean
   hideModel?: boolean
@@ -14,11 +22,15 @@ interface Props {
   onBusy: (active: boolean) => void
 }
 
-export function ShadowRecorder({ model, speed, busy, stop, onBusy, conversation, hideModel, onTake }: Props) {
+export function ShadowRecorder({ model, speed, busy, stop, onBusy, conversation, hideModel, onTake, expected, visible=true, current=true, onInsert }: Props) {
   const [{ phase, hasTake, error }, update] = useState(initialRecorder)
   useCourseGuard(()=>phase==='idle'&&(!hasTake||confirm('Deine Aufnahme geht verloren. Fortfahren?')))
   const [seconds, tick] = useState(0)
+  const [take,url]=useState('')
+  const [inspect,open]=useState(false)
+  const panel=useId()
   const recorder = useRef<SentenceRecorder | null>(null)
+  const previous = useRef('')
   const notify = useRef(onBusy)
   const action = useRef<HTMLButtonElement>(null)
   useEffect(() => { onTake?.(hasTake) }, [hasTake,onTake])
@@ -28,6 +40,9 @@ export function ShadowRecorder({ model, speed, busy, stop, onBusy, conversation,
     let active = false
     const controller = new SentenceRecorder(state => {
       update(state)
+      url(controller.recordingUrl)
+      if(previous.current!==controller.recordingUrl)open(false)
+      previous.current=controller.recordingUrl
       if (active !== (state.phase !== 'idle')) {
         active = state.phase !== 'idle'
         notify.current(active)
@@ -83,12 +98,15 @@ export function ShadowRecorder({ model, speed, busy, stop, onBusy, conversation,
       {phase === 'recording' && <span>{seconds} / 30 s</span>}
     </div>
     <div className="row wrap">
-      <button ref={action} type="button" className={idle ? 'secondary' : 'primary'} disabled={phase === 'finishing'}
+      <button ref={action} type="button" className={idle ? 'secondary' : 'primary'} aria-disabled={phase === 'finishing'}
+        onKeyDown={e=>{if(e.repeat&&e.key==='Enter')e.preventDefault()}}
         onClick={() => idle ? start(hasTake ? 'own' : 'record') : recorder.current?.stop()}>
         {!idle ? <Square/> : hasTake ? <Play/> : <Mic/>}{label}
       </button>
       {idle && hasTake && <>
         {!hideModel&&<button type="button" className="primary" onClick={() => start('compare')}><AudioLines/>Vorbild und Aufnahme</button>}
+        <button type="button" className="secondary" aria-expanded={inspect} aria-controls={panel}
+          onClick={()=>{if(busy)stop();open(!inspect)}}><AudioLines/>{inspect?'Vergleich schließen':'Aufnahme auswerten'}</button>
         <button type="button" className="text-button" onClick={() => start('record')}><RotateCcw/>Neu aufnehmen</button>
         <button type="button" className="text-button" onClick={() => {
           recorder.current?.discard()
@@ -97,6 +115,12 @@ export function ShadowRecorder({ model, speed, busy, stop, onBusy, conversation,
       </>}
     </div>
     {error && <p role="alert" className="warning">{error}</p>}
-    <small>Freiwillig, höchstens 30 Sekunden. Deine Aufnahme bleibt in diesem Tab.{conversation?' Sie wird beim nächsten Gesprächsschritt verworfen.':''}</small>
+    {take&&<div id={panel} hidden={!inspect||phase==='recording'||phase==='waiting'||phase==='finishing'}>
+      {inspect&&current&&<Suspense fallback={<p role="status">Vergleich wird geladen …</p>}>
+        <RhythmPanel key={take} take={take} model={hideModel?undefined:model} active={idle&&!busy}
+          expected={expected} visible={visible} onInsert={onInsert}/>
+      </Suspense>}
+    </div>}
+    <small>Freiwillig, höchstens 30 Sekunden. {import.meta.env.DEV?'Die Aufnahme bleibt auf diesem Gerät.':'Die Aufnahme bleibt in diesem Tab.'}{conversation?' Sie wird beim nächsten Gesprächsschritt verworfen.':''}</small>
   </div>
 }

@@ -117,8 +117,8 @@ export default function Shadow({start,topic,advance}:{start?:string;topic?:strin
     <section className="panel stack">
       <h2>Deine Stimme · Satz {line+1}</h2>
       <p>Wie klingen Betonung und Pausen im Vergleich? Nimm dich auf Wunsch auf und höre beide Fassungen nacheinander. Die Aufnahme stoppt den Übungsdurchlauf.</p>
-      {item.lines.map((_,i)=><div key={i} hidden={line!==i}>
-        <ShadowRecorder model={phraseFile(id,i)} speed={speed} busy={busy} stop={p.stop} onBusy={lock}/>
+      {item.lines.map((text,i)=><div key={i} hidden={line!==i}>
+        <ShadowRecorder expected={text} visible={show} current={line===i} model={phraseFile(id,i)} speed={speed} busy={busy} stop={p.stop} onBusy={lock}/>
       </div>)}
       <small>Beim Themenwechsel oder Verlassen werden deine Aufnahmen verworfen. Du beurteilst die Aussprache selbst.</small>
     </section>

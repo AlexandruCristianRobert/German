@@ -1,0 +1,32 @@
+.timing-panel.stack{gap:14px;padding-top:18px;border-top:1px solid #ccd7da}
+.timing-panel h3 svg{color:var(--green)}
+.timing-panel p{line-height:1.55}
+.timing-track{
+  --signal:var(--green);
+  background:white;padding:16px 18px;border-radius:15px;
+  border:1px solid var(--line);font-size:.96rem;font-variant-numeric:tabular-nums
+}
+.timing-track.reference{--signal:#345e9a}
+.timing-track>div:first-child{color:var(--signal);line-height:1.4;gap:4px 14px}
+.timing-track>div:first-child strong{font-size:1.04rem}
+.timing-track>small{display:block;margin-top:8px}
+.timing-track svg.timing-wave{width:100%;height:62px;background:#f4f6f7;display:block;margin-top:12px;border-radius:6px;color:var(--signal)}
+.timing-axis{margin:4px 0 10px}
+.timing-controls{row-gap:2px}
+.timing-track .secondary{min-height:44px;padding:8px 14px;font-size:.95rem;gap:6px}
+.timing-track .text-button{min-height:42px}
+.timing-track .secondary,.timing-track .text-button{color:var(--signal)}
+.timing-trim,.timing-pauses{padding-top:14px;margin-top:10px;border-top:1px solid var(--line)}
+.timing-trim label{display:block;font-size:.92rem;line-height:1.4}
+.timing-trim input[type=range]{margin:0;padding:0;cursor:pointer;height:36px;border:0;accent-color:var(--signal);background:transparent}
+.timing-pauses{font-size:.93rem}
+.timing-pauses .row{margin-top:12px}
+.timing-track .timing-pauses button{font-size:.875rem}
+.timing-tip{padding:10px 14px;border-left:3px solid var(--green);background:#e2f2eb;border-radius:0 10px 10px 0}
+@media(max-width:600px){
+  .timing-track{padding:12px}
+  .timing-track svg.timing-wave{height:52px}
+  .timing-track .text-button{font-size:.9rem}
+  .timing-trim .row{row-gap:0}
+  .timing-panel .warning{padding:12px}
+}

@@ -1,0 +1,32 @@
+.spoken-words {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .6rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+  overflow-wrap: anywhere;
+}
+.spoken-words p, .spoken-words dd, .spoken-words dl { margin: 0; }
+.spoken-words small { color: var(--muted); line-height: 1.5; }
+.spoken-words .secondary { white-space: normal; max-width: 100%; }
+.spoken-words-transcript {
+  padding: .8rem 1rem;
+  background: white;
+  border-left: 3px solid var(--green);
+  border-radius: 0 .65rem .65rem 0;
+}
+.spoken-words-transcript p { margin-top: .25rem; line-height: 1.6; }
+.spoken-words ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: .5rem;
+}
+.spoken-words li { background: white; padding: .65rem .8rem; border-radius: .65rem; }
+.spoken-words dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .2rem .8rem; }
+.spoken-words dt { color: var(--muted); }
+.spoken-words dd { font-weight: 650; }
+.spoken-words em { font-weight: 400; }
+.spoken-words summary { padding: .5rem 0; cursor: pointer; color: var(--green); font-weight: 650; }
