@@ -84,3 +84,10 @@
   .vocab-ratings { gap: 5px; }
   .vocab-ratings button { font-size: .84rem; padding-inline: 1px; min-width: 0; white-space: normal; }
 }
+.vocab-own{color:var(--green);background:var(--mint);padding:14px 19px;gap:14px;border:1px solid #cde7dc;border-radius:15px}
+.vocab-own:hover{border-color:var(--green)}
+.vocab-own small{display:block;color:#385c56}
+.own-captured{display:inline-flex;align-items:center;gap:5px;font-weight:650;font-size:.88rem;color:var(--green);overflow-wrap:anywhere}
+.own-captured a{text-decoration:underline;text-underline-offset:2px}
+.reader-block>.row .own-captured{width:100%}
+@media(max-width:480px){.vocab-own{padding:12px;gap:9px}}

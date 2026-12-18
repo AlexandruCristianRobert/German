@@ -12,6 +12,7 @@ function load() {
 
 const Store = createContext<{
   state: State
+  error: boolean
   set: Dispatch<SetStateAction<State>>
   now: Date
   restore: (s:State)=>void
@@ -60,7 +61,7 @@ export function Provider({children}: {children: ReactNode}) {
     conflict.current=false
     restart({data,error:false,saved:last.current});set(data)
   }
-  return <Store.Provider value={{state,set,now,restore}}>
+  return <Store.Provider value={{state,set,now,restore,error}}>
     {error && <div role="alert" className="warning">Lokales Speichern nicht möglich. Sichere deinen Stand vor dem Schließen über die Einstellungen.</div>}
     {children}
   </Store.Provider>

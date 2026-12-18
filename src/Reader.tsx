@@ -1,3 +1,5 @@
+import { OwnCapture } from './OwnCapture'
+import { fromPassage } from './ownSource'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, ChevronLeft, Headphones } from 'lucide-react'
 import { trackKeys, tracks } from './content'
@@ -37,6 +39,8 @@ function Cloze({article:a,index,position,onRemove}:{
     <p id={id+'-context'} className="reader-prose">{before}{shown?<mark>{word.phrase}</mark>:
       <><span className="reader-sr"> Lücke </span><span aria-hidden="true"> ____ </span></>}{after}</p>
     <p id={id+'-clue'}>{word.meaning} · <span lang="en">{word.en}</span></p>
+    {shown&&<OwnCapture draft={fromPassage(a.track,'lesen/'+a.id,before+word.phrase+after,word.phrase,word.meaning)}
+      label={'Karte erstellen für „'+word.phrase+'“'}/>}
     <form className="stack" onSubmit={e=>{e.preventDefault();show(true)}}>
       <label>Ausdruck aus dem Text
         <input ref={editor} spellCheck={false} autoComplete="off" autoCapitalize="off" maxLength={140} value={value}

@@ -1,3 +1,5 @@
+import { OwnCapture } from './OwnCapture'
+import { fromPassage } from './ownSource'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, Headphones, MessagesSquare, NotebookPen, Pause, Play, RotateCcw, X } from 'lucide-react'
 import { trackKeys, tracks } from './content'
@@ -166,6 +168,8 @@ function Transcript({b,player:p,back}:{b:Broadcast;player:RadioControls;back:()=
         <Clip player={p} index={i} label={'Teil '+(i+1)}/>
       </div>
       <p>{text}</p>
+      <OwnCapture draft={fromPassage(radioLesson(b).track,'radio/'+b.id,text)}
+        label={'Karte erstellen aus Teil '+(i+1)} onOpen={p.stop}/>
     </div>)}
     <button className="secondary" onClick={back}><ArrowLeft/>Zu den Fragen</button>
   </section>

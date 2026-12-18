@@ -1,0 +1,40 @@
+.own-library .text-button{min-height:38px}
+.own-library .panel{padding:clamp(16px,3vw,26px)}
+.own-library .own-box{gap:14px}
+.own-library .vocab-filters{margin-top:-3px}
+.own-library .own-notice{background:var(--mint);color:var(--green);font-weight:650;padding:11px 16px;border-radius:12px}
+.own-intro{gap:14px}
+.own-intro .tile{display:grid;place-items:center;flex:none}
+.own-samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.own-samples button{padding:14px;background:#eef6f4;border:1px solid #d6e7e2;border-radius:14px;text-align:left;color:var(--green)}
+.own-samples small{display:block;margin-bottom:5px}
+.own-samples strong{line-height:1.35}
+.own-samples button:hover{border-color:var(--green)}
+.own-help a,.own-empty a{color:var(--green);font-weight:650;text-decoration:underline;text-underline-offset:2px}
+.own-help summary{font-weight:700;color:var(--green)}
+.own-help p{margin-top:12px}
+.own-item{border-top:1px solid var(--line);list-style:none}
+.own-title{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) 18px;gap:15px;align-items:center;text-align:left;padding-block:16px;scroll-margin:90px}
+.own-title:hover strong{color:var(--green)}
+.own-title>span:first-child{display:grid;gap:4px;overflow-wrap:anywhere}
+.own-title>span:nth-child(2){font-size:.875rem;max-width:145px}
+.own-title[aria-expanded=true] svg{transform:rotate(180deg)}
+.own-due{color:var(--green);font-weight:700}
+.own-detail{border-radius:14px;background:#eff5f5;gap:11px;padding:13px 17px 9px;margin-bottom:13px}
+.own-detail .text-button{font-size:.89rem}
+.own-detail .own-remove{color:#8f3828}
+.own-detail mark{background:var(--gold);color:var(--ink);border-radius:4px}
+.own-train>button{width:100%}
+.own-train{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:11px}
+@media(max-width:620px){
+ .own-samples{grid-template-columns:1fr}
+ .own-samples button{padding:12px 15px}
+ .own-intro .tile{display:none}
+ .own-library{gap:14px}
+ .own-library .own-title{grid-template-columns:minmax(0,1fr) 18px;gap:7px 10px}
+ .own-title>span:nth-child(2){grid-column:1;font-size:.81rem}
+ .own-title>svg{grid-column:2;grid-row:1/3}
+ .own-detail{padding:10px 12px}
+ .own-detail .row:has(.secondary){display:grid;gap:9px}
+ .own-detail .row{gap:6px}
+}

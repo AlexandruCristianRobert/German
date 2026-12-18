@@ -1,3 +1,5 @@
+import { OwnCapture } from './OwnCapture'
+import { fromPassage } from './ownSource'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, Ear, Eye, MessagesSquare, Volume2, X } from 'lucide-react'
 import { tracks } from './content'
@@ -67,8 +69,9 @@ function Paragraph({article:a,i,evidence,listen,active}:{
     return <>{text.slice(from,left)}<mark>{text.slice(left,right)}</mark>{text.slice(right,to)}</>
   }
   return <section id={'paragraph-'+i} tabIndex={-1} aria-label={'Absatz '+(i+1)} className={'reader-block'+(active?' audible':'')}>
-    <div className="row between">
-      <strong>Absatz {i+1}</strong>
+    <div className="row wrap">
+      <strong className="grow">Absatz {i+1}</strong>
+      <OwnCapture compact draft={fromPassage(a.track,'lesen/'+a.id,text)} label={'Karte erstellen aus Absatz '+(i+1)}/>
       <button className="icon" aria-label={'Absatz '+(i+1)+' anhören'} title="Ab hier anhören" onClick={listen}><Volume2/></button>
     </div>
     <p className="reader-prose">{words.map(({from,index,phrase},n)=><Fragment key={index}>
@@ -82,7 +85,11 @@ function Paragraph({article:a,i,evidence,listen,active}:{
         <button className="icon" aria-label="Erklärung schließen" onClick={()=>{open(undefined);buttons.current[opened!]?.focus()}}><X/></button>
       </div>
       <p>{selected.meaning}</p><small lang="en">{selected.en}</small>
-      <Pin article={a} index={opened!}/>
+      <div className="row wrap">
+        <Pin article={a} index={opened!}/>
+        <OwnCapture key={opened} draft={fromPassage(a.track,'lesen/'+a.id,text,selected.phrase,selected.meaning)}
+          label={'Karte erstellen für „'+selected.phrase+'“'}/>
+      </div>
     </div>}
   </section>
 }

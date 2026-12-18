@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { Download, Upload, Flame, BookOpen, Layers, Check, ScanText, Blocks, Mic, ChevronRight } from 'lucide-react'
+import { Download, Upload, BookPlus, Flame, BookOpen, Layers, Check, ScanText, Blocks, Mic, ChevronRight } from 'lucide-react'
 import { useStudy } from './store'
 import { decode, dueCards, finished, keyFor, localDay, offset, streak } from './learning'
 import { deck, lessons, skills, steps, trackKeys, tracks } from './content'
@@ -18,6 +18,7 @@ function Reviews(){
   const time=now.getTime()
   const due=[
     {label:'Karteikarten',href:'#words/due',Icon:Layers,count:dueCards(state,time).length},
+    {label:'Eigene Karten',href:'#eigen/faellig',Icon:BookPlus,count:(state.own??[]).filter(c=>c.review&&c.review.due<=time).length},
     {label:'Satzbau',href:'#syntax/mix',Icon:Blocks,count:Object.values(state.syntax??{}).filter(m=>m.due<=time).length},
     {label:'Fehlersuche',href:'#grammatik/mix',Icon:ScanText,count:Object.values(state.grammatik??{}).filter(m=>m.due<=time).length},
     {label:'Sprechtraining',href:'#shadow/mix',Icon:Mic,count:Object.values(state.shadow??{}).filter(m=>m.due<=time).length},
@@ -73,6 +74,10 @@ export function Progress(){
       <p className="muted">{Object.values(state.grammatik).filter(m=>m.score===3).length} von {Object.keys(state.grammatik).length} geübten Aufgaben zuletzt auf Anhieb gelöst.</p>
       <GrammarLink/>
     </section>}
+    {!!state.own?.length&&<a href="#eigen" className="row panel">
+      <BookPlus/><span className="grow"><strong>Eigene Karten</strong>
+      <p className="muted">{state.own.filter(c=>c.review).length} von {state.own.length} geübt</p></span><ChevronRight/>
+    </a>}
     {state.reader&&<div className="panel rows"><ReaderLink/></div>}
     {state.dialogs&&<div className="panel rows"><h2>{Object.keys(state.dialogs).length} Rollen geübt</h2><DialogLink/></div>}
     <section className="panel stack"><h2>Geübte Aufgaben</h2>
@@ -98,7 +103,7 @@ export function Settings(){
   }
   async function importData(file:File){
     try{
-      if(file.size>3000000)throw Error()
+      if(file.size>16*1024*1024){notify('Die Sicherung ist größer als 16 MB. Dein Stand bleibt erhalten.');return}
       const data=decode(await file.text())
       if(confirm('Aktuellen Lernstand und Entwürfe durch diese Sicherung ersetzen?')){
         restore(data)
@@ -126,7 +131,7 @@ export function Settings(){
     <section className="panel stack">
       <h2>Deine Daten</h2>
       <p>Der Lernstand und deine Texte bleiben in diesem Browser. Die lokale App und GitHub Pages haben getrennte Speicher. Mit einer Sicherung kannst du deinen Stand übertragen.</p>
-      <p>Die Sicherung enthält Lernstände, angeheftete Übungen, Entwürfe, erste Fassungen, Notizen und Antworten im Hörstudio, SQL-Abfragen, YAML mit Kommentaren sowie Git-Übungsschritte und Teamnachrichten. Gesprächsverläufe, Korrekturheft und Audioaufnahmen sind ausgenommen.</p>
+      <p>Die Sicherung enthält Lernstände, eigene Karten mit Beispielen, angeheftete Übungen, Entwürfe, erste Fassungen, Notizen und Antworten im Hörstudio, SQL-Abfragen, YAML mit Kommentaren sowie Git-Übungsschritte und Teamnachrichten. Gesprächsverläufe, Korrekturheft und Audioaufnahmen sind ausgenommen.</p>
       <div className="row wrap">
         <button className="primary" onClick={backup}><Download/>Sicherung laden</button>
         <label className="secondary file"><Upload/>Sicherung einlesen<input type="file" accept=".json" onChange={e=>{

@@ -1,3 +1,5 @@
+import { validOwn } from './ownLogic'
+import type { OwnCard } from './ownTypes'
 import type { Lesson, Skill, Track } from './types'
 import { radioIds, radioLessons, noteLimit, replyLimit, type RadioLog } from './radioTypes'
 import { gitIds, gitLessons, gitLimits, type GitDraft } from './gitTypes'
@@ -16,6 +18,7 @@ export interface State {
   version: 1
   plan?:Plan
   pinnedTasks?:string[]
+  own?:OwnCard[]
   radio?:Record<string,RadioLog>
   reader?:Record<string,ReadingLog>
   dialogs?:Record<string,{day:string;confident:number}>
@@ -184,6 +187,7 @@ export function decode(text: string): State {
   if (s?.version !== 1 || ![3,5,8,12].includes(s.goal) || typeof s.name !== 'string' || s.name.length > 32 ||
     (s.plan!==undefined&&!validPlan(s.plan)) ||
     (s.pinnedTasks!==undefined&&!validPins(s.pinnedTasks)) ||
+    (s.own!==undefined&&!validOwn(s.own)) ||
     (s.radio!==undefined&&!mapOf(s.radio,validRadio,k=>Object.hasOwn(radioLessons,k))) ||
     (s.reader!==undefined&&!mapOf(s.reader,validArticle,k=>articleIds.includes(k))) ||
     (s.dialogs!==undefined&&!mapOf(s.dialogs,v=>{

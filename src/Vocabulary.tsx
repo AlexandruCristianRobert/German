@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowLeftRight, ArrowUpRight, Check, ChevronDown, Layers, PencilLine, Search } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, ArrowUpRight, BookPlus, Check, ChevronDown, ChevronRight, Layers, PencilLine, Search } from 'lucide-react'
 import { GermanKeys } from './GermanKeys'
 import { deck, findLesson, trackKeys, tracks, type Card } from './content'
 import { dueCards, localDay, normalize, record, schedule, type Rating, type State } from './learning'
@@ -223,6 +223,16 @@ export function Vocabulary({filter,scope}: {filter: string;scope?:string}) {
         <Layers size={19} aria-hidden="true"/>{batch.length ? numberOf(batch.length)+' üben' : 'Vorzeitig üben'}
       </button></div>}
     </div>
+    <a className="row vocab-own" href="#eigen">
+      <BookPlus/>
+      <span className="grow">
+        <strong>Eigene Karten</strong>
+        <small>{state.own?.length?
+          state.own.length+' gespeichert · '+state.own.filter(c=>c.review&&c.review.due<=now.getTime()).length+' fällig':
+          'Sammle Ausdrücke und übe sie im eigenen Beispielsatz.'}</small>
+      </span>
+      <ChevronRight/>
+    </a>
     <div className="panel vocab-box">
       <div className="vocab-tools">
         <label className="vocab-search">

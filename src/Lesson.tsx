@@ -1,3 +1,5 @@
+import { OwnCapture } from './OwnCapture'
+import { fromPassage } from './ownSource'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { GermanKeys } from './GermanKeys'
 import { dialogLessons } from './dialogIndex'
@@ -120,12 +122,15 @@ export function Exercise({lesson:l,skill,advance}:{lesson:Lesson;skill:Skill;adv
     <h2 className="row"><SkillIcon skill={skill}/>{skills[skill]}</h2>
     {skill==='reading'&&<>
       <p className="passage">{l.reading}</p><details><summary>Text anhören</summary><Player file={l.id+'-reading'}/></details>
+      <OwnCapture draft={fromPassage(l.track,'lesson/'+l.id,l.reading)} label="Karte erstellen aus dem Lesetext"/>
       <Glossary lesson={l}/><Choice quiz={l.read} answer={answer}/>
     </>}
     {skill==='listening'&&<>
       <p>Hör dir die Nachricht an und beantworte die Frage.</p>
       <Player file={l.id+'-listening'}/>
-      <details><summary>Transkript anzeigen</summary><p>{l.listening}</p></details>
+      <details><summary>Transkript anzeigen</summary><p>{l.listening}</p>
+        <OwnCapture draft={fromPassage(l.track,'hoeren/'+l.id,l.listening)} label="Karte erstellen aus dem Hörtext"/>
+      </details>
       {relatedRadio(l.id)&&<a className="text-button" href={'#radio/'+relatedRadio(l.id)}>Passendes Gespräch im Hörstudio</a>}
       <Choice quiz={l.listen} answer={answer}/>
       <a href={'#dictation/'+l.id} className="text-button">Diese Nachricht als Diktat üben</a>

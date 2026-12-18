@@ -6,19 +6,22 @@ import { findLesson, skills, steps, trackKeys } from './content'
 import type { Skill, Track } from './types'
 import { localTutor } from './ui'
 import { Home } from './Home'
-import { Checkup } from './Checkup'
-import { Dictation } from './Dictation'
+import { OwnHost } from './OwnCapture'
 import { Courses } from './Courses'
 import { LessonView } from './Lesson'
 import { Vocabulary } from './Vocabulary'
-import { Progress, Settings } from './Personal'
 import '@fontsource-variable/dm-sans'
 import './styles.css'
 
 const Tutor=import.meta.env.DEV?lazy(()=>import('./Tutor')):null
+const Checkup=lazy(()=>import('./Checkup').then(m=>({default:m.Checkup})))
+const Dictation=lazy(()=>import('./Dictation').then(m=>({default:m.Dictation})))
+const Progress=lazy(()=>import('./Personal').then(m=>({default:m.Progress})))
+const Settings=lazy(()=>import('./Personal').then(m=>({default:m.Settings})))
 const Grammar=lazy(()=>import('./Grammar'))
 const Syntax=lazy(()=>import('./Syntax'))
 const SqlLab=lazy(()=>import('./SqlLab'))
+const OwnCards=lazy(()=>import('./OwnCards'))
 const Radio=lazy(()=>import('./Radio'))
 const GitLab=lazy(()=>import('./GitLab'))
 const YamlLab=lazy(()=>import('./YamlLab'))
@@ -60,6 +63,7 @@ function Page({path}:{path:string}){
   if(section==='practice'&&Object.hasOwn(skills,id))return <Courses skill={id as Skill} track={track}/>
   if(section==='lesson'&&lesson)return <LessonView lesson={lesson} resume={steps(lesson).find(k=>k===option)}/>
   if(section==='drill'&&lesson&&steps(lesson).includes(option as Skill))return <LessonView lesson={lesson} only={option as Skill}/>
+  if(section==='eigen')return <Suspense fallback={<main>Deine Karten werden geladen …</main>}><OwnCards due={id==='faellig'}/></Suspense>
   if(section==='words')return <Vocabulary filter={id||''} scope={option}/>
   if(section==='progress')return <Progress/>
   if(section==='settings')return <Settings/>
@@ -68,14 +72,14 @@ function Page({path}:{path:string}){
 }
 const routeTitles:Record<string,string>={
   grammatik:'Fehlersuche',check:'B2-Kurzcheck',plan:'Tagesrunde',syntax:'Satzbau',workshop:'Code-Werkstatt',sql:'SQL-Labor',
-  radio:'Hörstudio',git:'Git-Labor',yaml:'YAML-Werkstatt',shadow:'Sprechtraining',dialog:'Dialogtraining',lesen:'Lesestudio',
+  eigen:'Eigene Karten',radio:'Hörstudio',git:'Git-Labor',yaml:'YAML-Werkstatt',shadow:'Sprechtraining',dialog:'Dialogtraining',lesen:'Lesestudio',
   pipelines:'Pipeline-Labor',dictation:'Diktat',settings:'Einstellungen',ueben:'Übungen finden',
 }
 const route=(hash:string)=>hash.slice(1)||'home'
 function App(){
   const [{path,visit},setRoute]=useState(()=>({path:route(location.hash),visit:0}))
   const section=path.split('/')[0]
-  const active=section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','grammatik','sql','yaml','git','shadow','dialog','lesen','radio','ueben'].includes(section)?'courses':section
+  const active=section==='eigen'?'words':section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','grammatik','sql','yaml','git','shadow','dialog','lesen','radio','ueben'].includes(section)?'courses':section
   useEffect(()=>{
     function navigate(event:HashChangeEvent){
       // Even a rapid round trip must unmount recordings and other temporary state.
@@ -106,7 +110,7 @@ function App(){
         </div>
       </div>
     </header>
-    <div id="content" tabIndex={-1}><Page key={visit} path={path}/></div>
+    <div id="content" tabIndex={-1}><OwnHost><Suspense fallback={<main>Ansicht wird geladen …</main>}><Page key={visit} path={path}/></Suspense></OwnHost></div>
   </>
 }
 createRoot(document.getElementById('root')!).render(<Provider><App/></Provider>)

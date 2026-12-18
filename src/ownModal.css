@@ -1,0 +1,18 @@
+body:has(.own-modal[open]){overflow:hidden}
+.own-modal{position:fixed;inset:0;max-height:92vh;max-height:92dvh;background:#fff;color:var(--ink);border:0;border-radius:22px;box-shadow:0 20px 70px #112c3940;padding:0;width:min(94vw,630px);max-width:94vw;overscroll-behavior:contain}
+.own-modal::backdrop{background:#102f40a1}
+.own-dialog-head{position:sticky;z-index:3;top:0;padding:14px 22px 10px 24px;background:white;border-bottom:1px solid var(--line)}
+.own-dialog-head h2:focus{outline:none}
+.own-dialog-body{padding:18px 24px 23px}
+.own-dialog-body>small{display:block;margin-top:16px}
+.own-dialog-body>p{margin-bottom:13px;font-size:.92rem}
+.own-dialog-body :is(input,textarea,button,summary,select,[tabindex]){scroll-margin-block:82px 24px}
+@media(max-width:520px){
+ .own-dialog-head{padding:8px 10px 8px 15px}
+ .own-dialog-head h2{font-size:1.28rem}
+ .own-dialog-body{padding:14px}
+ .own-modal{border-radius:16px}
+}
+@media(max-height:440px){
+ .own-dialog-head{position:static}
+}

@@ -95,7 +95,8 @@ function ReviewLinks(){
   const due=dueCards(state,now.getTime()).length
   const missed=Object.values(state.missed).filter(Boolean).length
   const practiced=Object.keys(state.recall??{}).filter(id=>state.focus==='mix'||id.startsWith(state.focus+'-')).length
-  const extra=[...Object.values(state.grammatik??{}),...Object.values(state.syntax??{}),...Object.values(state.shadow??{})].filter(r=>r.due<=now.getTime()).length
+  const personal=(state.own??[]).filter(c=>c.review&&c.review.due<=now.getTime()).length
+  const extra=personal+[...Object.values(state.grammatik??{}),...Object.values(state.syntax??{}),...Object.values(state.shadow??{})].filter(r=>r.due<=now.getTime()).length
   return <div className="panel recap">
     <a className="row" href={due?'#words/due':'#words'}><Layers/>Karteikarten <span>{due} fällig</span><ChevronRight/></a>
     <a className="row" href={'#words/context/'+state.focus}><PencilLine/>Wörter im Satz <span>{practiced} geübt</span><ChevronRight/></a>
