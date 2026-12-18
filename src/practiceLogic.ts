@@ -7,6 +7,7 @@ export const formats:Record<PracticeKind,string>={
   lesen:'Lesestudio',
   workshop:'Code-Werkstatt',
   yaml:'YAML-Werkstatt',
+  git:'Git-Labor',
   dialog:'Dialogtraining',
   syntax:'Satzbau',
   grammatik:'Fehlersuche',
@@ -19,6 +20,7 @@ export const formats:Record<PracticeKind,string>={
 }
 export const kinds=Object.keys(formats) as PracticeKind[]
 const hints:Record<PracticeKind,string>={
+  git:'version control Simulation staging',
   grammatik:'grammar error correction verbessern',
   lesen:'Kurzfassung reading',workshop:'programming debug reparieren',yaml:'bearbeiten',
   dialog:'hören Unterhaltung conversation',syntax:'Wortfolge grammar',writing:'writing',
@@ -116,6 +118,7 @@ export function practiceStatus(s:State,item:PracticeItem,now:number){
     case 'writing':
       return s.missed[id+'/writing']?'Noch einmal':s.done[id+'/writing']?'Geübt':s.drafts[id]?.trim()?'Entwurf':''
     case 'sql':
+    case 'git':
     case 'yaml': {
       const draft=s[item.kind]?.[id]
       return draft?.day?'Schon gelöst':draft?'Bearbeitet':''

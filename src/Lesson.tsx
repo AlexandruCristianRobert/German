@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { GermanKeys } from './GermanKeys'
 import { dialogLessons } from './dialogIndex'
+import { relatedGit } from './gitTypes'
 import { relatedSql } from './sqlLinks'
 import { ArrowRight, Check, ChevronLeft, CircleCheck, Info, MessagesSquare, RotateCcw } from 'lucide-react'
 import { deck, skills, steps, tracks } from './content'
@@ -134,6 +135,7 @@ export function Exercise({lesson:l,skill,advance}:{lesson:Lesson;skill:Skill;adv
     {skill==='lab'&&l.lab&&<>
       <pre tabIndex={0}><code>{l.lab.code}</code></pre>
       <Choice quiz={l.lab} answer={answer}/>
+      {relatedGit(l.id)&&<a className="text-button" href={'#git/'+relatedGit(l.id)}>Passende Git-Aufgabe lösen</a>}
       {relatedSql(l.id)&&<a className="text-button" href={'#sql/'+relatedSql(l.id)}>Passende SQL-Aufgabe lösen</a>}
       {l.source&&<a className="text-button" href={l.source} target="_blank" rel="noreferrer">In Microsoft Learn nachlesen</a>}
       {localTutor&&<a href={'#tutor/'+l.track+'/'+l.id} className="text-button"><MessagesSquare/>Mit KI diskutieren</a>}

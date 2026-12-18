@@ -50,7 +50,7 @@ test('pin search results, return from Heute and unpin with an accessible focus t
   await page.setViewportSize({width:320,height:780})
   await page.goto('./#ueben/azure')
   await expect(page.getByRole('combobox',{name:'Lernpfad'})).toHaveValue('azure')
-  await expect(page.getByRole('status')).toHaveText('112 Übungen')
+  await expect(page.getByRole('status')).toHaveText('115 Übungen')
   await button(page,'Mehr anzeigen').click()
   await expect(page.locator('.finder-open').nth(12)).toBeFocused()
   await expect(page.locator('.finder-item')).toHaveCount(24)

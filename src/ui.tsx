@@ -1,4 +1,4 @@
-import { BookOpen, Braces, Headphones, Languages, Mic, NotebookPen, SpellCheck, Bookmark, GitBranch, CodeXml, AudioLines, ChevronRight, Blocks, ScanText } from 'lucide-react'
+import { BookOpen, Braces, Headphones, Languages, Mic, NotebookPen, SpellCheck, Bookmark, GitBranch, GitFork, CodeXml, AudioLines, ChevronRight, Blocks, ScanText } from 'lucide-react'
 import type { Skill, Track } from './types'
 import { type Card, skills } from './content'
 import { useStudy } from './store'
@@ -44,6 +44,13 @@ export function DialogLink({track}:{track?:Track}){
   return <a className="activity-link row" href={'#dialog/'+(track??'mix')}>
     <span className="row tile azure"><Languages/></span>
     <div className="grow"><strong>Dialogtraining</strong><p className="muted">Hör zu, antworte frei und wechsle die Rolle.</p></div>
+    <ChevronRight/>
+  </a>
+}
+export function GitLink({track}:{track?:Track}){
+  return <a className="activity-link row" href={track==='azure'?'#git/ticket':track==='code'?'#git/versand':'#git'}>
+    <span className="row tile code"><GitFork/></span>
+    <div className="grow"><strong>Git-Labor</strong><p className="muted">Simuliere Git-Befehle und informiere dein Team.</p></div>
     <ChevronRight/>
   </a>
 }

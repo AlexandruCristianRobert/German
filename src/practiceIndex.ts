@@ -1,10 +1,12 @@
+import { gitTasks } from './content/git'
+import { gitLessons, type GitId } from './gitTypes'
 import { grammar, grammarNotes } from './content/grammar'
 import { grammarTopics } from './grammarIndex'
 import { lessons } from './content'
 import type { Lesson, Track } from './types'
 
 export type PracticeKind = 'lesen' | 'dialog' | 'shadow' | 'syntax' | 'grammatik' | 'dictation' | 'context' | 'writing'
-  | 'sql' | 'yaml' | 'workshop' | 'pipelines'
+  | 'sql' | 'yaml' | 'git' | 'workshop' | 'pipelines'
 
 export type PracticeItem = {
   id: string
@@ -26,9 +28,18 @@ const activityTerms: Record<PracticeKind, string> = {
   context: 'Wörter im Satz Wortschatz Kontext Vokabeln Lückentext Ausdrücke Redemittel',
   writing: 'Schreiben Schreibaufgabe Textproduktion schriftlicher Ausdruck',
   sql: 'SQL Labor SQLite Datenbank Abfrage SELECT',
+  git: 'Git Labor Branch Versionskontrolle Commit Verlauf Teamnachricht deutsch',
   yaml: 'YAML Werkstatt Azure Pipelines CI/CD Konfiguration Testfälle',
   workshop: 'Code Werkstatt Programmieren Tests Code Review',
   pipelines: 'Pipeline Labor Azure Pipelines CI/CD Simulation Testfälle',
+}
+const gitTerms:Record<GitId,string>={
+  versand:'add restore staged Staging Index Arbeitskopie Versand',
+  ticket:'switch add commit Ticket Frist Test',
+  schnell:'merge ff-only review Freigabe Bahn',
+  vereinen:'merge Konflikt Abbruch Import',
+  ruecknahme:'revert Rollback Korrektur Buchung',
+  hotfix:'cherry-pick Update Fehler Verbindung',
 }
 const trackTerms: Record<Track, string> = {
   alltag: 'Alltag',
@@ -483,6 +494,8 @@ export const practiceIndex: PracticeItem[] = [
     'Teste die Veröffentlichung von Ergebnissen bei Fehlern.', 'Berichte PublishTestResults Testberichte Tests Veröffentlichung Fehler Build YAML'),
 
   ...lessons.flatMap(practiceFor),
+  ...gitTasks.map(g=>item('git',g.id,gitLessons[g.id].startsWith('azure-')?'azure':'code',g.title,
+    g.skill+' und dem Team auf Deutsch berichten.',gitTerms[g.id])),
   ...grammar.map(g=>item('grammatik',g.id,g.track,g.title,
     grammarTopics[g.topic]+' · Finde den Fehler und wende die Regel selbst an.',grammarNotes[g.topic].terms)),
 ]

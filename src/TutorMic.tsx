@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { Mic, Square, Undo2, X } from 'lucide-react'
 import { LocalSpeech, type SpeechState } from './localSpeech'
 import { stopTutorVoice } from './TutorVoice'
@@ -32,6 +32,7 @@ export function TutorMic({text,change,lock,editor}:MicProps){
   const session=useRef<LocalSpeech|null>(null)
   const online=useRef<SpeechRecognition|null>(null)
   const draft=useRef('')
+  const restoreFocus=useRef<'editor'|'start'|null>(null)
   const startButton=useRef<HTMLButtonElement>(null)
   const cancelButton=useRef<HTMLButtonElement>(null)
   const convertButton=useRef<HTMLButtonElement>(null)
@@ -57,7 +58,7 @@ export function TutorMic({text,change,lock,editor}:MicProps){
     const before=draft.current
     draft.current=''
     if(!next.transcript){
-      requestAnimationFrame(()=>startButton.current?.focus({preventScroll:true}))
+      restoreFocus.current='start'
       return
     }
     const after=before+(before&&!/\s$/.test(before)?' ':'')+next.transcript.trim()
@@ -65,14 +66,26 @@ export function TutorMic({text,change,lock,editor}:MicProps){
       extra(next.transcript)
       return
     }
+    restoreFocus.current='editor'
     mark({before,after})
     change(after)
-    requestAnimationFrame(()=>{
+  },[change,lock])
+
+  // Wait for React to re-enable the composer. The next animation frame
+  // can run before the asynchronous transcript update reaches the DOM.
+  useLayoutEffect(()=>{
+    if(state.phase!=='idle')return
+    const target=restoreFocus.current
+    restoreFocus.current=null
+    if(document.hidden)return
+    if(target==='start')startButton.current?.focus({preventScroll:true})
+    if(target==='editor'){
       const field=editor.current
-      field?.focus()
-      field?.setSelectionRange(after.length,after.length)
-    })
-  },[change,editor,lock])
+      if(!field)return
+      field.focus()
+      field.setSelectionRange(field.value.length,field.value.length)
+    }
+  },[state,editor])
 
   useEffect(()=>{
     const mic=__LOCAL_SPEECH__?new LocalSpeech(notify):null
@@ -144,17 +157,17 @@ export function TutorMic({text,change,lock,editor}:MicProps){
   if(!__LOCAL_SPEECH__&&!recognition)return null
   const prompt=__LOCAL_SPEECH__?'Bis zu 45 Sek. · Whisper wandelt Sprache auf diesem PC in Text um.':
     'Beim Browser-Diktat kann dein Browser Sprache online verarbeiten.'
-  return <div className="mic-input stack">
+  return <div className="mic-input stack" onKeyDown={event=>{
+    if(event.key==='Enter'&&event.repeat&&event.target instanceof HTMLButtonElement)event.preventDefault()
+  }}>
     <div className="row wrap">
       {!active?<button className="secondary" type="button" aria-describedby="mic-privacy" ref={startButton} disabled={!!overflow} onClick={start}>
         <Mic/>{__LOCAL_SPEECH__?'Lokal diktieren':'Browser-Diktat'}
       </button>:<>
-        {recording&&__LOCAL_SPEECH__&&<button className="primary" type="button" ref={convertButton} onClick={()=>session.current?.stop()} onKeyDown={event=>{
-          if(event.key==='Enter'&&event.repeat)event.preventDefault()
-        }}>
+        {recording&&__LOCAL_SPEECH__&&<button className="primary" type="button" ref={convertButton} onClick={()=>session.current?.stop()}>
           <Square/>In Text umwandeln
         </button>}
-        <button className="text-button" type="button" onKeyDown={event=>{if(event.key==='Enter'&&event.repeat)event.preventDefault()}}
+        <button className="text-button" type="button"
           ref={cancelButton} onClick={cancel}><X/>Diktat abbrechen</button>
       </>}
       {!active&&<small id="mic-privacy">{prompt}</small>}

@@ -1,4 +1,5 @@
 import type { Lesson, Skill, Track } from './types'
+import { gitIds, gitLessons, gitLimits, type GitDraft } from './gitTypes'
 import { grammarIndex, grammarInfo } from './grammarIndex'
 import { dialogLessons } from './dialogIndex'
 import { articleIds, summaryLimit, type ReadingLog } from './readerTypes'
@@ -33,6 +34,7 @@ export interface State {
   shadow?: Record<string, SentenceReview>
   sql?: Record<string, {query:string;day?:string}>
   yaml?:Record<string,YamlDraft>
+  git?:Record<string,GitDraft>
   bookmarks: Record<string, boolean>
 }
 export const initial = (): State => ({
@@ -117,6 +119,14 @@ function validArticle(value:unknown){
     (entry.writingDay===undefined||entry.readDay!==undefined&&validDay(entry.writingDay))&&
     Object.keys(entry).every(k=>['draft','pinned','responses','best','readDay','writingDay'].includes(k))
 }
+function validGit(value:unknown){
+  const v=value as GitDraft
+  return !!v&&Array.isArray(v.commands)&&v.commands.length<=gitLimits.steps&&
+    v.commands.every(c=>typeof c==='string'&&c.length<=gitLimits.command&&/^git[ \t]+\S/.test(c)&&!/[\r\n\0]/.test(c))&&
+    typeof v.note==='string'&&v.note.length<=gitLimits.note&&
+    (v.gap===undefined||typeof v.gap==='string'&&v.gap.length<=100)&&
+    (v.day===undefined||validDay(v.day))&&Object.keys(v).every(k=>['day','commands','gap','note'].includes(k))
+}
 function validYaml(value:unknown){
   const v=value as YamlDraft
   return !!v&&typeof v.source==='string'&&v.source.length<=yamlLimit&&
@@ -134,6 +144,7 @@ const practiceIds=new Set([
   ...dialogLessons.map(id=>'dialog:'+id),
   ...Object.keys(sqlLessons).map(id=>'sql:'+id),
   ...yamlIds.map(id=>'yaml:'+id),
+  ...gitIds.map(id=>'git:'+id),
   ...['code-01','code-03','code-07','code-08','code-09'].map(id=>'workshop:'+id),
   ...['branches','paths','jobs','reports'].map(id=>'pipelines:'+id),
 ])
@@ -182,6 +193,7 @@ export function decode(text: string): State {
       return !!item&&validDay(item.day)&&isBool(item.independent)
     },isCard)) ||
     (s.sql!==undefined && !mapOf(s.sql,validSql,k=>Object.hasOwn(sqlLessons,k))) ||
+    (s.git!==undefined&&!mapOf(s.git,validGit,k=>Object.hasOwn(gitLessons,k))) ||
     (s.yaml!==undefined&&!mapOf(s.yaml,validYaml,k=>yamlIds.includes(k))) ||
     !mapOf(s.reviews,validReview,isCard)) throw new Error('Ungültige Sicherung')
   // Match textarea offsets for transferred Windows drafts.

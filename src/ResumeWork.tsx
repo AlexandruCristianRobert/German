@@ -1,5 +1,6 @@
-import { BookOpen, Braces, ChevronRight, CodeXml, NotebookPen, type LucideIcon } from 'lucide-react'
+import { BookOpen, Braces, ChevronRight, CodeXml, GitFork, NotebookPen, type LucideIcon } from 'lucide-react'
 import { lessons } from './content'
+import { gitTasks } from './content/git'
 import { articles } from './content/reader'
 import { sqlExercises } from './content/sql'
 import { yamlTasks } from './content/yaml'
@@ -78,13 +79,20 @@ export default function ResumeWork(){
     if(!entry||(!entry.day&&!entry.comment?.trim()&&(!entry.source.trim()||entry.source===item.starter)))return []
     return [{title:item.title,href:'#yaml/'+item.id,status:labStatus(entry.day),completed:!!entry.day}]
   })
-  if(!writing.length&&!reading.length&&!sql.length&&!yaml.length)return null
+  const git=gitTasks.flatMap(item=>{
+    const draft=state.git?.[item.id]
+    if(!draft||(!draft.day&&!draft.commands.length&&!draft.note.trim()))return []
+    const status=draft.day?labStatus(draft.day):draft.gap?'Teamnachricht bearbeiten':'Simulation fortsetzen'
+    return [{title:item.title,href:'#git/'+item.id,status,completed:!!draft.day}]
+  })
+  if(!writing.length&&!reading.length&&!sql.length&&!yaml.length&&!git.length)return null
   return <section className="panel stack resume-work" aria-labelledby="resume-heading">
     <h2 id="resume-heading">Weiterarbeiten</h2>
     <div className="resume-groups">
       <Group title="Deine Texte" Icon={NotebookPen} items={writing}/>
       <Group title="Lesestudio" Icon={BookOpen} items={reading}/>
       <Group title="SQL-Labor" Icon={Braces} items={sql}/>
+      <Group title="Git-Labor" Icon={GitFork} items={git}/>
       <Group title="YAML-Werkstatt" Icon={CodeXml} items={yaml}/>
     </div>
   </section>

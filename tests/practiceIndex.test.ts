@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { deck, findLesson, lessons, trackKeys } from '../src/content'
+import { gitTasks } from '../src/content/git'
 import { grammar } from '../src/content/grammar'
 import { dialogs } from '../src/content/dialogs'
 import { articles } from '../src/content/reader'
@@ -36,7 +37,7 @@ function verify(kind: PracticeKind, target: string, track: Track, title?: string
 
 test('every activity has a unique direct link, a short label and normalized searchable text', () => {
   const counts: Record<PracticeKind, number> = {
-    grammatik:grammar.length, lesen: articles.length, dialog: dialogs.length, shadow: Object.keys(shadow).length,
+    git:gitTasks.length,grammatik:grammar.length, lesen: articles.length, dialog: dialogs.length, shadow: Object.keys(shadow).length,
     syntax: puzzles.length, dictation: lessons.length, writing: lessons.length, context: lessons.length,
     sql: sqlExercises.length, yaml: yamlTasks.length, workshop: workshop.length, pipelines: pipelines.length,
   }

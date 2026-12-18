@@ -1,0 +1,79 @@
+.gitv{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:20px;min-width:0;
+  container:git-view / inline-size;
+}
+.gitv code{font:500 .9rem/1.45 Consolas,"Liberation Mono",monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+.gitv .gitv-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.gitv-header,.gitv-inspector-head{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.gitv-header{margin-bottom:5px}
+.gitv-head,.gitv-ref,.gitv-merge-label,.gitv-state{display:inline-flex;align-items:center;gap:5px;border-radius:7px;max-width:100%}
+.gitv-head{padding:7px 10px;min-height:36px;font-size:.81rem;font-weight:750;color:var(--green);background:var(--mint)}
+.gitv-head code{font-weight:700}
+.gitv-history{position:relative;margin:12px 0 0;padding:0;list-style:none;overflow:auto;max-height:18rem;border:1px solid var(--line);border-radius:14px 14px 0 0}
+.gitv-row{display:flex;width:100%;align-items:stretch;gap:9px;min-height:52px;padding:0 10px;text-align:left}
+.gitv-row[aria-pressed=true]{background:#e8f6f0}
+.gitv-row:focus-visible{outline-offset:-3px}
+.gitv-rails{position:relative;flex:none;max-width:32%}
+.gitv-rails svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gitv-rails path{stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.gitv-tone-0{color:var(--green)}
+.gitv-tone-1{color:#8253bd}
+.gitv-tone-2{color:#ba580e}
+.gitv-tone-3{color:#2371b3}
+.gitv-node{position:absolute;top:50%;width:11px;height:11px;border:3px solid currentColor;border-radius:50%;background:white;transform:translate(-50%,-50%)}
+.gitv-merge{transform:translate(-50%,-50%) rotate(45deg);border-radius:3px}
+.gitv-row[aria-pressed=true] .gitv-node{background:currentColor;box-shadow:0 0 0 3px #fff,0 0 0 4px currentColor}
+.gitv-label{flex:1;align-self:center;min-width:0;padding:8px 0}
+.gitv-tags{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px}
+.gitv .gitv-tags>code,.gitv .gitv-inspector-head code{color:var(--green);font-weight:700}
+.gitv-ref{background:#eae7f8;color:#5e4093;padding:1px 5px}
+.gitv .gitv-ref code{font-size:.8rem;font-weight:600}
+.gitv-current{background:var(--green);color:white}
+.gitv-message{display:block;font-size:.925rem;line-height:1.35;margin-top:3px}
+.gitv-row[aria-pressed=false] .gitv-message{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gitv-arrow{align-self:center;color:var(--muted)}
+.gitv-row[aria-pressed=true] .gitv-arrow{color:var(--green);transform:rotate(90deg)}
+.gitv-inspector{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;background:#f4f7f8;padding:12px 14px;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px}
+.gitv-inspector h3{font-size:1rem}
+.gitv-merge-label{font-size:.88rem;color:#5e4093;font-weight:650}
+.gitv-compare,.gitv-values,.gitv-diff{display:flex;gap:5px 8px;align-items:center;flex-wrap:wrap}
+.gitv-compare button{border:1px solid #becdce;border-radius:8px;min-height:36px;max-width:100%;background:white;padding:4px 9px}
+.gitv-compare button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.gitv-diff{padding-block:3px}
+.gitv-diff+.gitv-diff{border-top:1px solid var(--line)}
+.gitv .gitv-name{font-weight:700}
+.gitv-values{gap:4px}
+.gitv-values del,.gitv-values ins{padding:2px 6px;border-radius:5px;max-width:100%}
+.gitv-values del{background:#ffeae4;color:#8f3925;text-decoration-thickness:1px}
+.gitv-values ins,.gitv-ready{background:var(--mint);color:var(--green);text-decoration:none}
+.gitv-pending{background:#fff1ca;color:#774710}
+.gitv-files .gitv-header{margin-bottom:10px}
+.gitv-files details{padding:0}
+.gitv-files details[open] summary{margin:0}
+.gitv-files summary{display:grid;grid-template-columns:17px minmax(0,1fr) auto 16px;align-items:center;gap:8px;padding:10px 0;min-height:46px;color:var(--ink)}
+.gitv-files summary::-webkit-details-marker{display:none}
+.gitv-files summary>svg{color:var(--green)}
+.gitv-files summary>code{font-weight:700}
+.gitv-files details[open] summary>svg:last-child{transform:rotate(180deg)}
+.gitv-state{font-size:.8rem;font-weight:650;padding:3px 7px}
+.gitv-state:not(.gitv-pending,.gitv-ready){background:#eff3f5;color:var(--muted)}
+.gitv-files dl{margin:0;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.gitv-files dl>div{display:grid;grid-template-columns:minmax(0,6.6rem) minmax(0,1fr);gap:8px;align-items:baseline;padding:7px 10px}
+.gitv-files dl>div+div{border-top:1px solid var(--line)}
+.gitv-files dt{font-size:.875rem;font-weight:650}
+.gitv-files dd{margin:0;min-width:0}
+.gitv-files p{font-size:.885rem;color:var(--muted);margin:7px 0 12px}
+.gitv-files details:last-child p{margin-bottom:0}
+@media(hover:hover){
+  .gitv-row[aria-pressed=false]:hover,.gitv-compare button[aria-pressed=false]:hover{background:#f2f6f6}
+  .gitv-head:hover{box-shadow:inset 0 0 0 1px var(--green)}
+}
+@container git-view (max-width:345px){
+  .gitv-row{padding-inline:7px;gap:6px}
+  .gitv-tags{gap:4px}
+  .gitv-inspector{padding:10px}
+  .gitv-files summary{grid-template-columns:17px minmax(0,1fr) 16px;gap:3px 7px}
+  .gitv-files .gitv-state{grid-row:2;grid-column:2;justify-self:start}
+  .gitv-files dl>div{grid-template-columns:minmax(0,5.75rem) minmax(0,1fr);padding:6px 8px}
+  .gitv-files dt{font-size:.82rem}
+}

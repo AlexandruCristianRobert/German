@@ -19,6 +19,7 @@ const Tutor=import.meta.env.DEV?lazy(()=>import('./Tutor')):null
 const Grammar=lazy(()=>import('./Grammar'))
 const Syntax=lazy(()=>import('./Syntax'))
 const SqlLab=lazy(()=>import('./SqlLab'))
+const GitLab=lazy(()=>import('./GitLab'))
 const YamlLab=lazy(()=>import('./YamlLab'))
 const Shadow=lazy(()=>import('./Shadow'))
 const Dialogs=lazy(()=>import('./Dialogs'))
@@ -46,6 +47,7 @@ function Page({path}:{path:string}){
   if(section==='ueben')return <Suspense fallback={<main>Übungen werden geladen …</main>}><Finder start={id}/></Suspense>
   if(section==='workshop')return <Suspense fallback={<main>Code-Werkstatt wird geladen …</main>}><Workshop exercise={id}/></Suspense>
   if(section==='sql')return <Suspense fallback={<main>SQL-Labor wird geladen …</main>}><SqlLab exercise={id}/></Suspense>
+  if(section==='git')return <Suspense fallback={<main>Git-Labor wird geladen …</main>}><GitLab exercise={id}/></Suspense>
   if(section==='yaml')return <Suspense fallback={<main>YAML-Werkstatt wird geladen …</main>}><YamlLab exercise={id}/></Suspense>
   if(section==='shadow')return <Suspense fallback={<main>Sprechtraining wird geladen …</main>}><Shadow start={id} topic={option}/></Suspense>
   if(section==='dialog')return <Suspense fallback={<main>Dialoge werden geladen …</main>}><Dialogs start={id} side={option}/></Suspense>
@@ -64,14 +66,14 @@ function Page({path}:{path:string}){
 }
 const routeTitles:Record<string,string>={
   grammatik:'Fehlersuche',check:'B2-Kurzcheck',plan:'Tagesrunde',syntax:'Satzbau',workshop:'Code-Werkstatt',sql:'SQL-Labor',
-  yaml:'YAML-Werkstatt',shadow:'Sprechtraining',dialog:'Dialogtraining',lesen:'Lesestudio',
+  git:'Git-Labor',yaml:'YAML-Werkstatt',shadow:'Sprechtraining',dialog:'Dialogtraining',lesen:'Lesestudio',
   pipelines:'Pipeline-Labor',dictation:'Diktat',settings:'Einstellungen',ueben:'Übungen finden',
 }
 const route=(hash:string)=>hash.slice(1)||'home'
 function App(){
   const [{path,visit},setRoute]=useState(()=>({path:route(location.hash),visit:0}))
   const section=path.split('/')[0]
-  const active=section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','grammatik','sql','yaml','shadow','dialog','lesen','ueben'].includes(section)?'courses':section
+  const active=section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','grammatik','sql','yaml','git','shadow','dialog','lesen','ueben'].includes(section)?'courses':section
   useEffect(()=>{
     function navigate(event:HashChangeEvent){
       // Even a rapid round trip must unmount recordings and other temporary state.

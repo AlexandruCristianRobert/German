@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUp, BookMarked, Bookmark, MessagesSquare, Square, Trash2 } from 'lucide-react'
 import { Notebook, useNotes, sameNote, type Note } from './Notebook'
 import { findLesson, lessons, tracks, trackKeys } from './content'
+import { gitTasks } from './content/git'
+import { gitLessons } from './gitTypes'
+import { gitPrompt } from './gitPractice'
 import { sqlExercises } from './content/sql'
 import { yamlTasks } from './content/yaml'
 import { ReadReply, stopTutorVoice } from './TutorVoice'
@@ -45,6 +48,8 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
   const topic=findLesson(lesson||'')
   const type:Mode=mode && Object.hasOwn(modes,mode)?mode as Mode:'conversation'
   const task=type==='code'?sqlExercises.find(x=>x.id===contextId&&x.lesson===topic?.id):undefined
+  const git=type==='code'?gitTasks.find(t=>'git-'+t.id===contextId&&gitLessons[t.id]===topic?.id):undefined
+  const gitNote=git?state.git?.[git.id]?.note??'':''
   const yaml=type==='azure'?yamlTasks.find(x=>x.id===contextId&&x.lesson===topic?.id):undefined
   const draft=yaml?state.yaml?.[yaml.id]:undefined
   const yamlQuestion=yaml?[
@@ -56,7 +61,7 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
   const grammar=lesson==='grammatik'&&type==='conversation'?findGrammar(contextId):undefined
   const article=lesson==='lesen'&&(type==='conversation'||type==='writing')?articles.find(a=>a.id===contextId):undefined
   const summary=type==='writing'&&article?state.reader?.[article.id]?.draft:undefined
-  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(grammar?'.grammatik.'+grammar.id:article?'.reader.'+article.id:task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
+  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(git?'.git.'+git.id:grammar?'.grammatik.'+grammar.id:article?'.reader.'+article.id:task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
   const sqlQuestion=task?['Ich übe SQL auf Deutsch. Stelle mir zuerst eine Rückfrage zu meiner Abfrage. Bitte gib mir einen Hinweis, ohne die Lösung vorwegzunehmen.',task.goal,task.schema,state.sql?.[task.id]?.query??task.starter].join('\n\n'):undefined
   const [history,save]=useState<Turn[]>(()=>saved(id))
   const [nextIndex,increment]=useState(history.length)
@@ -72,6 +77,15 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
   const controller=useRef<AbortController|null>(null)
   const editor=useRef<HTMLTextAreaElement>(null)
   const log=useRef<HTMLDivElement>(null)
+  const cancelButton=useRef<HTMLButtonElement>(null)
+  const waitingForReply=useRef(false)
+  useLayoutEffect(()=>{
+    if(document.activeElement===document.body&&!document.hidden){
+      if(pending)cancelButton.current?.focus({preventScroll:true})
+      else if(waitingForReply.current)editor.current?.focus({preventScroll:true})
+    }
+    waitingForReply.current=!!pending
+  },[pending])
   useEffect(()=>{
     function stop(){stopTutorVoice();speak(undefined)}
     function onVisibility(){if(document.hidden)stop()}
@@ -143,9 +157,6 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
         'Keine Antwort von Codex. Prüfe deine Internetverbindung, „codex login status“ und dein Nutzungslimit. Deine Nachricht steht unten bereit.')
     }finally{
       wait('')
-      requestAnimationFrame(()=>{
-        if(document.activeElement===document.body&&!document.hidden)editor.current?.focus({preventScroll:true})
-      })
     }
   }
   return <main className="narrow stack chat">
@@ -186,7 +197,10 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
         </div>)}
         {pending&&<><div className="bubble user" role="group" aria-label="Du">{pending}</div><div className="muted">Codex antwortet …</div></>}
       </div>
-      {grammar&&!pending?<div className="row wrap">
+      {git&&!pending?<div className="row wrap">
+        <button className="secondary" disabled={busy} onClick={()=>insert(gitPrompt(git,gitNote))}>Git-Frage einsetzen</button>
+        <small>Auftrag{gitNote.trim()?' und deine Teamnachricht':''}. Entferne private Daten vor dem Senden.</small>
+      </div>:grammar&&!pending?<div className="row wrap">
         <button className="secondary" disabled={busy} onClick={()=>insert(tutorExercise(grammar))}>Grammatikfrage einsetzen</button>
         <small>„{grammar.title}“ · Prüfe die beiden Beispielsätze vor dem Senden.</small>
       </div>:article&&!pending?<div className="row wrap">
@@ -205,13 +219,16 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
         {topic && <button className="secondary" disabled={busy} onClick={()=>insert(writingDraft??(type==='writing'?topic.writing.task:topic.speaking.task+' Bitte spiele mein Gegenüber.'))}>{writingDraft?'Entwurf einsetzen':'Aufgabe einsetzen'}</button>}
       </div>}
       {error && <p role="alert" className="warning">{error}</p>}
-      <form className="stack tutor-composer" onSubmit={e=>{e.preventDefault();submit(text)}}>
+      <form className="stack tutor-composer"
+        onKeyDown={e=>{if(e.key==='Enter'&&e.repeat&&e.target instanceof HTMLButtonElement)e.preventDefault()}}
+        onSubmit={e=>{e.preventDefault();submit(text)}}>
         <div className="row chat-input">
           <textarea enterKeyHint="send" aria-describedby="chat-key-hint" maxLength={8000} placeholder="Schreib auf Deutsch …" aria-label="Deine Nachricht" rows={3}
             disabled={busy} value={text} ref={editor} onChange={e=>change(e.target.value)}
             onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();if(!e.repeat)submit(text)}}}/>
-          {pending?<button className="secondary" type="button" onClick={()=>controller.current?.abort()} aria-label="Antwort abbrechen"><Square/></button>:
-            <button className="primary" type="submit" disabled={busy||!text.trim()} aria-label="Senden"><ArrowUp/></button>}
+          {/* Separate nodes keep a cancel click from activating the restored submit button. */}
+          {pending?<button key="cancel" ref={cancelButton} className="secondary" type="button" onClick={e=>{e.preventDefault();controller.current?.abort()}} aria-label="Antwort abbrechen"><Square/></button>:
+            <button key="send" className="primary" type="submit" disabled={busy||!text.trim()} aria-label="Senden"><ArrowUp/></button>}
         </div>
         <small id="chat-key-hint">Eingabe sendet an OpenAI. Umschalt + Eingabe fügt einen Zeilenumbruch ein.</small>
       </form>
@@ -236,7 +253,8 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
         <button disabled={busy} className="text-button" onClick={()=>showBook(true)}><BookMarked/>Korrekturheft ({notes.length})</button>
       </div>
     </div>}
-    {grammar?<a className="text-button" href={from==='plan'?'#plan':'#grammatik/'+(trackKeys.find(k=>k===from)??'mix')}>
+    {git?<a className="text-button" href={'#git/'+git.id}>Zurück ins Git-Labor</a>:
+      grammar?<a className="text-button" href={from==='plan'?'#plan':'#grammatik/'+(trackKeys.find(k=>k===from)??'mix')}>
       {from==='plan'?'Zurück zur Tagesrunde':'Zurück zur Fehlersuche'}
     </a>:
       article?<a className="text-button" href={'#lesen/'+article.id}>Zurück zum Lesestudio</a>:
