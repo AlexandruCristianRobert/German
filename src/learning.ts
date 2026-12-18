@@ -40,6 +40,7 @@ export interface State {
   drafts: Record<string, string>
   writingOriginals?: Record<string, string>
   reviews: Record<string, Memory>
+  flashDays?:Record<string,string>
   recall?: Record<string, {day:string;independent:boolean}>
   grammatik?: Record<string, SentenceReview & {score:number}>
   syntax?: Record<string, SentenceReview>
@@ -85,7 +86,9 @@ export function assess(s: State, l: Lesson, skill: Skill, success: boolean, now 
     'drill',id,success,localDay(now))
 }
 export function nextReview(previous:Memory|undefined, rating: Rating, now: number):Memory {
-  if (rating !== 'again' && previous && previous.due > now) return previous
+  // An early lapse can bring a longer interval forward. Practising within
+  // the resulting ten-minute wait must never push that deadline back.
+  if (previous && previous.due > now && (previous.level === 0 || rating !== 'again')) return previous
   const level = rating === 'again' ? 0 : Math.min(7, (previous?.level ?? 0) + (rating === 'easy' ? 2 : 1))
   const due = now + (level ? [0,1,3,7,14,30,60,120][level] * 86400000 : 600000)
   return {level,due}
@@ -110,7 +113,7 @@ export function creditSql(s:State,id:string,query:string,now=new Date()):State{
   if(s.sql?.[id]?.day===day||s.sql?.[id]?.query!==query)return s
   return {...record(s,now),sql:{...s.sql,[id]:{query,day}}}
 }
-const validDay = (k: string) => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && localDay(new Date(k+'T12:00:00')) === k
+const validDay = (k: unknown) => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && localDay(new Date(k+'T12:00:00')) === k
 function validReview(v: unknown) {
   const m = v as Memory
   return !!m && Number.isInteger(m.level) && m.level >= 0 && m.level <= 7 &&
@@ -205,9 +208,9 @@ export function decode(text: string): State {
   if (s?.version !== 1 || ![3,5,8,12].includes(s.goal) || typeof s.name !== 'string' || s.name.length > 32 ||
     (s.course!==undefined&&!validPosition(s.course)) ||
     (s.courseSentences!==undefined&&!mapOf(s.courseSentences,v=>typeof v==='string'&&v.length<=sentenceLimit,isChapter)) ||
-    (s.plan!==undefined&&!validPlan(s.plan)) ||
-    (s.pinnedTasks!==undefined&&!validPins(s.pinnedTasks)) ||
     (s.own!==undefined&&!validOwn(s.own)) ||
+    (s.plan!==undefined&&!validPlan(s.plan,s.own)) ||
+    (s.pinnedTasks!==undefined&&!validPins(s.pinnedTasks)) ||
     (s.talks!==undefined&&!mapOf(s.talks,v=>validTalkLog(v,validDay),k=>talkIds.includes(k))) ||
     (s.radio!==undefined&&!mapOf(s.radio,validRadio,k=>Object.hasOwn(radioLessons,k))) ||
     (s.reader!==undefined&&!mapOf(s.reader,validArticle,k=>articleIds.includes(k))) ||
@@ -238,6 +241,7 @@ export function decode(text: string): State {
     (s.javascript!==undefined&&!mapOf(s.javascript,validJs,k=>Object.hasOwn(jsLessons,k))) ||
     (s.git!==undefined&&!mapOf(s.git,validGit,k=>Object.hasOwn(gitLessons,k))) ||
     (s.yaml!==undefined&&!mapOf(s.yaml,validYaml,k=>yamlIds.includes(k))) ||
+    (s.flashDays!==undefined&&!mapOf(s.flashDays,validDay,isCard)) ||
     !mapOf(s.reviews,validReview,isCard)) throw new Error('Ungültige Sicherung')
   // Match textarea offsets for transferred Windows drafts.
   for(const entry of Object.values<JsDraft>(s.javascript??{})){

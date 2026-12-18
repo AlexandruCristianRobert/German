@@ -1,0 +1,43 @@
+.review-planner .text-button{min-height:44px}
+.review-planner select{width:auto}
+.review-planner h1{font-size:clamp(1.5rem,5vw,2.1rem)}
+.review-planner h2>svg{color:var(--green)}
+.review-now.panel{background:var(--mint);border-color:#cddfda;gap:18px}
+.review-now .grow{min-width:min(270px,100%)}
+.review-now p{margin-top:7px;text-wrap:balance}
+.review-week{gap:14px}
+.review-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.review-days button{display:grid;gap:8px;align-items:end;justify-items:center;min-height:144px;border-radius:12px;padding:12px 0;background:#f3f6f7;color:#314958;font-variant-numeric:tabular-nums}
+.review-days button[aria-pressed=true]{color:white;background:var(--green)}
+.review-days button span:not([hidden]){width:26%;height:72px;display:grid;align-items:end}
+.review-days button i{border-radius:8px;background:#67b8a4;display:block}
+.review-days button[aria-pressed=true] i{background:var(--gold)}
+.review-days button b{font-size:.875rem}
+.review-planner .review-list{padding:0;list-style:none;margin:0}
+.review-list li{border-top:1px solid var(--line)}
+.review-list button,.review-list li.row{width:100%;padding:14px 0;text-align:left;gap:13px}
+.review-list strong,.review-list small{display:block}
+.review-list svg{color:var(--green)}
+.review-list .review-time{font-size:.91rem;white-space:nowrap;color:var(--green);font-weight:650}
+.review-planner details p{margin-top:10px}
+.review-planner .review-list li:last-child button{padding-bottom:0}
+@media(hover:hover){
+  .review-days button:hover{box-shadow:inset 0 0 0 2px var(--green)}
+  .review-list button:hover strong{text-decoration:underline;text-underline-offset:3px;color:var(--green)}
+}
+@media(max-width:600px){
+  .review-planner select,.review-planner :is(.primary,.secondary){width:100%}
+  .review-planner .review-week,.review-planner .review-now{padding:17px}
+  .review-days{gap:4px}
+  .review-days button{min-height:120px;padding:10px 0;font-size:.92rem;gap:4px;border-radius:8px}
+  .review-days button span:not([hidden]){height:60px}
+  .review-days button b{font-size:.77rem}
+  .review-planner h2{font-size:1.26rem}
+  .review-list button{gap:8px}
+  .review-list button small{font-size:.8rem}
+}
+@media(max-width:380px){
+  .review-planner .review-week{padding:14px 12px}
+  .review-days button b{font-size:.71rem}
+  .review-days{gap:3px;grid-template-columns:1.23fr repeat(6,minmax(0,1fr))}
+}

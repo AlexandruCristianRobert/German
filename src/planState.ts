@@ -2,6 +2,7 @@ import { deck, findLesson, lessons, steps, trackKeys } from './content'
 import { grammarInfo } from './grammarIndex'
 import type { PlanItem, PlanReason } from './dailyPlan'
 import type { State } from './learning'
+import type { OwnCard } from './ownTypes'
 
 export type Plan = {
   day: string
@@ -12,6 +13,11 @@ export type Plan = {
 
 export function planKey(item: Pick<PlanItem, 'kind' | 'id'>): string {
   return item.kind + ':' + item.id
+}
+
+// Personal cards and their plan references share the same opaque identifier.
+export function isOwnCardId(value: unknown): value is string {
+  return typeof value === 'string' && /^[a-f0-9]{24}$/.test(value)
 }
 
 const reasons: PlanReason[] = ['due', 'missed', 'check', 'continue', 'new', 'refresh']
@@ -28,13 +34,18 @@ function validDay(day: unknown) {
     && new Date(day).toJSON()?.slice(0, 10) === day
 }
 
-function validItem(item: unknown): item is PlanItem {
+function validItem(item: unknown, own: readonly OwnCard[]): item is PlanItem {
   if (!isRecord(item) || typeof item.id !== 'string' || !reasons.some(r => r === item.reason)) return false
   switch (item.kind) {
     case 'drill':
       return lessons.some(l => steps(l).some(skill => item.id === l.id + '/' + skill))
     case 'recall':
       return deck.some(card => card.id === item.id)
+    case 'own':
+      // Validate the reference, not its current deadline, focus or wording.
+      // All of those can change after the learner has started a round.
+      return item.reason === 'due' && Object.keys(item).length === 3 && isOwnCardId(item.id) &&
+        Array.isArray(own) && own.some(card => card?.id === item.id)
     case 'grammatik':
       return !!grammarInfo(item.id)
     case 'syntax':
@@ -45,7 +56,7 @@ function validItem(item: unknown): item is PlanItem {
   }
 }
 
-export function validPlan(value: unknown): value is Plan {
+export function validPlan(value: unknown, own: readonly OwnCard[] = []): value is Plan {
   if (!isRecord(value) || !validDay(value.day) ||
       !['mix', ...trackKeys].some(focus => focus === value.focus) ||
       !Array.isArray(value.items) || value.items.length < 1 || value.items.length > 12 ||
@@ -54,7 +65,7 @@ export function validPlan(value: unknown): value is Plan {
   // Changing focus can preserve completed tasks from an earlier track.
   const keys = new Set<string>()
   for (const item of value.items) {
-    if (!validItem(item)) return false
+    if (!validItem(item, own)) return false
     const key = planKey(item)
     if (keys.has(key)) return false
     keys.add(key)

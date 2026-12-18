@@ -5,12 +5,14 @@ import { grammarInfo, grammarTopics } from './grammarIndex'
 import { suggest, type PlanItem, type PlanReason } from './dailyPlan'
 import { Exercise, LessonContext } from './Lesson'
 import { localDay } from './learning'
-import { planKey, type Plan } from './planState'
+import { planKey, validPlan, type Plan } from './planState'
 import { useStudy } from './store'
+import type { OwnCard } from './ownTypes'
 import type { Skill } from './types'
 import { SkillIcon } from './ui'
 import './daily.css'
 
+const PlannedOwn=lazy(()=>import('./OwnPractice').then(m=>({default:m.PlannedOwn})))
 const Shadow=lazy(()=>import('./Shadow'))
 const PlannedGrammar=lazy(()=>import('./Grammar').then(m=>({default:m.PlannedGrammar})))
 const PlannedSyntax=lazy(()=>import('./Syntax').then(m=>({default:m.PlannedSyntax})))
@@ -22,7 +24,11 @@ const reasons:Record<PlanReason,string>={
 }
 const path=(item:PlanItem)=>item.kind+'/'+item.id
 const link=(item:PlanItem)=>'#plan/'+path(item)
-function context(item:PlanItem){
+function context(item:PlanItem,cards?:OwnCard[]){
+  if(item.kind==='own'){
+    const own=cards?.find(c=>c.id===item.id)
+    return {own,skill:'words' as Skill,title:'Eigene Karte',track:own?.track??'alltag' as const,label:own?.meaning??'Karte nicht mehr verfügbar'}
+  }
   const [id,step]=item.id.split('/')
   const card=item.kind==='recall'?deck.find(c=>c.id===id):undefined
   const grammar=item.kind==='grammatik'?grammarInfo(id):undefined
@@ -36,7 +42,8 @@ function context(item:PlanItem){
 
 function Task({round,index,expired}:{round:Plan;index:number;expired:boolean}){
   const item=round.items[index]
-  const {lesson,skill,card,title,track,label}=context(item)
+  const {state}=useStudy()
+  const {lesson,skill,card,title,track,label,own}=context(item,state.own)
   const [reviewing]=useState(()=>round.items.every(i=>round.marks[planKey(i)]))
   const later=round.items.slice(index+1)
   const next=expired?undefined:reviewing?later.find(i=>round.marks[planKey(i)]==='practice'):
@@ -55,6 +62,7 @@ function Task({round,index,expired}:{round:Plan;index:number;expired:boolean}){
     {expired&&<p role="status" className="soft">Ein neuer Tag hat begonnen. Du kannst diese Aufgabe noch abschließen und danach die neue Runde starten.</p>}
     {lesson&&item.kind==='drill'&&<LessonContext lesson={lesson} skill={skill}/>}
     {lesson&&item.kind==='drill'&&<Exercise lesson={lesson} skill={skill} advance={advance}/>}
+    {own&&<PlannedOwn card={own} advance={advance}/>}
     {card&&<div className="recall"><RecallPrompt card={card} last={false} onNext={advance}/></div>}
     {item.kind==='shadow'&&<Shadow start={item.id} advance={advance}/>}
     {item.kind==='grammatik'&&<PlannedGrammar id={item.id} advance={advance}/>}
@@ -72,6 +80,11 @@ export default function DailyRound({route}:{route:string}){
   const [opened]=useState(()=>active?.items.some(i=>path(i)===route)?active:undefined)
   const round=opened&&opened.day!==day?opened:active
   const index=round?.items.findIndex(i=>path(i)===route)??-1
+  if(route.startsWith('own/')&&(index<0||!state.own?.some(c=>route==='own/'+c.id)))return <main className="narrow stack">
+    <h1>Deine Tagesrunde</h1>
+    <p role="status" className="soft">Diese Karte ist nicht mehr in deiner Runde. Deine anderen Ergebnisse bleiben erhalten.</p>
+    <a className="primary" href="#plan"><ChevronLeft/>Zur Tagesrunde</a>
+  </main>
   if(round&&index>=0)return <Task key={route} round={round} index={index} expired={round.day!==day}/>
 
   const done=state.days[day]??0
@@ -86,7 +99,10 @@ export default function DailyRound({route}:{route:string}){
   const upcoming=items.find(i=>!marks[planKey(i)])
   const revisit=items.filter(i=>marks[planKey(i)]==='practice')
   function open(item:PlanItem){
-    if(!unchanged)set(s=>({...s,plan:{day,items,focus,marks}}))
+    if(!unchanged)set(s=>{
+      const plan={day,items,focus,marks}
+      return validPlan(plan,s.own)?{...s,plan}:s
+    })
     location.hash=link(item)
   }
   return <main className="narrow stack">
@@ -122,14 +138,14 @@ export default function DailyRound({route}:{route:string}){
         <small aria-live="polite">{kept.length} von {items.length} bearbeitet</small>
       </div>
       <ol>{items.map(item=>{
-        const {skill,card,title,track,label}=context(item)
+        const {skill,card,title,track,label}=context(item,state.own)
         const mark=marks[planKey(item)]
         return <li key={planKey(item)}>
           <button className="row" onClick={()=>open(item)}>
             <span className={'row tile '+track}><SkillIcon skill={skill}/></span>
             <span className="grow">
               <small>{title} · {tracks[track].title}</small>
-              <strong lang={card?'en':'de'}>{label}</strong>
+              <strong className={item.kind==='own'?'round-meaning':undefined} lang={card?'en':undefined}>{label}</strong>
             </span>
             <span className={'row round-reason '+(mark??'')}>
               {mark==='ok'?<><Check/>Gelöst</>:mark==='practice'?<><RotateCw/>Noch üben</>:reasons[item.reason]}

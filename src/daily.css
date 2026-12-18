@@ -10,6 +10,8 @@
 .round-queue .tile{display:grid;width:48px;height:48px;border-radius:12px}
 .round-queue button:is(:hover,:focus-visible) strong,.round-queue button>svg{color:var(--green)}
 .round-queue strong{display:block;font-size:1.04rem}
+.round-queue .round-meaning{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.round-queue .grow{min-width:0}
 .round-reason{font-size:.875rem;gap:5px;color:var(--muted)}
 .round-reason svg{width:17px;height:17px}
 .round-reason.ok{color:var(--green)}

@@ -165,7 +165,7 @@ export function Exercise({lesson:l,skill,advance}:{lesson:Lesson;skill:Skill;adv
       {localTutor&&<a href={'#tutor/'+l.track+'/'+l.id} className="text-button"><MessagesSquare/>Mit KI diskutieren</a>}
     </>}
     {(skill==='writing'||skill==='speaking')&&<Production speaking={skill==='speaking'} lesson={l} answer={answer}/>}
-    {skill==='words'&&(result===null?<WordRound cards={deck.filter(c=>c.lesson.id===l.id)} onFinish={()=>answer(true)}/>:<p>Die Wiederholungen sind eingeplant.</p>)}
+    {skill==='words'&&(result===null?<WordRound cards={deck.filter(c=>c.lesson.id===l.id)} onFinish={answer}/>:<p role="status">{result?'Die Wiederholungen sind eingeplant.':'Du hast alle Karten geübt. Unsichere Wörter sind zur kurzen Wiederholung vorgemerkt.'}</p>)}
     {skill==='words'&&<a href={'#words/context/'+l.id} className="text-button">Diese Wörter im Satz üben</a>}
     {result!==null&&<div className="row wrap next"><CourseNext><button className="primary" onClick={advance}>Weiter <ArrowRight/></button></CourseNext></div>}
   </div>

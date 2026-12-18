@@ -1,0 +1,263 @@
+import {test,expect,type Page} from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import {deck,type Card} from '../src/content'
+import {decode,initial,localDay,storageKey,type State} from '../src/learning'
+import {question} from '../src/recallLogic'
+import type {OwnCard} from '../src/ownTypes'
+
+const now=new Date(2028,1,29,12,30,0)
+const day=localDay(now)
+const time=now.getTime()
+const card:OwnCard={id:'a'.repeat(24),term:'nachvollziehen',meaning:'die Ursache eines Fehlers verstehen',track:'code',
+  example:'So kann ich die Entscheidung nachvollziehen.',gap:'nachvollziehen',
+  day:'2028-02-28',review:{level:1,due:time-5000}}
+const [a,b]=deck
+const personal=()=>({...initial(),own:[card]})
+const saved=(page:Page):Promise<State>=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),storageKey)
+const btn=(page:Page,name:string)=>page.getByRole('button',{name,exact:true})
+const field=(page:Page,name:string)=>page.getByRole('textbox',{name,exact:true})
+const rating=(page:Page,name='Gewusst')=>page.getByRole('button',{name:new RegExp('^'+name)})
+const key='own:'+card.id
+async function audit(page:Page){
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
+  expect((await new AxeBuilder({page}).analyze()).violations.map(v=>[v.id,v.nodes[0].html])).toEqual([])
+}
+async function seed(page:Page,s:State,hash:string){
+  await page.clock.setFixedTime(now)
+  await page.goto('./#home')
+  await page.locator('.hero').waitFor()
+  await page.evaluate(([k,v])=>localStorage.setItem(k,v),[storageKey,JSON.stringify(s)])
+  await page.reload()
+  await page.goto('./#'+hash)
+}
+async function fillSentence(page:Page,word:Card){
+  await expect(page.getByRole('heading',{name:word.en})).toBeVisible()
+  for(const [i,answer] of question(word).answers.entries())await page.getByRole('textbox').nth(i).fill(answer)
+  await btn(page,'Prüfen').click()
+}
+async function edit(page:Page,meaning:string){
+  if(!await btn(page,'Bearbeiten').count())await page.locator('.own-title').click()
+  await btn(page,'Bearbeiten').click()
+  await field(page,'Bedeutung').fill(meaning)
+  await btn(page,'Karte speichern').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+}
+
+test('mixed review calendar filters, interleaves personal and lesson prompts offline, protects private cues and clears due counts',async({page,context})=>{
+  const calls:string[]=[]
+  page.on('request',r=>{if(r.url().includes('/api/')||r.url().includes(card.term))calls.push(r.url())})
+  await page.setViewportSize({width:320,height:780})
+  const s=personal()
+  s.reviews={[a.id]:{due:time,level:2},[b.id]:{due:time+86400000,level:1}}
+  await seed(page,s,'words')
+  if(process.env.STATIC_TEST){
+    await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+    await context.setOffline(true)
+    await page.reload()
+  }
+  await page.getByRole('link',{name:'Wiederholungsplan'}).press('Enter')
+  await expect(page.locator('.review-now h2')).toHaveText('2 Karten jetzt fällig')
+  await expect(page.getByText(card.term)).toHaveCount(0)
+  await expect(page.locator('.review-days button')).toHaveCount(7)
+  const tomorrow=page.locator('.review-days button').nth(1)
+  await tomorrow.press('Enter')
+  await expect(page.getByText(b.en,{exact:true})).toBeVisible()
+  await expect(btn(page,'1 Karte vorzeitig üben')).toBeVisible()
+  const scope=page.getByRole('combobox',{name:'Lernpfad im Wiederholungsplan'})
+  await scope.selectOption('azure')
+  await expect(page.getByText('Noch keine Termine')).toBeVisible()
+  await scope.selectOption('mix')
+  await audit(page)
+  await btn(page,'2 Karten üben').click()
+  await expect(page.getByRole('img',{name:'Lücke'})).toHaveCount(1)
+  const gap=field(page,'Deine Ergänzung')
+  await gap.fill('nach')
+  await btn(page,'Ausdruck').click()
+  await expect(field(page,'Dein Ausdruck')).toHaveValue('')
+  await btn(page,'Lückentext').click()
+  await expect(gap).toHaveValue('nach')
+  await gap.fill(card.gap)
+  await audit(page)
+  await btn(page,'Prüfen').click()
+  await rating(page).click()
+  await fillSentence(page,a)
+  await btn(page,'Auswertung').click()
+  await expect(page.getByText('2 von 2 selbstständig gelöst')).toBeVisible()
+  await audit(page)
+  const data=await saved(page)
+  expect(data.days).toEqual({[day]:2})
+  expect(data.own![0].review!.level).toBe(2)
+  expect(data.reviews[a.id].level).toBe(3)
+  expect(data.reviews[b.id]).toEqual(s.reviews[b.id])
+  await btn(page,'Zurück zum Plan').press('Enter')
+  await expect(page.getByText('Gerade nichts fällig')).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('Gerade nichts fällig')).toBeVisible()
+  expect(calls).toEqual([])
+})
+
+test('daily round uses a personal cloze, preserves the ten-minute wait and updates from separate review practice',async({page})=>{
+  await page.setViewportSize({width:320,height:780})
+  await seed(page,personal(),'plan')
+  await expect(page.locator('.round-queue li').first()).toContainText(card.meaning)
+  await btn(page,'Runde starten').click()
+  await expect(page).toHaveURL(new RegExp('#plan/own/'+card.id+'$'))
+  await expect(page.locator('.ownp')).toBeVisible()
+  await audit(page)
+  await btn(page,'Lösung zeigen').click()
+  await expect(page.locator('.ownp-guidance')).toContainText('Nochmal')
+  await rating(page,'Nochmal').click()
+  await expect(page.locator('.round-title')).toContainText('Aufgabe 2 von 5')
+  const result=await saved(page)
+  expect(result.plan?.marks[key]).toBe('practice')
+  expect(result.days).toEqual({[day]:1})
+  expect(JSON.stringify(result.plan)).not.toContain(card.term)
+  await page.goto('./#plan/own/'+card.id)
+  await field(page,'Deine Ergänzung').fill(card.gap)
+  await btn(page,'Prüfen').click()
+  await rating(page).click()
+  await expect(page.locator('.round-title')).toContainText('Aufgabe 2 von 5')
+  expect(await saved(page)).toEqual(result)
+  await page.clock.setFixedTime(new Date(time+600000))
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')))
+  await page.goto('./#progress')
+  await page.getByRole('link',{name:/Wiederholungsplan/}).click()
+  await btn(page,'1 Karte üben').click()
+  await field(page,'Deine Ergänzung').fill(card.gap)
+  await btn(page,'Prüfen').click()
+  await rating(page).click()
+  await page.goto('./#plan')
+  await expect(page.locator('.round-queue li').first()).toContainText('Gelöst')
+  const after=await saved(page)
+  expect(after.plan?.marks[key]).toBe('ok')
+  expect(after.days).toEqual(result.days)
+  expect(after.own![0].review!.level).toBe(1)
+  expect(decode(JSON.stringify(after))).toEqual(after)
+})
+
+test('personal edits invalidate stale attempts and old marks, deletion in another tab cannot strand a plan',async({page,context})=>{
+  await seed(page,personal(),'plan')
+  await btn(page,'Runde starten').click()
+  await field(page,'Deine Ergänzung').fill(card.gap)
+  await btn(page,'Prüfen').click()
+  const other=await context.newPage()
+  await other.goto('./#eigen')
+  await edit(other,'einen Vorgang Schritt für Schritt verstehen')
+  await expect(rating(page)).toHaveCount(0)
+  await btn(page,'Aktuelle Karte laden').click()
+  await expect(page.locator('.ownp-clue')).toContainText('Schritt für Schritt')
+  await field(page,'Deine Ergänzung').fill(card.gap)
+  await btn(page,'Prüfen').click()
+  await rating(page).click()
+  await expect(page.locator('.round-title')).toContainText('Aufgabe 2 von 5')
+  await page.goto('./#plan')
+  await expect(page.locator('.round-queue li').first()).toContainText('Gelöst')
+  await edit(other,'einen Gedankengang verstehen')
+  await expect(page.locator('.round-queue li').first()).not.toContainText('Gelöst')
+  await page.locator('.round-queue li button').first().click()
+  await expect(page.locator('.ownp-clue')).toContainText('Gedankengang')
+  if(!await btn(other,'Löschen').count())await other.locator('.own-title').click()
+  other.once('dialog',d=>d.accept())
+  await btn(other,'Löschen').click()
+  await expect(page.getByRole('status')).toContainText('nicht mehr in deiner Runde')
+  await page.getByRole('link',{name:'Zur Tagesrunde'}).click()
+  await page.reload()
+  await expect(page.locator('.round-queue li')).toHaveCount(4)
+  const data=await saved(page)
+  expect(data.days).toEqual({[day]:1})
+  expect(JSON.stringify(data)).not.toContain(card.id)
+  expect(decode(JSON.stringify(data))).toEqual(data)
+})
+
+test('a positive rating can keep its date while a corrected card stays available to practise independently',async({page,context})=>{
+  await seed(page,personal(),'words/termine')
+  await btn(page,'1 Karte üben').click()
+  await field(page,'Deine Ergänzung').fill('nachsehen')
+  await btn(page,'Prüfen').click()
+  await field(page,'Deine Ergänzung').fill(card.gap)
+  await btn(page,'Noch einmal prüfen').click()
+  await rating(page,'Leicht').click()
+  await expect(page.getByText('0 von 1 selbstständig gelöst')).toBeVisible()
+  const first=(await saved(page)).own![0]
+  expect(first.review?.level).toBe(3)
+  expect(first.retryAfter).toBe(time+600000)
+  await page.reload()
+  await page.clock.setFixedTime(new Date(time+600000))
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')))
+  await btn(page,'1 Karte nachüben').click()
+  await field(page,'Deine Ergänzung').fill(card.gap)
+  await btn(page,'Prüfen').click()
+  await rating(page).click()
+  await expect(page.getByText('1 von 1 selbstständig gelöst')).toBeVisible()
+  const after=await saved(page)
+  expect(after.own![0].review).toEqual(first.review)
+  expect(after.days).toEqual({[day]:1})
+  const other=await context.newPage()
+  await other.goto('./#eigen')
+  await edit(other,'einen Ablauf verstehen')
+  await expect(page.getByText('Karte geändert')).toBeVisible()
+  await expect(page.getByText('Keine Karten bewertet')).toBeVisible()
+})
+
+test('rehearsal batches keep all eight difficult words reachable while their short reviews are pending',async({page})=>{
+  const s=initial()
+  for(const word of deck.slice(0,8))s.reviews[word.id]={level:0,due:time+600000}
+  await seed(page,s,'words/termine')
+  await btn(page,'6 Karten nachüben').click()
+  for(const [i,word] of deck.slice(0,6).entries()){
+    await fillSentence(page,word)
+    await expect(page.getByText('Gut wiederholt!')).toBeVisible()
+    await btn(page,i===5?'Auswertung':'Weiter').click()
+  }
+  await expect(page.getByText('0 von 6 selbstständig gelöst')).toBeVisible()
+  await btn(page,'Zurück zum Plan').click()
+  await btn(page,'2 Karten nachüben').click()
+  await fillSentence(page,deck[6])
+  await btn(page,'Weiter').click()
+  await fillSentence(page,deck[7])
+  expect((await saved(page)).reviews).toEqual(s.reviews)
+})
+
+test('free flashcards are capped at six, count once per day and offer productive recall',async({page})=>{
+  const s=initial()
+  for(const word of deck.slice(0,7))s.reviews[word.id]={level:1,due:time-1}
+  await seed(page,s,'words/due')
+  await expect(page.getByRole('link',{name:'Fällige Wörter im Satz üben'})).toBeVisible()
+  await expect(page.getByText('Karte 1 von 6')).toBeVisible()
+  for(let i=0;i<6;i++){
+    await btn(page,'Antwort zeigen').click()
+    await rating(page).click()
+  }
+  await btn(page,'Weiter üben · 1 fällig').click()
+  await expect(page.getByText('Karte 1 von 1')).toBeVisible()
+  await btn(page,'Antwort zeigen').click()
+  await rating(page).click()
+  await page.goto('./#words')
+  for(let i=0;i<2;i++){
+    await page.locator('.vocab-entry').first().click()
+    await btn(page,'Karte üben').click()
+    await btn(page,'Antwort zeigen').click()
+    await rating(page).click()
+    await btn(page,'Zum Wortschatz').click()
+  }
+  expect((await saved(page)).days).toEqual({[day]:7})
+})
+
+test('one marked lapse keeps a completed lesson vocabulary task in the practice list',async({page})=>{
+  const s=initial()
+  const id='alltag-01/words'
+  s.plan={day,focus:'mix',items:[{kind:'drill',id,reason:'continue'}],marks:{}}
+  await seed(page,s,'plan/drill/'+id)
+  for(let n=0;n<6;n++){
+    await btn(page,'Antwort zeigen').click()
+    await rating(page,n===2?'Nochmal':'Gewusst').click()
+  }
+  await btn(page,'Weiter').click()
+  await expect(page.getByText('Noch üben',{exact:true})).toBeVisible()
+  const data=await saved(page)
+  expect(data.done[id]).toBe(true)
+  expect(data.missed[id]).toBe(true)
+  expect(data.plan?.marks['drill:'+id]).toBe('practice')
+  expect(data.days).toEqual({[day]:1})
+})

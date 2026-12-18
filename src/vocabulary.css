@@ -4,6 +4,7 @@
 .vocab-box { padding: clamp(16px, 3vw, 32px); }
 .vocab-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .vocab-index h1 + p { margin: 4px 0 0; }
+.vocab-index .vocab-planner { min-height: 44px; }
 .vocab-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
 .vocab-search { display: flex; align-items: center; position: relative; }
 .vocab-search svg { position: absolute; left: 13px; pointer-events: none; color: var(--muted); }

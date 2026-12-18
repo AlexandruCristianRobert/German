@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, CircleCheck, Lightbulb, RotateCcw } from 'lucide-react'
 import { tracks, type Card } from './content'
 import { useStudy } from './store'
+import { shortReview } from './flashcards'
 import { SaveWord } from './ui'
 import { Speaker } from './Media'
 import { GermanKeys } from './GermanKeys'
@@ -10,7 +11,7 @@ import { compare, completeRecall, question, recallBatch } from './recallLogic'
 import './change.css'
 import './recall.css'
 
-type Outcome='independent'|'help'|'revealed'
+type Outcome='independent'|'help'|'revealed'|'rehearsal'
 type Result={card:Card;outcome:Outcome}
 
 function Term({card}:{card:Card}){
@@ -58,9 +59,10 @@ export function RecallPrompt({card,last,onNext}:{card:Card;last:boolean;onNext:(
         return
       }
     }
-    const outcome=reveal?'revealed':hint||tried?'help':'independent'
+    const at=new Date()
+    const outcome=reveal?'revealed':hint||tried?'help':shortReview(state,card.id,at.getTime())?'rehearsal':'independent'
     finish(outcome)
-    if(!tried)set(s=>completeRecall(s,card.id,outcome==='independent',new Date(),!reveal))
+    if(!tried)set(s=>completeRecall(s,card.id,outcome==='independent',at,!reveal))
   }
   return <section className="panel stack recall-panel">
     <div className="row between">
@@ -110,9 +112,10 @@ export function RecallPrompt({card,last,onNext}:{card:Card;last:boolean;onNext:(
       <div className={'feedback '+(result==='revealed'?'review':'good')}>
         <h3 className="row" tabIndex={-1} ref={feedback} aria-describedby="recall-solution recall-note">
           {result==='revealed'?<RotateCcw/>:<CircleCheck/>}
-          {result==='independent'?'Auf Anhieb richtig!':result==='help'?'Jetzt stimmt es!':'Lösung der Karte'}
+          {result==='independent'?'Auf Anhieb richtig!':result==='rehearsal'?'Gut wiederholt!':result==='help'?'Jetzt stimmt es!':'Lösung der Karte'}
         </h3>
         <p id="recall-solution" className="recall-solution">{parts.map((p,i)=>i%2===1?<strong key={i}>{p}</strong>:p)}</p>
+        {result==='rehearsal'&&<p>Für einen selbstständigen Abruf übe nach dem angezeigten Termin noch einmal.</p>}
         {result==='revealed'&&!tried&&<p>Ohne eigenen Versuch zählt diese Karte nicht zum Tagesziel.</p>}
       </div>
       <div><Term card={card}/><p id="recall-note">{note}</p></div>
@@ -166,7 +169,7 @@ export default function Recall({cards,onExit,lesson}:{cards:Card[];onExit?:()=>v
         <p>{trouble.length?'Übe die schwierigen Formen noch einmal. Die nächste Wiederholung bleibt eingeplant.':'Die nächsten Wiederholungen sind eingeplant.'}</p>
         <ul className="recall-summary">{results.map(({card,outcome})=><li key={card.id} className="row">
           {outcome==='independent'?<Check/>:<RotateCcw/>}
-          <div className="grow"><strong>{card.de}</strong><p><small>{outcome==='independent'?'Sicher':outcome==='help'?'Mit Hilfe oder Korrektur':'Lösung angesehen'}</small></p></div>
+          <div className="grow"><strong>{card.de}</strong><p><small>{outcome==='independent'?'Sicher':outcome==='rehearsal'?'Vor dem Termin wiederholt':outcome==='help'?'Mit Hilfe oder Korrektur':'Lösung angesehen'}</small></p></div>
           <SaveWord card={card}/>
         </li>)}</ul>
         <div className="row wrap">

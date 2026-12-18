@@ -1,6 +1,7 @@
 import { lessons, trackKeys } from './content'
 import { localDay, nextReview, normalize, record, type Rating, type State } from './learning'
 import { ownLimits, type OwnCard, type OwnDraft } from './ownTypes'
+import { isOwnCardId, markPlan, planKey } from './planState'
 import { radioIds } from './radioTypes'
 import { articleIds } from './readerTypes'
 
@@ -11,7 +12,7 @@ const origins = new Set([
 ])
 const fields = ['term', 'meaning', 'example', 'gap'] as const
 const labels = { term: 'Ausdruck', meaning: 'Bedeutung', example: 'Beispiel', gap: 'Lückentext' }
-const cardKeys = new Set([...fields, 'track', 'origin', 'id', 'review', 'day'])
+const cardKeys = new Set([...fields, 'track', 'origin', 'id', 'review', 'day', 'retryAfter'])
 const invalidCharacters = /[\p{Cc}\p{Cs}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069]/u
 const visible = (text: string) => /[^\s\p{Cf}]/u.test(text)
 const clean = (text: string) => text.normalize('NFC').replace(/[\r\n\t\u2028\u2029]+/gu, ' ').trim()
@@ -88,10 +89,6 @@ export function draftProblem(d: OwnDraft, cards: OwnCard[], exceptId?: string): 
   return ''
 }
 
-function validId(id: unknown): id is string {
-  return typeof id === 'string' && /^[a-f0-9]{24}$/.test(id)
-}
-
 function validDay(day: unknown) {
   return typeof day === 'string' && /^[1-9]\d{3}-\d{2}-\d{2}$/.test(day) &&
     new Date(day).toJSON()?.slice(0, 10) === day
@@ -109,10 +106,12 @@ export function validOwn(value: unknown): boolean {
   const pairs = new Set<string>()
   for (const item of value) {
     if (!draftShape(item) || Object.keys(item).some(k => !cardKeys.has(k)) ||
-      !validId(item.id) || ids.has(item.id) || fieldProblem(item) || fields.some(k => item[k] !== clean(item[k]))) return false
+      !isOwnCardId(item.id) || ids.has(item.id) || fieldProblem(item) || fields.some(k => item[k] !== clean(item[k]))) return false
     // Editing an expression resets its schedule, but not the last credit date.
     if (item.day !== undefined && !validDay(item.day)) return false
     if (item.review !== undefined && (item.day === undefined || !validReview(item.review))) return false
+    if (item.retryAfter !== undefined && (!item.review || typeof item.retryAfter !== 'number' ||
+      !Number.isSafeInteger(item.retryAfter) || item.retryAfter < 0 || item.retryAfter >= 8_640_000_000_000_000)) return false
     const key = pair(item)
     if (pairs.has(key)) return false
     pairs.add(key)
@@ -123,12 +122,12 @@ export function validOwn(value: unknown): boolean {
 
 export function sameOwn(a: OwnCard | undefined, b: OwnCard): boolean {
   return !!a && a.id === b.id && fields.every(k => a[k] === b[k]) && a.track === b.track &&
-    a.origin === b.origin && a.day === b.day && a.review?.level === b.review?.level && a.review?.due === b.review?.due
+    a.origin === b.origin && a.day === b.day && a.retryAfter === b.retryAfter && a.review?.level === b.review?.level && a.review?.due === b.review?.due
 }
 
 export function saveOwn(s: State, draft: OwnDraft, id: string, previous?: OwnCard): State {
   const cards = s.own ?? []
-  if (!validId(id)) return s
+  if (!isOwnCardId(id)) return s
   const current = cards.find(c => c.id === id)
   if (previous ? !sameOwn(current, previous) : !!current) return s
   if (draftProblem(draft, cards, previous?.id)) return s
@@ -137,27 +136,60 @@ export function saveOwn(s: State, draft: OwnDraft, id: string, previous?: OwnCar
   if (current.day !== undefined) saved.day = current.day
   if (current.review && current.term === saved.term && current.meaning === saved.meaning && current.gap === saved.gap) {
     saved.review = current.review
+    if (current.retryAfter !== undefined) saved.retryAfter = current.retryAfter
   }
   if (sameOwn(current, saved)) return s
-  return { ...s, own: cards.map(c => c === current ? saved : c) }
+  const updated = { ...s, own: cards.map(c => c === current ? saved : c) }
+  const key = planKey({kind:'own',id})
+  if (!saved.review && s.plan?.marks[key]) {
+    const marks = { ...s.plan.marks }
+    delete marks[key]
+    updated.plan = { ...s.plan, marks }
+  }
+  return updated
 }
 
 export function removeOwn(s: State, previous: OwnCard): State {
   const cards = s.own ?? []
   if (!cards.some(c => sameOwn(c, previous))) return s
-  return { ...s, own: cards.filter(c => c.id !== previous.id) }
+  const updated = { ...s, own: cards.filter(c => c.id !== previous.id) }
+  const plan = s.plan
+  if (!plan) return updated
+  const items = plan.items.filter(item => item.kind !== 'own' || item.id !== previous.id)
+  if (items.length === plan.items.length) return updated
+  if (!items.length) delete updated.plan
+  else {
+    const marks = { ...plan.marks }
+    delete marks[planKey({ kind: 'own', id: previous.id })]
+    updated.plan = { ...plan, items, marks }
+  }
+  return updated
 }
 
-export function rateOwn(s: State, previous: OwnCard, rating: Rating, now = new Date()): State {
+// A positive self-rating may follow a correction. Keep the chosen date,
+// but a typed retry in the first ten minutes is still rehearsal.
+export function waiting(card: OwnCard, now: number) {
+  return (card.review?.level === 0 && card.review.due > now) || (card.retryAfter ?? 0) > now
+}
+
+export function rateOwn(s: State, previous: OwnCard, rating: Rating, now = new Date(), firstTry = rating !== 'again'): State {
   const cards = s.own ?? []
   const current = cards.find(c => sameOwn(c, previous))
   if (!current || !['again', 'good', 'easy'].includes(rating)) return s
   const day = localDay(now)
   if (!validDay(day)) return s
   const review = nextReview(current.review, rating, now.getTime())
-  if (!validReview(review) || (current.day === day && review === current.review)) return s
-  const credited = current.day === day ? s : record(s, now)
-  return { ...credited, own: cards.map(c => c === current ? { ...current, day, review } : c) }
+  if (!validReview(review)) return s
+  // The rating controls the schedule. A correct answer inside the ten-minute
+  // lapse interval is still guided practice, even on a separate attempt.
+  const pending = waiting(current, now.getTime())
+  const marked = markPlan(s, 'own', current.id, firstTry === true && rating !== 'again' && !pending, day)
+  const updated = { ...current, day, review }
+  if (review.level === 0 || firstTry && !pending) delete updated.retryAfter
+  else if (!pending) updated.retryAfter = now.getTime() + 600_000
+  if (sameOwn(current, updated)) return marked
+  const credited = current.day === day ? marked : record(marked, now)
+  return { ...credited, own: cards.map(c => c === current ? updated : c) }
 }
 
 export function queueOwn(cards: OwnCard[], now: number): OwnCard[] {

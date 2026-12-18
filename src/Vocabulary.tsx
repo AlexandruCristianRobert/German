@@ -1,13 +1,15 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowLeftRight, ArrowUpRight, BookPlus, Check, ChevronDown, ChevronRight, Layers, PencilLine, Search } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, ArrowUpRight, BookPlus, CalendarDays, Check, ChevronDown, ChevronRight, Layers, PencilLine, Search } from 'lucide-react'
 import { GermanKeys } from './GermanKeys'
 import { deck, findLesson, trackKeys, tracks, type Card } from './content'
-import { dueCards, localDay, normalize, record, schedule, type Rating, type State } from './learning'
+import { dueCards, localDay, normalize, schedule, type Rating, type State } from './learning'
+import { rateFlashcard, shortReview } from './flashcards'
 import { Speaker } from './Media'
 import { useStudy } from './store'
 import { SaveWord } from './ui'
 import './vocabulary.css'
 
+const ReviewPlanner=lazy(()=>import('./ReviewPlanner'))
 const Recall=lazy(()=>import('./Recall'))
 
 function Pronunciation({card}: {card: Card}) {
@@ -18,14 +20,14 @@ const ratings = { again: 'Nochmal', good: 'Gewusst', easy: 'Leicht' }
 function nextInterval(state: State, id: string, rating: Rating) {
   const now=Date.now()
   const next=schedule(state,id,rating,now)
-  if(next===state)return 'wie geplant'
+  if(next===state)return 'am '+new Date(state.reviews[id].due).toLocaleString('de-DE',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})
   const delay = next.reviews[id].due-now
   if (delay < 86400000) return 'in ' + Math.round(delay / 60000) + ' Min.'
   const days = delay / 86400000
   return days === 1 ? 'in 1 Tag' : 'in ' + days + ' Tagen'
 }
 
-type RoundProps = { cards: Card[]; onFinish: () => void }
+type RoundProps = { cards: Card[]; onFinish: (recalled:boolean) => void }
 
 // Lesson mode awards one exercise through the parent after the complete round.
 export function WordRound({cards,onFinish}: RoundProps) {
@@ -33,8 +35,9 @@ export function WordRound({cards,onFinish}: RoundProps) {
 }
 
 function Practice({cards,onFinish,standalone}: RoundProps & {standalone?: boolean}) {
-  const {state,set} = useStudy()
+  const {state,set,now} = useStudy()
   const [index,advance] = useState(0)
+  const [unsure,repeat]=useState(false)
   const [shown,show] = useState(false)
   const [reverse,reverseDirection] = useState(false)
   const [attempt,write] = useState('')
@@ -48,14 +51,13 @@ function Practice({cards,onFinish,standalone}: RoundProps & {standalone?: boolea
 
   function grade(rating: Rating) {
     const now = new Date()
-    set(s => {
-      const updated = schedule(s,card.id,rating,now.getTime())
-      return standalone ? record(updated,now) : updated
-    })
+    const flagged=unsure||rating==='again'||shortReview(state,card.id,now.getTime())
+    repeat(flagged)
+    set(s => standalone?rateFlashcard(s,card.id,rating,now):schedule(s,card.id,rating,now.getTime()))
     advance(index + 1)
     write('')
     show(false)
-    if (index + 1 === cards.length) onFinish()
+    if (index + 1 === cards.length) onFinish(!flagged)
   }
 
   if (!card) return <p role="status">Runde beendet.</p>
@@ -89,6 +91,7 @@ function Practice({cards,onFinish,standalone}: RoundProps & {standalone?: boolea
     </div>
     {shown ? <div role="group" aria-labelledby={'grade-'+card.id}>
       <p className="vocab-question" id={'grade-'+card.id}>Wie gut konntest du dich erinnern?</p>
+      {shortReview(state,card.id,now.getTime())&&<p className="muted">Die kurze Wiederholung bleibt bis zum Termin offen.</p>}
       <div className="vocab-ratings">
         {(Object.keys(ratings) as Rating[]).map(rating =>
           <button type="button" key={rating} className={rating === 'good' ? 'primary' : 'secondary'} onClick={() => grade(rating)}>
@@ -151,7 +154,7 @@ export function Vocabulary({filter,scope}: {filter: string;scope?:string}) {
   const [track,chooseTrack] = useState('all')
   const [status,chooseStatus] = useState<Filter>('all')
   const [limit,showMore] = useState(24)
-  const [session,start] = useState<Card[]>(() => filter === 'due' ? dueCards(state,now.getTime()) : [])
+  const [session,start] = useState<Card[]>(() => filter === 'due' ? dueCards(state,now.getTime()).slice(0,6) : [])
   const [context,launch]=useState<Card[]|null>(null)
   const previous=useRef('recall-start')
   function practice(cards:Card[],entry?:Card){
@@ -161,6 +164,8 @@ export function Vocabulary({filter,scope}: {filter: string;scope?:string}) {
   const [finished,finish] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { if (session.length || finished) heading.current?.focus() }, [session,finished])
+
+  if(filter==='termine')return <Suspense fallback={<main>Deine Termine werden geladen …</main>}><ReviewPlanner/></Suspense>
 
   if(filter==='context'||context){
     const subset=scope==='due'?dueCards(state,now.getTime()):scope==='saved'?deck.filter(c=>state.bookmarks[c.id]):
@@ -175,6 +180,7 @@ export function Vocabulary({filter,scope}: {filter: string;scope?:string}) {
   }
 
   if (session.length) {
+    const more=filter==='due'?dueCards(state,now.getTime()).filter(c=>!session.includes(c)):[]
     const repeat = session.filter(c => state.reviews[c.id]?.level === 0).length
     const back = filter === 'due'
       ? <a href="#words" className="secondary"><ArrowLeft size={17}/> Zum Wortschatz</a>
@@ -188,11 +194,17 @@ export function Vocabulary({filter,scope}: {filter: string;scope?:string}) {
         {finished ? <div className="vocab-summary stack">
           <Check size={32} aria-hidden="true"/>
           <h2>{numberOf(session.length)} geübt</h2>
-          <p>{repeat ? numberOf(repeat) + (repeat === 1 ? ' ist' : ' sind') + ' nach 10 Minuten wieder fällig.' :
+          <p>{repeat ? numberOf(repeat) + (repeat === 1 ? ' braucht' : ' brauchen') + ' eine kurze Wiederholung.' :
             'Die nächsten Wiederholungen sind automatisch eingeplant.'}</p>
+          {more.length>0&&<button className="primary" onClick={()=>{start(more.slice(0,6));finish(false)}}>Weiter üben · {more.length} fällig</button>}
+          <a className="text-button" href="#words/termine"><CalendarDays/>Zum Wiederholungsplan</a>
           {back}
         </div> : <Practice standalone cards={session} onFinish={() => finish(true)}/>}
       </div>
+      {!finished&&<div className="row wrap between">
+        <small>Jede Karte zählt hier einmal pro Tag.</small>
+        {filter==='due'&&dueCards(state,now.getTime()).length>0&&<a className="text-button" href="#words/context/due"><PencilLine/>Fällige Wörter im Satz üben</a>}
+      </div>}
     </main>
   }
 
@@ -215,6 +227,7 @@ export function Vocabulary({filter,scope}: {filter: string;scope?:string}) {
       <div>
         <h1 ref={heading} tabIndex={-1}>Wortschatz</h1>
         <p className="muted">{reviewed} von {deck.length} Karten geübt</p>
+        <a className="text-button vocab-planner" href="#words/termine"><CalendarDays/>Wiederholungsplan</a>
       </div>
       {visible.length > 0 && <div className="row wrap">
         <button id="recall-start" className="secondary" onClick={()=>practice(visible)}><PencilLine/>Wörter im Satz</button>

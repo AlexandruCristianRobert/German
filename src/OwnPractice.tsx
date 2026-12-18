@@ -2,9 +2,10 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, CircleCheck, Eye, MessageCircle, RotateCcw } from 'lucide-react'
 import { GermanKeys } from './GermanKeys'
 import { ownHint, ownInterval } from './ownAnswers'
-import { gapParts, rateOwn, sameOwn } from './ownLogic'
+import { gapParts, rateOwn, sameOwn, waiting } from './ownLogic'
 import { ownLimits, type OwnCard } from './ownTypes'
-import { normalize, type Rating } from './learning'
+import { localDay, normalize, type Rating } from './learning'
+import { planKey } from './planState'
 import { useStudy } from './store'
 import './ownPractice.css'
 
@@ -21,9 +22,19 @@ function Example({parts,answer}:{parts:string[];answer?:string}){
   </Fragment>)}</p>
 }
 
-function Prompt({card,mode,finish}:{card:OwnCard;mode:Props['mode'];finish:(result:Result)=>void}){
+type PromptProps={
+  card:OwnCard
+  mode:Props['mode']
+  finish:(result:Result)=>void
+  selectable?:boolean
+  round?:boolean
+}
+
+function Prompt({card,mode:initialMode,finish,selectable=false,round=false}:PromptProps){
   const {now,state}=useStudy()
-  const [text,change]=useState('')
+  const [mode,choose]=useState(initialMode)
+  const [drafts,change]=useState({term:'',gap:''})
+  const text=drafts[mode]
   const [mistake,warn]=useState('')
   const [tried,retry]=useState(false)
   const [outcome,show]=useState<Outcome>()
@@ -33,11 +44,17 @@ function Prompt({card,mode,finish}:{card:OwnCard;mode:Props['mode'];finish:(resu
   const answer=gap?card.gap:card.term
   const parts=gapParts(card)
   const ambiguous=!gap&&state.own?.some(c=>c.id!==card.id&&normalize(c.meaning)===normalize(card.meaning))
+  const shortReview=waiting(card,now.getTime())
+  const retryTime=card.retryAfter&&card.retryAfter>now.getTime()?new Date(card.retryAfter).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):''
+  const inRound=round&&state.plan?.day===localDay(now)
+  const solved=inRound&&state.plan?.marks[planKey({kind:'own',id:card.id})]==='ok'
   useEffect(()=>{
     if(outcome)result.current?.focus()
-    else input.current?.focus()
-  },[outcome])
-  function edit(value:string){change(value);warn('')}
+    // Keep the daily heading in view on arrival, but return to the field
+    // after a stale card is reloaded or a mixed queue replaces its prompt.
+    else if(!selectable||document.activeElement===document.body)input.current?.focus()
+  },[outcome,selectable])
+  function edit(value:string){change(old=>({...old,[mode]:value}));warn('')}
   function check(){
     if(!text.trim())return
     const hint=ownHint(text,answer)
@@ -52,6 +69,10 @@ function Prompt({card,mode,finish}:{card:OwnCard;mode:Props['mode'];finish:(resu
     if(first||tail)input.current?.setSelectionRange(first,text.length-tail)
   }
   if(!outcome)return <form className="stack ownp-form" onSubmit={event=>{event.preventDefault();check()}}>
+    {selectable&&parts.length>0&&<div role="group" aria-label="Übungsform" className="ownp-mode">
+      <button type="button" disabled={tried} aria-pressed={gap} onClick={()=>choose('gap')}>Lückentext</button>
+      <button type="button" disabled={tried} aria-pressed={!gap} onClick={()=>choose('term')}>Ausdruck</button>
+    </div>}
     <div id="ownp-prompt" className="stack ownp-clue">
       {gap?<><h2>Was fehlt im Satz?</h2>
         <Example parts={parts}/>
@@ -90,18 +111,59 @@ function Prompt({card,mode,finish}:{card:OwnCard;mode:Props['mode'];finish:(resu
       </div>
       {outcome==='shown'&&text.trim()&&<p>Deine Eingabe · <strong>{text.trim()}</strong></p>}
     </div>
-    <p className="row ownp-speak"><MessageCircle size={19}/>Wenn du magst, sag einen eigenen Satz mit diesem Ausdruck laut.</p>
+    {outcome==='shown'&&!tried?
+      <p className="ownp-guidance">Konntest du die Antwort vor dem Aufdecken schon im Kopf oder laut formulieren? Wenn nicht, wähle „Nochmal“.{!shortReview&&' Dann ist die Karte in zehn Minuten wieder fällig.'}</p>:
+      <p className="row ownp-speak"><MessageCircle size={19}/>Wenn du magst, sag einen eigenen Satz mit diesem Ausdruck laut.</p>}
     <div role="group" aria-labelledby="ownp-rate" className="stack ownp-rate">
       <h3 id="ownp-rate">Wie gut konntest du dich erinnern?</h3>
+      {inRound&&<p className="ownp-plan">{solved?'In der Tagesrunde bleibt diese Karte als „Gelöst“ markiert.':
+        shortReview?'Bis zum Ende der Wartezeit bleibt die Karte bei „Noch üben“.':
+        outcome==='first'?'Mit „Gewusst“ oder „Leicht“ zählt dein Treffer auf Anhieb als „Gelöst“. Mit „Nochmal“ steht in der Tagesrunde „Noch üben“.':
+        'Nach einem weiteren Versuch oder dem Aufdecken steht in der Tagesrunde „Noch üben“. Für „Gelöst“ antworte beim Wiederholen auf Anhieb richtig und wähle „Gewusst“ oder „Leicht“.'}</p>}
       <div className="ownp-buttons">
         {ratings.map(rating=><button type="button" key={rating} className={rating==='good'?'primary':'secondary'}
           onClick={()=>finish({outcome,rating})}>
           <span>{labels[rating]}</span> <small>{ownInterval(card,rating,now.getTime())}</small>
         </button>)}
       </div>
-      <small>Deine Einschätzung speichert den nächsten Termin. Pro Karte zählt täglich eine Übung.</small>
+      <small><span>{retryTime?'Ab '+retryTime+' Uhr kannst du die Karte wieder selbstständig lösen.':shortReview?'Deine kurze Wiederholung bleibt bis zum Termin offen.':outcome!=='first'?'Nach einer Korrektur oder Hilfe kannst du die Karte nach zehn Minuten unter „Gezielt nachüben“ erneut versuchen.':'Deine Einschätzung speichert den nächsten Termin.'}</span> Pro Karte zählt täglich eine Übung.</small>
     </div>
   </div>
+}
+
+type PlannedProps={card:OwnCard;advance:(firstTry:boolean,attempt:OwnCard)=>void;round?:boolean}
+
+export function PlannedOwn({card,advance,round=true}:PlannedProps){
+  return <PlannedStep key={card.id} card={card} advance={advance} round={round}/>
+}
+
+function PlannedStep({card,advance,round}:PlannedProps){
+  const {state,set}=useStudy()
+  const [frozen,freeze]=useState(card)
+  const [rated,submit]=useState(false)
+  const sent=useRef(false)
+  const current=state.own?.find(c=>c.id===frozen.id)
+  const stale=!sameOwn(current,frozen)
+  function finish(result:Result){
+    if(stale||sent.current)return
+    sent.current=true
+    const date=new Date()
+    set(s=>rateOwn(s,frozen,result.rating,date,result.outcome==='first'))
+    submit(true)
+    advance(result.outcome==='first'&&result.rating!=='again'&&!waiting(frozen,date.getTime()),frozen)
+  }
+  // The rating also changes the live card, before navigation unmounts this
+  // step. Only offer a fresh attempt for an external edit or review.
+  if(rated||!current)return null
+  return <section className="panel stack ownp">
+    {stale?<div className="stack ownp-stale">
+      <h2>Diese Karte hat sich geändert</h2>
+      <p role="alert">Die Karte wurde bearbeitet oder bereits bewertet. Deine bisherige Antwort wird nicht gewertet.</p>
+      <button type="button" className="secondary" onClick={()=>freeze(current)}>
+        <RotateCcw aria-hidden="true"/>Aktuelle Karte laden
+      </button>
+    </div>:<Prompt card={frozen} mode={frozen.gap?'gap':'term'} finish={finish} selectable round={round}/>}
+  </section>
 }
 
 function Summary({results,close}:{results:Result[];close:()=>void}){
@@ -138,7 +200,7 @@ export function OwnPractice({cards,mode,close}:Props){
   function finish(result:Result){
     if(!card||changed)return
     const date=new Date()
-    set(s=>rateOwn(s,card,result.rating,date))
+    set(s=>rateOwn(s,card,result.rating,date,result.outcome==='first'))
     advance(old=>old.length===index?[...old,result]:old)
   }
   return <>

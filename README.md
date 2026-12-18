@@ -10,10 +10,10 @@ Start **Deine Tagesrunde** on **Heute** to work toward the remaining daily goal.
 
 1. Open **Heute** and choose **Lektion starten**. Read a neighborhood invitation, listen for a changed meeting place and write a reply.
 2. Use **Sprechen** to record yourself, play it back and compare it with a sample response. Recording is optional. Leaving the exercise discards the recording.
-3. Recall the six expressions. **Nochmal** brings a card back in ten minutes. Successful reviews increase the wait, up to 120 days. Practicing before a card is due preserves its interval.
+3. Recall the six expressions. **Nochmal** brings a card back in ten minutes. Successful reviews increase the wait, up to 120 days. Getting a card right early preserves its interval.
 4. Open **Fortschritt** to revisit mistakes and saved texts. Adjust the daily target and preferred learning path with the gear icon.
 
-A lesson counts one exercise per step. A standalone vocabulary session counts each card. Completion tracks practice. It does not certify proficiency.
+A lesson counts one exercise per step. In free practice, self-assessing a lesson card and completing its sentence exercise each count once per day. Completion tracks practice. It does not certify proficiency.
 
 ## Learning paths
 
@@ -38,6 +38,10 @@ In the local app, **Vortrag lokal umwandeln** and **Antwort lokal umwandeln** us
 Under **Wortschatz → [Eigene Karten](https://alexandrucristianrobert.github.io/German/#eigen)**, save up to 300 personal expressions with a definition or translation. Try **Karte erstellen** next to a lesson text or transcript. Tap a word or select the first and last words of a phrase. You can shorten a passage to one sentence, then keep the exact form for the gap and put the dictionary form at the top. In **Lesestudio**, tap an underlined expression to start with its meaning and sentence already filled in.
 
 Practice up to six cards at a time by recalling the German expression or filling the gap. After comparing spellings, rate your recall. Both modes share a review date and each card counts once a day. Find due cards under **Fortschritt**. Your cards, examples and review dates are part of your browser backup. They stay out of tutor requests.
+
+The [Wiederholungsplan](https://alexandrucristianrobert.github.io/German/#words/termine) in **Wortschatz** shows seven local calendar days. Today includes overdue cards. Pick a date to see the cues, filter by track or practice the cards due now. A mixed review alternates between expressions from lessons and your own cards. **Gezielt nachüben** lets you practice difficult forms again, including words you recognized on a flashcard but needed help to write in a sentence.
+
+Overdue personal cards also appear in **Deine Tagesrunde**. Choose **Lückentext** or **Ausdruck** before your first attempt. A correct first attempt plus **Gewusst** or **Leicht** earns **Gelöst**. A hint, correction or **Nochmal** marks the exercise for practice. Retrying immediately keeps the ten-minute review open. Your rating sets the regular review date. After a correction you can try again independently after ten minutes even if you chose a longer interval.
 
 **Lesestudio** has nine fictional articles about everyday decisions, programming and Azure delivery. For example, listen to Leo’s night train journey with **Nur hören**, then switch back to the text to identify evidence. Each of the 45 paragraphs has its own audio. Tap underlined expressions for explanations in German and English. Choose **Ausdruck merken** to practice the missing phrase under **Gemerkte Ausdrücke**.
 

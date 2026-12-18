@@ -1,6 +1,6 @@
 import { CourseLink } from './CourseLink'
 import { lazy, Suspense, useState } from 'react'
-import { Download, Upload, BookPlus, Flame, BookOpen, Layers, Check, ScanText, Blocks, Mic, ChevronRight } from 'lucide-react'
+import { Download, Upload, CalendarDays, BookPlus, Flame, BookOpen, Layers, Check, ScanText, Blocks, Mic, ChevronRight } from 'lucide-react'
 import { useStudy } from './store'
 import { decode, dueCards, finished, keyFor, localDay, offset, streak } from './learning'
 import { deck, lessons, skills, steps, trackKeys, tracks } from './content'
@@ -57,6 +57,10 @@ export function Progress(){
     <PlanLink/>
     {state.course&&<CourseLink/>}
     <Reviews/>
+    {(state.own?.some(c=>c.review)||Object.keys(state.reviews).length>0)&&<a className="panel row" href="#words/termine">
+      <CalendarDays/><span className="grow"><strong>Wiederholungsplan</strong>
+        <p className="muted">Fällige Ausdrücke schreiben und die nächsten sieben Tage ansehen</p></span><ChevronRight/>
+    </a>}
     {hasWork&&<Suspense fallback={<p role="status">Gespeicherte Aufgaben werden geladen …</p>}><ResumeWork/></Suspense>}
     <div className="numbers">
       <div className="panel"><Flame/><b>{streak(state,now)}</b>Tage in Folge</div>
@@ -124,7 +128,7 @@ export function Settings(){
       </label>
       <label>Tagesziel<select value={state.goal} onChange={e=>{const goal=Number(e.target.value);set(s=>({...s,goal}))}}>
         {[3,5,8,12].map(n=><option value={n} key={n}>{n} Übungen</option>)}</select></label>
-      <small>Jeder bearbeitete Lektionsschritt zählt als eine Übung. Beim freien Wortschatztraining zählt jede Karte einzeln.</small>
+      <small>Jeder bearbeitete Lektionsschritt zählt als eine Übung. Für jede Lernkarte zählen die Selbsteinschätzung und die Satzübung jeweils einmal pro Tag. Bei eigenen Karten gilt der Tagespunkt für beide Übungsformen zusammen.</small>
       <label>Fokus für die Tageslektion<select value={state.focus} onChange={e=>{
         const focus=e.target.value as typeof state.focus;set(s=>({...s,focus}))
       }}><option value="mix">Abwechselnd alle Lernpfade</option>

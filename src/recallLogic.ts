@@ -59,8 +59,11 @@ export function completeRecall(state:State,id:string,independent:boolean,now=new
   const pending=state.reviews[id]?.level===0&&state.reviews[id]?.due>time
   const updated=pending?state:schedule(state,id,independent?'good':'again',time)
   if(!attempted)return updated
-  const marked=markPlan(updated,'recall',id,independent,day)
+  // A correct answer copied immediately after a lapse is still rehearsal.
+  // Wait for the short review before recording an independent retrieval.
+  const confident=independent&&!pending
+  const marked=markPlan(updated,'recall',id,confident,day)
   if(once&&pending&&!previous.independent)return marked
   const counted=once?marked:record(marked,now)
-  return {...counted,recall:{...counted.recall,[id]:{day,independent}}}
+  return {...counted,recall:{...counted.recall,[id]:{day,independent:confident}}}
 }

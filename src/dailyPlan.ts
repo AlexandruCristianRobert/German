@@ -2,12 +2,13 @@ import { checkItems } from './check'
 import { byTrack, deck, lessons, steps, trackKeys } from './content'
 import type { State } from './learning'
 import { grammarIndex } from './grammarIndex'
+import { isOwnCardId, planKey } from './planState'
 import type { Lesson, Skill, Track } from './types'
 
 export type PlanReason = 'due' | 'missed' | 'check' | 'continue' | 'new' | 'refresh'
-export type PlanItem = { kind: 'drill' | 'recall' | 'syntax' | 'shadow' | 'grammatik'; id: string; reason: PlanReason }
+export type PlanItem = { kind: 'drill' | 'recall' | 'own' | 'syntax' | 'shadow' | 'grammatik'; id: string; reason: PlanReason }
 
-type Review = Exclude<PlanItem['kind'], 'drill'>
+type Review = Exclude<PlanItem['kind'], 'drill' | 'own'>
 interface Candidate {
   item: PlanItem
   lesson?: Lesson
@@ -62,6 +63,13 @@ export function suggest(state: State, now: Date, count: number, exclude: string[
       review('recall', card.id, card.lesson, state.reviews[card.id]?.due, state.recall?.[card.id]?.day)
     }
   }
+  // Both card sources share a single vocabulary budget. Personal text stays
+  // in the deck, so edits are reflected without copying it into the plan.
+  for (const card of state.own ?? []) {
+    if (!card.review || card.review.due > now.getTime() || card.day === day || !isOwnCardId(card.id) ||
+      (state.focus !== 'mix' && state.focus !== card.track) || blocked.has('own:' + card.id)) continue
+    pool.push({ item: { kind: 'own', id: card.id, reason: 'due' }, activity: 'recall', track: card.track, due: card.review.due })
+  }
   for (const task of grammarIndex) {
     const memory = state.grammatik?.[task.id]
     if (!memory || memory.due > now.getTime() || memory.day === day ||
@@ -87,8 +95,20 @@ export function suggest(state: State, now: Date, count: number, exclude: string[
 
   const activityCount = (c: Candidate) => picked.filter(p => p.activity === c.activity).length
   const trackCount = (c: Candidate) => picked.filter(p => p.track === c.track).length
+  // Start with the oldest card, then alternate decks when possible. A previous
+  // round's last completed deck also protects short, one-card rounds from starvation.
+  const prior = state.plan
+  let lastDeck = prior?.items.findLast(item =>
+    (item.kind === 'recall' || item.kind === 'own') && prior.marks[planKey(item)])?.kind
+  function oldest(options: Candidate[]) {
+    if (lastDeck && options.some(c => c.activity === 'recall' && c.item.kind !== lastDeck)) {
+      options = options.filter(c => c.item.kind !== lastDeck)
+    }
+    return lowest(options, c => c.due)
+  }
   function take(choice: Candidate) {
     picked.push(choice)
+    if (choice.activity === 'recall') lastDeck = choice.item.kind
     pool.splice(pool.indexOf(choice), 1)
   }
 
@@ -106,7 +126,7 @@ export function suggest(state: State, now: Date, count: number, exclude: string[
       let options = pool.filter(c => c.item.reason === reason && activityCount(c) < limit)
       if (!options.length) continue
       options = lowest(options, activityCount)
-      if (reason === 'due') options = lowest(options, c => c.due)
+      if (reason === 'due') options = oldest(options)
       take(lowest(options, trackCount)[0])
     }
     if (picked.length === before) break
@@ -130,7 +150,7 @@ export function suggest(state: State, now: Date, count: number, exclude: string[
   while (picked.length < size && pool.length) {
     const drills = pool.filter(c => c.item.kind === 'drill')
     if (!drills.length) {
-      take(lowest(pool, c => c.due)[0])
+      take(oldest(pool)[0])
       continue
     }
     // Reserve room for active production and a technical context even

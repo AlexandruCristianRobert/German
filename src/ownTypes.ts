@@ -13,6 +13,7 @@ export type OwnCard=OwnDraft & {
   id:string
   review?:{level:number;due:number}
   day?:string
+  retryAfter?:number
 }
 export function blankDraft(track:Track='alltag'):OwnDraft{
   return {term:'',meaning:'',example:'',gap:'',track}
