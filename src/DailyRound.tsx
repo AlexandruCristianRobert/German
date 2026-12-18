@@ -3,6 +3,7 @@ import { ArrowRight, Check, ChevronLeft, ChevronRight, RotateCw, Target } from '
 import { deck, findLesson, skills, trackKeys, tracks } from './content'
 import { grammarInfo, grammarTopics } from './grammarIndex'
 import { suggest, type PlanItem, type PlanReason } from './dailyPlan'
+import CheckCue from './CheckCue'
 import { Exercise, LessonContext } from './Lesson'
 import { localDay } from './learning'
 import { planKey, validPlan, type Plan } from './planState'
@@ -60,6 +61,7 @@ function Task({round,index,expired}:{round:Plan;index:number;expired:boolean}){
       <h1>{item.kind==='drill'?label:title}</h1>
     </div>
     {expired&&<p role="status" className="soft">Ein neuer Tag hat begonnen. Du kannst diese Aufgabe noch abschließen und danach die neue Runde starten.</p>}
+    {item.reason==='check'&&item.kind==='drill'&&<CheckCue target={item.id}/>}
     {lesson&&item.kind==='drill'&&<LessonContext lesson={lesson} skill={skill}/>}
     {lesson&&item.kind==='drill'&&<Exercise lesson={lesson} skill={skill} advance={advance}/>}
     {own&&<PlannedOwn card={own} advance={advance}/>}

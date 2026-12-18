@@ -285,7 +285,7 @@ aba901f  Kontaktseite überarbeitet
       { de: 'zusätzliche Kapazität beantragen', en: 'to request additional capacity', example: 'Wir beantragen zusätzliche Kapazität für die Testphase.' },
     ],
     writing: {
-      task: 'Bitte die Teamleitung um einen zeitlich begrenzten Versuch mit zwei parallelen Aufträgen.',
+      task: 'Schreibe die Anfrage, die Deniz vor der Zusage für Mittwoch gestellt hat. Bitte die Teamleitung um einen befristeten Versuch mit zwei parallelen Aufträgen.',
       check: ['Den Engpass erklären', 'Einen Zeitraum vorschlagen', 'Zwei Messwerte nennen'],
       model: 'Obwohl zwei Agenten bereitstehen, darf unsere Organisation derzeit nur einen Auftrag gleichzeitig ausführen. Könnten wir am Mittwoch versuchsweise einen zweiten parallelen Auftrag nutzen? Ich würde die Wartezeiten und die tatsächlichen Laufzeiten mit den Werten der Vorwoche vergleichen. So könnten wir den Nutzen vor einer dauerhaften Entscheidung beziffern.',
     },
@@ -463,7 +463,7 @@ Testphase                erfolgreich`,
       model: 'Für jede Bereitstellung in der Produktionsumgebung ist die Zustimmung einer dazu berechtigten Person aus dem Betrieb erforderlich. Wer den jeweiligen Lauf angestoßen hat, darf ihn nicht selbst genehmigen. Die zuständige Administratorin verwaltet die Prüfung an der Produktionsumgebung. Für das Testsystem gilt weiterhin das bisherige Verfahren.',
     },
     speaking: {
-      task: 'Bitte Tim telefonisch um eine ausnahmsweise frühere Prüfung, weil die aktuelle Version den Versand blockiert.',
+      task: 'Tim vertritt heute die Kollegin vom Spätdienst. Bitte ihn telefonisch um eine frühere Prüfung, weil die aktuelle Version den Versand blockiert.',
       check: ['Die Dringlichkeit begründen', 'Den Teststand nennen', 'Höflich um eine unabhängige Prüfung bitten'],
       model: 'Hallo Tim, hast du kurz Zeit? Mit der aktuellen Version können wir die heutige Ausgabe leider nicht verschicken. Die Korrektur hat auf dem Testsystem funktioniert. Da ich den Lauf selbst gestartet habe, brauche ich eine zweite Person. Könntest du dir den Stand bitte noch vor dem Versand ansehen und über die Freigabe entscheiden?',
     },

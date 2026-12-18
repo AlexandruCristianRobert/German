@@ -81,7 +81,11 @@ Each step solved on the first attempt without a hint earns one point. Capitaliza
 
 **Satzbau** offers one sentence per lesson. Arrange German phrases, or finish the same sentence from memory using an English cue. Sample answers and hints explain why a particular order works. Free writing is compared with authored examples, so other correct phrasings may differ. Try them with the local tutor. Difficult sentences return after ten minutes. Each sentence counts once per day and its schedule is included in backups.
 
-Take **B2-Kurzcheck** for a nine-question warm-up with targeted practice suggestions. **Diktat** compares your transcript with a recording and distinguishes omissions from spelling and capitalization. **Code-Werkstatt** has five guided repair exercises with test cases and a German review task. **Pipeline-Labor** simulates four Azure Pipelines challenges with YAML previews and 21 test cases.
+**B2-Kurzcheck** saves each confirmed answer. After nine questions, work on the weakest area with a targeted lesson or type nine new examples, including three listening tasks. The summary distinguishes first-try answers from self-corrections or help. Retakes keep the previous assessment until the final question. Each completed check and each solved example can count once per day. The check is for practice and gives no official level estimate.
+
+**Gezielt wiederholen** on Home and Progress uses prior results for listening, reading, dialogues and presentations. It suggests new attempts in your selected track first. Open Progress for the full list. Standalone speaking, writing and coding exercises also include the original scenario under **Situation nachlesen**.
+
+**Diktat** compares your transcript with a recording and distinguishes omissions from spelling and capitalization. **Code-Werkstatt** has five guided repair exercises with test cases and a German review task. **Pipeline-Labor** simulates four Azure Pipelines challenges with YAML previews and 21 test cases.
 
 | Path | Lessons | Focus |
 | --- | ---: | --- |

@@ -10,6 +10,8 @@ import { sqlExercises } from './content/sql'
 import { yamlTasks } from './content/yaml'
 import { keyFor } from './learning'
 import { useStudy } from './store'
+import { Strengthen } from './Strengthen'
+import { practiceAgain } from './recommendPractice'
 
 type Entry={
   title:string
@@ -107,18 +109,31 @@ export default function ResumeWork(){
     const status=draft.day?labStatus(draft.day):draft.gap?'Teamnachricht bearbeiten':'Simulation fortsetzen'
     return [{title:item.title,href:'#git/'+item.id,status,completed:!!draft.day}]
   })
-  if(!writing.length&&!reading.length&&!sql.length&&!yaml.length&&!git.length&&!radio.length&&!javascript.length&&!speeches.length)return null
-  return <section className="panel stack resume-work" aria-labelledby="resume-heading">
+  // A retry can also be a saved draft. Keep one link with both the result
+  // and its current progress so it stays clear where to resume.
+  const pending=new Set(practiceAgain(state).map(item=>'#'+item.kind+'/'+item.id))
+  const statuses=new Map<string,string>()
+  function separate(entries:Entry[]){
+    return entries.filter(item=>{
+      if(!pending.has(item.href))return true
+      if(item.status&&(!item.href.startsWith('#radio/')||!item.completed))statuses.set(item.href,item.status)
+      return false
+    })
+  }
+  const texts=separate(reading), episodes=separate(radio), presentations=separate(speeches)
+  const review=<Strengthen expand statuses={statuses}/>
+  if(!writing.length&&!texts.length&&!sql.length&&!yaml.length&&!git.length&&!episodes.length&&!javascript.length&&!presentations.length)return review
+  return <>{review}<section className="panel stack resume-work" aria-labelledby="resume-heading">
     <h2 id="resume-heading">Weiterarbeiten</h2>
     <div className="resume-groups">
       <Group title="Deine Texte" Icon={NotebookPen} items={writing}/>
-      <Group title="Kurzvortrag" Icon={Presentation} items={speeches}/>
-      <Group title="Hörstudio" Icon={Headphones} items={radio}/>
-      <Group title="Lesestudio" Icon={BookOpen} items={reading}/>
+      <Group title="Kurzvortrag" Icon={Presentation} items={presentations}/>
+      <Group title="Hörstudio" Icon={Headphones} items={episodes}/>
+      <Group title="Lesestudio" Icon={BookOpen} items={texts}/>
       <Group title="SQL-Labor" Icon={Braces} items={sql}/>
       <Group title="JavaScript-Labor" Icon={FileCode2} items={javascript}/>
       <Group title="Git-Labor" Icon={GitFork} items={git}/>
       <Group title="YAML-Werkstatt" Icon={CodeXml} items={yaml}/>
     </div>
-  </section>
+  </section></>
 }

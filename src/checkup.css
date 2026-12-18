@@ -1,0 +1,13 @@
+.check-focus h3 { margin: 4px 0 6px }
+.check-focus a { margin-top: 12px }
+.example-meter { display: flex; margin-top: 8px }
+.example-meter span+span { background: #d29d40 }
+.example-list { padding: 0; margin: 0; list-style: none }
+.example-list a { padding: 13px 4px; border-top: 1px solid var(--line); color: var(--green) }
+.example-list a:hover strong { text-decoration: underline; text-underline-offset: 3px }
+.example-list small, .example-list strong { display: block }
+.example-list strong { margin: 2px 0 }
+.example-phrase { font-size: 1.15rem; line-height: 1.7 }
+.example-phrase span { display: inline-block; color: var(--green); letter-spacing: 3px; font-weight: 700 }
+.example-editor { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) }
+.example-editor label { font-weight: 650 }

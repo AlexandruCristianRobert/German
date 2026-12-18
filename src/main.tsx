@@ -15,6 +15,7 @@ import './styles.css'
 
 const Tutor=import.meta.env.DEV?lazy(()=>import('./Tutor')):null
 const GuidedCourse=lazy(()=>import('./GuidedCourse'))
+const CheckCue=lazy(()=>import('./CheckCue'))
 const Checkup=lazy(()=>import('./Checkup').then(m=>({default:m.Checkup})))
 const Dictation=lazy(()=>import('./Dictation').then(m=>({default:m.Dictation})))
 const Progress=lazy(()=>import('./Personal').then(m=>({default:m.Progress})))
@@ -48,7 +49,7 @@ function Page({path}:{path:string}){
   const filter=(section==='courses'?id:option) as Track
   const track=trackKeys.includes(filter)?filter:undefined
   if(section==='kurs')return <Suspense fallback={<main>Dein Kurs wird geladen …</main>}><GuidedCourse mode={id} chapter={option} action={context} page={route=><Page path={route}/>}/></Suspense>
-  if(section==='check')return <Checkup/>
+  if(section==='check')return <Checkup start={id}/>
   if(section==='plan')return <Suspense fallback={<main>Deine Runde wird zusammengestellt …</main>}><DailyRound route={path.slice(5)}/></Suspense>
   if(section==='grammatik')return <Suspense fallback={<main>Fehlersuche wird geladen …</main>}><Grammar start={id} filter={option}/></Suspense>
   if(section==='syntax')return <Suspense fallback={<main>Satzbau wird geladen …</main>}><Syntax filter={id}/></Suspense>
@@ -68,7 +69,7 @@ function Page({path}:{path:string}){
   if(section==='courses')return <Courses track={track}/>
   if(section==='practice'&&Object.hasOwn(skills,id))return <Courses skill={id as Skill} track={track}/>
   if(section==='lesson'&&lesson)return <LessonView lesson={lesson} resume={steps(lesson).find(k=>k===option)}/>
-  if(section==='drill'&&lesson&&steps(lesson).includes(option as Skill))return <LessonView lesson={lesson} only={option as Skill}/>
+  if(section==='drill'&&lesson&&steps(lesson).includes(option as Skill))return <LessonView lesson={lesson} only={option as Skill} cue={context==='check'?<CheckCue target={id+'/'+option}/>:undefined}/>
   if(section==='eigen')return <Suspense fallback={<main>Deine Karten werden geladen …</main>}><OwnCards due={id==='faellig'}/></Suspense>
   if(section==='words')return <Vocabulary filter={id||''} scope={option}/>
   if(section==='progress')return <Progress/>

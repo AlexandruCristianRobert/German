@@ -29,7 +29,9 @@ export interface State {
   radio?:Record<string,RadioLog>
   reader?:Record<string,ReadingLog>
   dialogs?:Record<string,{day:string;confident:number}>
-  check?: {answers:number[];day:string}
+  check?: {answers:number[];day:string;withText?:number[];practice?:Record<string,{day:string;mark:'help'|'supported'|'independent'}>}
+  checkDraft?:number[]
+  checkDraftText?:number[]
   goal: number
   name: string
   focus: Track | 'mix'
@@ -211,12 +213,12 @@ function keepFields<T extends object>(value:T, allowed:Record<keyof T,1>) {
 function stripLegacyExtras(s:State) {
   keepFields(s,{
     version:1, goal:1, name:1, focus:1, last:1, days:1, done:1, missed:1,
-    drafts:1, writingOriginals:1, bookmarks:1, pinnedTasks:1, check:1, plan:1,
+    drafts:1, writingOriginals:1, bookmarks:1, pinnedTasks:1, check:1, checkDraft:1, checkDraftText:1, plan:1,
     course:1, courseSentences:1, own:1, reviews:1, flashDays:1, recall:1,
     grammatik:1, syntax:1, shadow:1, dialogs:1, talks:1, reader:1, radio:1,
     sql:1, yaml:1, git:1, javascript:1,
   })
-  if (s.check) keepFields(s.check,{answers:1, day:1})
+  if (s.check) keepFields(s.check,{answers:1, day:1, withText:1, practice:1})
   if (s.plan) {
     keepFields(s.plan,{day:1, focus:1, items:1, marks:1})
     for (const item of s.plan.items) keepFields(item,{kind:1, id:1, reason:1})
@@ -228,6 +230,11 @@ function stripLegacyExtras(s:State) {
   for (const entry of Object.values(s.recall??{})) keepFields(entry,{day:1, independent:1})
   for (const entry of Object.values(s.sql??{})) keepFields(entry,{query:1, day:1})
   // The other record types already reject extra fields in their validators.
+}
+
+function validTextUse(value:unknown, through=9){
+  return value===undefined||Array.isArray(value)&&value.length<=3&&new Set(value).size===value.length&&
+    value.every(number=>[3,6,9].includes(number)&&number<=through)
 }
 
 export function decode(text: string): State {
@@ -251,8 +258,14 @@ export function decode(text: string): State {
     },k=>/\/[01]$/.test(k)&&dialogLessons.includes(k.slice(0,-2)))) ||
     (s.check!==undefined && (!Array.isArray(s.check?.answers) || s.check.answers.length!==9 ||
       !s.check.answers.every((v:unknown)=>[0,1,2].includes(v as number)) ||
-      !validDay(s.check.day))) ||
+      !validDay(s.check.day) || !validTextUse(s.check.withText) ||
+      (s.check.practice!==undefined&&!mapOf(s.check.practice,v=>{
+        const entry=v as {day:string;mark:string}
+        return !!entry&&Object.keys(entry).length===2&&validDay(entry.day)&&['help','supported','independent'].includes(entry.mark)
+      },k=>/^[1-9]$/.test(k))))) ||
+    (s.checkDraft!==undefined&&(!Array.isArray(s.checkDraft)||s.checkDraft.length>8||!s.checkDraft.every((v:unknown)=>[0,1,2].includes(v as number)))) ||
     !['mix', ...trackKeys].includes(s.focus) || !(s.last === '' || findLesson(s.last)) ||
+    !validTextUse(s.checkDraftText,(s.checkDraft?.length??0)+1) ||
     !mapOf(s.days, v => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 1e9,validDay) ||
     !mapOf(s.done, isBool, isStep) || !mapOf(s.missed, isBool, isStep) ||
     !validDrafts(s.drafts) || (s.writingOriginals!==undefined&&!validDrafts(s.writingOriginals)) ||

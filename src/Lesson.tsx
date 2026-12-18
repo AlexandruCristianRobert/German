@@ -8,6 +8,7 @@ import { relatedRadio } from './radioTypes'
 import { relatedJs } from './jsTypes'
 import { relatedGit } from './gitTypes'
 import { relatedSql } from './sqlLinks'
+import { relatedYaml } from './yamlTypes'
 import { ArrowRight, Check, ChevronLeft, CircleCheck, Info, MessagesSquare, RotateCcw } from 'lucide-react'
 import { deck, skills, steps, tracks } from './content'
 import type { Lesson, Prompt, Quiz, Skill } from './types'
@@ -113,16 +114,17 @@ function Glossary({lesson}:{lesson:Lesson}){
 }
 
 export function LessonContext({lesson,skill}:{lesson:Lesson;skill:Skill}){
+  const [expanded,expand]=useState(false)
   return ['writing','speaking','lab'].includes(skill)&&
-      <details className="soft"><summary>Situation nachlesen</summary>
-        <div className="stack">
+      <details className="soft" onToggle={e=>expand(e.currentTarget.open)}><summary>Situation nachlesen</summary>
+        {expanded&&<div className="stack">
           <p>{lesson.reading}</p>
           {skill!=='lab'&&<>
             <Player file={lesson.id+'-listening'}/>
             <details><summary>Transkript anzeigen</summary><p>{lesson.listening}</p></details>
             {lesson.lab&&<pre tabIndex={0}><code>{lesson.lab.code}</code></pre>}
           </>}
-        </div>
+        </div>}
       </details>
 }
 
@@ -161,6 +163,7 @@ export function Exercise({lesson:l,skill,advance}:{lesson:Lesson;skill:Skill;adv
       {relatedJs(l.id)&&<a className="text-button" href={'#js/'+relatedJs(l.id)}>Passende JavaScript-Aufgabe lösen</a>}
       {relatedGit(l.id)&&<a className="text-button" href={'#git/'+relatedGit(l.id)}>Passende Git-Aufgabe lösen</a>}
       {relatedSql(l.id)&&<a className="text-button" href={'#sql/'+relatedSql(l.id)}>Passende SQL-Aufgabe lösen</a>}
+      {relatedYaml(l.id).map(task=><a className="text-button" key={task.id} href={'#yaml/'+task.id}>YAML-Werkstatt · {task.title}</a>)}
       {l.source&&<a className="text-button" href={l.source} target="_blank" rel="noreferrer">In Microsoft Learn nachlesen</a>}
       {localTutor&&<a href={'#tutor/'+l.track+'/'+l.id} className="text-button"><MessagesSquare/>Mit KI diskutieren</a>}
     </>}
@@ -171,7 +174,7 @@ export function Exercise({lesson:l,skill,advance}:{lesson:Lesson;skill:Skill;adv
   </div>
 }
 
-export function LessonView({lesson:l,only,resume}:{lesson:Lesson;only?:Skill;resume?:Skill}){
+export function LessonView({lesson:l,only,resume,cue}:{lesson:Lesson;only?:Skill;resume?:Skill;cue?:React.ReactNode}){
   const {state,set}=useStudy()
   const list=steps(l)
   const [current,go]=useState<Skill|'end'>(only||resume||nextStep(state,l))
@@ -189,13 +192,15 @@ export function LessonView({lesson:l,only,resume}:{lesson:Lesson;only?:Skill;res
     document.querySelector<HTMLElement>('main h1')?.focus()
   }
   const next= recommended(state)
-  const exit=only?'#practice/'+only:'#courses/'+l.track
+  const exit=cue?'#check':only?'#practice/'+only:'#courses/'+l.track
   return <main className="narrow stack lesson">
-    <a className="text-button" href={exit}><ChevronLeft/>{only?skills[only]:tracks[l.track].full}</a>
+    <a className="text-button" href={exit}><ChevronLeft/>{cue?'Zum Kurzcheck':only?skills[only]:tracks[l.track].full}</a>
     <h1 tabIndex={-1}>{l.title}</h1>
     {!only&&<nav aria-label="Aufgaben" className="steps">{list.map(k=>
       <button key={k} className={state.done[keyFor(l,k)]?'done':''} aria-current={k===current?'step':undefined}
         onClick={()=>{if(current!==k)move(k)}}>{state.done[keyFor(l,k)]?<Check/>:<SkillIcon skill={k}/>}{skills[k]}</button>)}</nav>}
+    {current!=='end'&&cue}
+    {current!=='end'&&<LessonContext key={current} lesson={l} skill={current}/>}
     {current!=='end'?<Exercise key={current+round} lesson={l} skill={current} advance={()=>{
       const remaining=pending.filter(k=>k!==current)
       queue(remaining)
@@ -206,7 +211,7 @@ export function LessonView({lesson:l,only,resume}:{lesson:Lesson;only?:Skill;res
       <h2>{only?'Übung geschafft!':'Lektion abgeschlossen!'}</h2>
       <p>Du findest deine Übungen und offenen Wiederholungen im Fortschritt.</p>
       <div className="row wrap">
-        <a className="primary" href={only?exit:next===l?'#courses':'#lesson/'+next.id}>{only?'Weitere Übungen':next===l?'Zu den Lektionen':'Nächste Lektion'}<ArrowRight/></a>
+        <a className="primary" href={only?exit:next===l?'#courses':'#lesson/'+next.id}>{cue?'Zur Auswertung':only?'Weitere Übungen':next===l?'Zu den Lektionen':'Nächste Lektion'}<ArrowRight/></a>
         <a className="secondary" href="#progress">Fortschritt ansehen</a>
       </div>
       <button className="text-button" onClick={()=>{queue(list);move(only||'reading')}}><RotateCcw/>Wiederholen</button>

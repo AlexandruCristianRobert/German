@@ -11,6 +11,8 @@ import { PlanLink } from './Home'
 import { DialogLink, GrammarLink, ReaderLink, SkillIcon } from './ui'
 import { Offline } from './Offline'
 import { results } from './check'
+import { Strengthen } from './Strengthen'
+import { practiceAgain } from './recommendPractice'
 import './resume.css'
 
 const ResumeWork=lazy(()=>import('./ResumeWork'))
@@ -27,6 +29,7 @@ function Reviews(){
   ].filter(item=>item.count>0)
   const missed=lessons.flatMap(l=>steps(l).filter(k=>state.missed[keyFor(l,k)])
     .map(k=><LessonLink key={keyFor(l,k)} lesson={l} skill={k} repeat/>))
+  if(!missed.length&&!due.length&&practiceAgain(state).length)return null
   return <section className="panel rows progress-reviews" aria-labelledby="review-heading">
     <h2 id="review-heading">Fehler und Wiederholungen</h2>
     {!!due.length&&<div className="review-links">
@@ -58,6 +61,7 @@ export function Progress(){
     <PlanLink/>
     {state.course&&<CourseLink/>}
     <Reviews/>
+    {!hasWork&&<Strengthen expand/>}
     {(state.own?.some(c=>c.review)||Object.keys(state.reviews).length>0)&&<a className="panel row" href="#words/termine">
       <CalendarDays/><span className="grow"><strong>Wiederholungsplan</strong>
         <p className="muted">Fällige Ausdrücke schreiben und die nächsten sieben Tage ansehen</p></span><ChevronRight/>
@@ -76,7 +80,7 @@ export function Progress(){
           <span>{n}</span><div style={{height:Math.max(3,76*n/max)}}/><small>{d.getDate()}.</small></div>
       })}</div>
     </section>
-    <a className="text-button" href="#check">{state.check?'B2-Kurzcheck · '+results(state.check.answers).score+' von 9 richtig · Auswertung ansehen':'B2-Kurzcheck starten'}</a>
+    <a className="text-button" href="#check">{state.checkDraft?'B2-Kurzcheck fortsetzen · Aufgabe '+(state.checkDraft.length+1)+' von 9':state.check?'B2-Kurzcheck · '+results(state.check.answers).score+' von 9 richtig · Auswertung ansehen':'B2-Kurzcheck starten'}</a>
     {state.grammatik&&<section className="panel rows">
       <h2>Grammatikfehler erkennen</h2>
       <p className="muted">{Object.values(state.grammatik).filter(m=>m.score===3).length} von {Object.keys(state.grammatik).length} geübten Aufgaben zuletzt auf Anhieb gelöst.</p>

@@ -31,6 +31,16 @@ export type Diagnostic={message:string;line?:number;column?:number}
 export type Parsed={ok:true;config:Config}|{ok:false;issue:Diagnostic}
 export type Evidence={label:string;expected:string;actual:string;reason:string;pass:boolean}
 export const yamlLimit=4000
-export const yamlIds=['branch-filter','path-filter','mixed-push','parallel','chain','diagnostics']
+// Keep lesson navigation available without loading the editor or the full tasks.
+const yamlLinks:Pick<Assignment,'id'|'lesson'|'title'>[]=[
+  {id:'branch-filter',lesson:'azure-01',title:'Vor der Inventur'},
+  {id:'path-filter',lesson:'azure-01',title:'Die digitale Ausstellung'},
+  {id:'mixed-push',lesson:'azure-01',title:'Fahrplan und Hilfe'},
+  {id:'parallel',lesson:'azure-05',title:'Barrierefreie Vorschau'},
+  {id:'chain',lesson:'azure-05',title:'Umzug des Bibliothekskatalogs'},
+  {id:'diagnostics',lesson:'azure-06',title:'Ein Alarm zu viel'},
+]
+export const yamlIds=yamlLinks.map(item=>item.id)
+export const relatedYaml=(lesson:string)=>yamlLinks.filter(item=>item.lesson===lesson)
 export const answerLimit=700
 export type YamlDraft={source:string;comment?:string;day?:string}

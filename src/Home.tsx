@@ -7,6 +7,7 @@ import { useStudy } from './store'
 import { Speaker } from './Media'
 import { ActivityLink, TalkLink, DialogLink, GitLink, JsLink, GrammarLink, RadioLink, ReaderLink, SaveWord, ShadowLink, SkillLinks, SqlLink, SyntaxLink, YamlLink } from './ui'
 
+const Strengthen=lazy(()=>import('./Strengthen').then(m=>({default:m.Strengthen})))
 const Pins=lazy(()=>import('./PracticeFinder').then(m=>({default:m.Pins})))
 const compact=window.matchMedia('(max-width:1030px)')
 function subscribe(listener:()=>void){
@@ -101,7 +102,7 @@ function ReviewLinks(){
   return <div className="panel recap">
     <a className="row" href={due?'#words/due':'#words'}><Layers/>Karteikarten <span>{due} fällig</span><ChevronRight/></a>
     <a className="row" href={'#words/context/'+state.focus}><PencilLine/>Wörter im Satz <span>{practiced} geübt</span><ChevronRight/></a>
-    <a className="row" href="#progress"><RotateCw/>{extra?'Wiederholen':'Fehler üben'} <span>{missed+extra}</span><ChevronRight/></a>
+    <a className="row" href="#progress"><RotateCw/>{extra?'Wiederholen':'Lektionsfehler'} <span>{missed+extra}</span><ChevronRight/></a>
   </div>
 }
 
@@ -111,7 +112,8 @@ export function Home(){
   const active=complete(state,lesson)>0 && !finished(state,lesson)
   const mobile=useSyncExternalStore(subscribe,()=>compact.matches)
   const focus=state.focus==='mix'?undefined:state.focus
-  const progress=<><Goal/><ReviewLinks/>{!!state.pinnedTasks?.length&&<Suspense fallback={null}><Pins/></Suspense>}</>
+  const review=<><ReviewLinks/>{(state.radio||state.reader||state.talks||state.dialogs)&&<Suspense fallback={null}><Strengthen/></Suspense>}</>
+  const progress=<><Goal/>{review}{!!state.pinnedTasks?.length&&<Suspense fallback={null}><Pins/></Suspense>}</>
   const time=now.getHours()
   const hello=time<5?'Hallo':time<11?'Guten Morgen':time<18?'Guten Tag':'Guten Abend'
   return <main className="home">
@@ -167,7 +169,7 @@ export function Home(){
       <aside className="home-side">
         {!mobile&&<Goal/>}
         <DailyWord/>
-        {!mobile&&<ReviewLinks/>}
+        {!mobile&&review}
         {!mobile&&!!state.pinnedTasks?.length&&<Suspense fallback={null}><Pins/></Suspense>}
       </aside>
     </div>

@@ -1,4 +1,4 @@
-import { checkItems } from './check'
+import { checkItems, results } from './check'
 import { byTrack, deck, lessons, steps, trackKeys } from './content'
 import type { State } from './learning'
 import { grammarIndex } from './grammarIndex'
@@ -35,8 +35,9 @@ export function suggest(state: State, now: Date, count: number, exclude: string[
   const day = new Date(midnight).toISOString().slice(0, 10)
   const blocked = new Set(exclude)
   const focus = (lesson: Lesson) => state.focus === 'mix' || state.focus === lesson.track
-  const targets = new Set(checkItems.filter((q, i) => state.check && state.check.answers[i] !== q.answer)
-    .map(q => q.target.join('/')))
+  const areas = state.check ? results(state.check.answers).areas : []
+  const targets = new Map(checkItems.filter((q, i) => state.check && state.check.answers[i] !== q.answer)
+    .map(q => [q.target.join('/'), areas.find(a => a.area === q.area)!.ok]))
   const pool: Candidate[] = []
   function add(item: PlanItem, lesson: Lesson, activity: Candidate['activity'], due = 0) {
     if (!blocked.has(item.kind + ':' + item.id)) pool.push({ item, lesson, track:lesson.track, activity, due })
@@ -127,6 +128,7 @@ export function suggest(state: State, now: Date, count: number, exclude: string[
       if (!options.length) continue
       options = lowest(options, activityCount)
       if (reason === 'due') options = oldest(options)
+      if (reason === 'check') options = lowest(options, c => targets.get(c.item.id)!)
       take(lowest(options, trackCount)[0])
     }
     if (picked.length === before) break

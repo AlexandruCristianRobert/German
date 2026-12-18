@@ -1,0 +1,14 @@
+.today-mobile .strengthen{grid-column:1/-1}
+.strengthen ul{list-style:none;padding:0;margin:6px 0 0}
+.strengthen li+li{border-top:1px solid var(--line)}
+.strengthen a{display:flex;align-items:center;gap:8px;line-height:1.35;min-height:44px;padding:12px 0}
+.strengthen li:last-child a{padding-bottom:0}
+.strengthen.panel details{margin-top:14px;padding-top:0}
+.strengthen summary{padding:11px 0;min-height:44px}
+.strengthen details[open] summary,.strengthen details ul{margin:0}
+.strengthen-copy{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;min-width:0;flex:1}
+.strengthen-copy>div{flex:1 1 15rem;min-width:0}
+.strengthen-copy small{display:block;margin-top:3px}
+.strengthen-copy span{font-size:.9rem;font-weight:650}
+.strengthen-copy span,.strengthen a svg{color:var(--green)}
+.strengthen a:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:3px}

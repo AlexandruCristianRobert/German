@@ -183,6 +183,8 @@ function Episode({b,scope}:{b:Broadcast;scope?:string}){
   const log=radioEntry(state,b.id)
   const player=useBroadcast(b,timing[b.id])
   const [page,go]=useState<Section>('quiz')
+  const [preview,setPreview]=useState(()=>scope==='review'&&log.checked)
+  const focusQuiz=useRef(false)
   // An imported opinion can be revised before taking the quiz on this device.
   const canWrite=!!log.day||!!log.reply.trim()||page==='opinion'
   const [index,setIndex]=useState(()=>Math.max(0,log.choices.findIndex(n=>n<0)))
@@ -212,6 +214,16 @@ function Episode({b,scope}:{b:Broadcast;scope?:string}){
   useLayoutEffect(()=>{
     if(!log.checked&&page==='text'&&!log.withText)go('quiz')
   },[log.checked,log.withText,page])
+  // A review link never resets answers on navigation. Wait for the retry
+  // to actually start before uncovering the quiz, including across tabs.
+  useLayoutEffect(()=>{
+    if(preview&&log.checked)return
+    if(preview)setPreview(false)
+    if(focusQuiz.current){
+      focusQuiz.current=false
+      section.current?.querySelector('h2')?.focus()
+    }
+  },[preview,log.checked])
   return <main className="stack radio-studio">
     <div className="row wrap between">
       <a className="text-button" href={filter?'#radio/'+filter:'#radio'}><ChevronLeft/>Hörstudio</a>
@@ -233,6 +245,19 @@ function Episode({b,scope}:{b:Broadcast;scope?:string}){
         </details>
       </div>
       <section className="panel stack radio-right" aria-label="Aufgaben und Transkript">
+        {preview&&log.checked?<div className="stack">
+          <h2>Noch einmal ohne Transkript?</h2>
+          <p>Hör dir das Gespräch an und beantworte die drei Fragen neu. Dein Bestwert, deine Notizen und dein eigener Beitrag bleiben erhalten.</p>
+          <button className="primary" onClick={()=>{
+            focusQuiz.current=true
+            player.reset()
+            act({type:'retry'})
+          }}><RotateCcw/>Erneut üben</button>
+          <button className="text-button" onClick={()=>{
+            focusQuiz.current=true
+            setPreview(false)
+          }}>Letzte Auswertung ansehen</button>
+        </div>:<>
         <div className="row wrap radio-menu">
           <button className="radio-small" aria-label={player.playing?'Audio pausieren':'Audio starten'}
             onClick={player.toggle}>{player.playing?<Pause size={17}/>:<Play size={17}/>}</button>
@@ -246,6 +271,7 @@ function Episode({b,scope}:{b:Broadcast;scope?:string}){
               next={'#radio/'+next.id+(filter?'/'+filter:'')}/>:
               <Questions index={index} show={show} b={b} log={log} act={act} player={player} write={()=>change('opinion')}/>}
         </div>
+        </>}
       </section>
     </div>
     <a className="text-button" href={'#drill/'+lesson.id+'/listening'}><Headphones/>Hörübung zur Lektion „{lesson.title}“</a>
