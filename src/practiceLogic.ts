@@ -9,6 +9,7 @@ export const formats:Record<PracticeKind,string>={
   workshop:'Code-Werkstatt',
   yaml:'YAML-Werkstatt',
   radio:'Hörstudio',
+  vortrag:'Kurzvortrag',
   js:'JavaScript-Labor',
   git:'Git-Labor',
   dialog:'Dialogtraining',
@@ -23,6 +24,7 @@ export const formats:Record<PracticeKind,string>={
 }
 export const kinds=Object.keys(formats) as PracticeKind[]
 const hints:Record<PracticeKind,string>={
+  vortrag:'speaking presentation talk',
   radio:'listening podcast Hörbeleg',
   js:'Entwicklung debug programmieren JavaScript Aufgaben',
   git:'version control Simulation staging',
@@ -114,6 +116,10 @@ export function practiceStatus(s:State,item:PracticeItem,now:number){
     case 'syntax': {
       const review=s[item.kind]?.[id]
       return review?(review.due<=now?'Fällig':'Geübt'):''
+    }
+    case 'vortrag': {
+      const log=s.talks?.[id]
+      return log?.last?'Geübt':log?'Stichpunkte':''
     }
     case 'radio': {
       const log=s.radio?.[id]

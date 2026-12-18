@@ -7,6 +7,8 @@ import { initial, decode } from '../src/learning'
 import { grammarIndex } from '../src/grammarIndex'
 import { dialogs } from '../src/content/dialogs'
 import { articles } from '../src/content/reader'
+import { talkIds } from '../src/talkLog'
+import { talkClip } from '../src/talkPractice'
 import { radioIds, radioFile } from '../src/radioTypes'
 import { articleClip } from '../src/readerTypes'
 import { fileName } from '../src/dialogLogic'
@@ -16,6 +18,10 @@ test('all recordings are present and have a nontrivial MPEG audio payload',()=>{
   for(const d of dialogs)names.push(...d.lines.map((_,i)=>fileName(d.lesson,i)))
   for(const g of grammarIndex)names.push('form-'+g.id+'-fix.mp3','form-'+g.id+'-new.mp3')
   names.push(...radioIds.map(radioFile))
+  for(const id of talkIds){
+    names.push(talkClip(id,'model')+'.mp3')
+    for(const i of [0,1])names.push(talkClip(id,'ask',i)+'.mp3',talkClip(id,'reply',i)+'.mp3')
+  }
   for(const a of articles)names.push(...a.paragraphs.map((_,i)=>articleClip(a.id,i)))
   assert.deepEqual(readdirSync('public/audio').filter(n=>n.endsWith('.mp3')).sort(),names.sort())
   for(const name of names){

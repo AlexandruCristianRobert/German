@@ -4,7 +4,7 @@ import { byTrack, steps, trackKeys, tracks } from './content'
 import { complete, dayCard, dueCards, finished, localDay, offset, recommended, streak } from './learning'
 import { useStudy } from './store'
 import { Speaker } from './Media'
-import { ActivityLink, DialogLink, GitLink, JsLink, GrammarLink, RadioLink, ReaderLink, SaveWord, ShadowLink, SkillLinks, SqlLink, SyntaxLink, YamlLink } from './ui'
+import { ActivityLink, TalkLink, DialogLink, GitLink, JsLink, GrammarLink, RadioLink, ReaderLink, SaveWord, ShadowLink, SkillLinks, SqlLink, SyntaxLink, YamlLink } from './ui'
 
 const Pins=lazy(()=>import('./PracticeFinder').then(m=>({default:m.Pins})))
 const compact=window.matchMedia('(max-width:1030px)')
@@ -148,6 +148,7 @@ export function Home(){
               <GrammarLink track={focus}/>
               <ShadowLink track={focus}/>
               <DialogLink track={focus}/>
+              <TalkLink track={focus}/>
               <ActivityLink track="alltag"/>
             </section>
             <section><h3>Programmieren &amp; Azure</h3>

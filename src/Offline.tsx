@@ -29,7 +29,7 @@ export function Offline(){
   }
   return <section className="panel stack">
     <h2>Offline üben</h2>
-    <p>Lektionen und angehörte Beispielsätze werden im Browser zwischengespeichert. Lade alle Audiodateien für unterwegs herunter (rund 35 MB).</p>
+    <p>Lektionen und angehörte Beispielsätze werden im Browser zwischengespeichert. Lade alle Audiodateien für unterwegs herunter (rund 48 MB).</p>
     <button className="secondary" disabled={busy} onClick={prepare}><Download/>Alle Audios speichern</button>
     <span role="status">{label}</span>
   </section>

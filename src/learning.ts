@@ -1,3 +1,4 @@
+import { talkIds, validTalkLog, type TalkLog } from './talkLog'
 import { validOwn } from './ownLogic'
 import type { OwnCard } from './ownTypes'
 import type { Lesson, Skill, Track } from './types'
@@ -21,6 +22,7 @@ export interface State {
   pinnedTasks?:string[]
   own?:OwnCard[]
   javascript?:Partial<Record<JsId,JsDraft>>
+  talks?:Record<string,TalkLog>
   radio?:Record<string,RadioLog>
   reader?:Record<string,ReadingLog>
   dialogs?:Record<string,{day:string;confident:number}>
@@ -169,6 +171,7 @@ function mapOf(obj: unknown, accept: (v: unknown) => boolean, validKey: (k: stri
 const practiceIds=new Set([
   ...grammarIndex.map(g=>'grammatik:'+g.id),
   ...lessons.flatMap(l=>['shadow','syntax','context','dictation','writing'].map(k=>k+':'+l.id)),
+  ...talkIds.map(id=>'vortrag:'+id),
   ...radioIds.map(id=>'radio:'+id),
   ...articleIds.map(id=>'lesen:'+id),
   ...dialogLessons.map(id=>'dialog:'+id),
@@ -200,6 +203,7 @@ export function decode(text: string): State {
     (s.plan!==undefined&&!validPlan(s.plan)) ||
     (s.pinnedTasks!==undefined&&!validPins(s.pinnedTasks)) ||
     (s.own!==undefined&&!validOwn(s.own)) ||
+    (s.talks!==undefined&&!mapOf(s.talks,v=>validTalkLog(v,validDay),k=>talkIds.includes(k))) ||
     (s.radio!==undefined&&!mapOf(s.radio,validRadio,k=>Object.hasOwn(radioLessons,k))) ||
     (s.reader!==undefined&&!mapOf(s.reader,validArticle,k=>articleIds.includes(k))) ||
     (s.dialogs!==undefined&&!mapOf(s.dialogs,v=>{

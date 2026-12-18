@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUp, BookMarked, Bookmark, MessagesSquare, Square, Trash2 } from 'lucide-react'
 import { Notebook, useNotes, sameNote, type Note } from './Notebook'
 import { findLesson, lessons, tracks, trackKeys } from './content'
@@ -16,6 +16,8 @@ import { ReadReply, stopTutorVoice } from './TutorVoice'
 import { TutorMic } from './TutorMic'
 import './tutor.css'
 import { useStudy } from './store'
+import { findTalk } from './content/talks'
+import { takeTalk, talkOriginal } from './talkBridge'
 import { takeDialog } from './dialogBridge'
 import { articles } from './content/reader'
 import { findGrammar } from './content/grammar'
@@ -64,16 +66,17 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
     draft?.comment?.trim()?'Mein Kommentar: '+draft.comment:'',
   ].filter(Boolean).join('\n\n'):undefined
   const dialog=type==='role'&&topic&&(contextId==='dialog-0'||contextId==='dialog-1')
+  const talk=lesson==='vortrag'&&type==='conversation'?findTalk(contextId):undefined
   const radio=lesson==='radio'&&type==='conversation'?radioById(contextId):undefined
   const broadcast=radio?state.radio?.[radio.id]:undefined
   const grammar=lesson==='grammatik'&&type==='conversation'?findGrammar(contextId):undefined
   const article=lesson==='lesen'&&(type==='conversation'||type==='writing')?articles.find(a=>a.id===contextId):undefined
   const summary=type==='writing'&&article?state.reader?.[article.id]?.draft:undefined
-  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(radio?'.radio.'+radio.id:js?'.js.'+js.id:git?'.git.'+git.id:grammar?'.grammatik.'+grammar.id:article?'.reader.'+article.id:task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
+  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(talk?'.talk.'+talk.id:radio?'.radio.'+radio.id:js?'.js.'+js.id:git?'.git.'+git.id:grammar?'.grammatik.'+grammar.id:article?'.reader.'+article.id:task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
   const sqlQuestion=task?['Ich übe SQL auf Deutsch. Stelle mir zuerst eine Rückfrage zu meiner Abfrage. Bitte gib mir einen Hinweis, ohne die Lösung vorwegzunehmen.',task.goal,task.schema,state.sql?.[task.id]?.query??task.starter].join('\n\n'):undefined
   const [history,save]=useState<Turn[]>(()=>saved(id))
   const [nextIndex,increment]=useState(history.length)
-  const [text,change]=useState(()=>dialog?takeDialog(topic!.id):'')
+  const [text,change]=useState(()=>talk?takeTalk(talk.id):dialog?takeDialog(topic!.id):'')
   const [handoff,labelDraft]=useState(Boolean(dialog&&text))
   const [pending,wait]=useState('')
   const [dictating,lock]=useState(false)
@@ -118,15 +121,18 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
       view.scrollTop=tall?view.scrollTop+last.getBoundingClientRect().top-view.getBoundingClientRect().top-4:view.scrollHeight
     }
   },[history,id,pending,notebook])
-  const selection=js?topic!.id+'/js-'+js.id:radio?'radio/'+radio.id:grammar?'grammatik/'+grammar.id:article?'lesen/'+article.id:topic?.id??''
+  const selection=talk?'vortrag/'+talk.id:js?topic!.id+'/js-'+js.id:radio?'radio/'+radio.id:grammar?'grammatik/'+grammar.id:article?'lesen/'+article.id:topic?.id??''
   function choose(m:string,l:string){
     if(text.trim()&&!confirm('Die ungesendete Nachricht verwerfen und das Gespräch wechseln?'))return
-    const drop=((l.startsWith('grammatik/')||l.startsWith('radio/'))&&m!=='conversation')||(l.startsWith('lesen/')&&m!=='conversation'&&m!=='writing')
+    const drop=((l.startsWith('vortrag/')||l.startsWith('grammatik/')||l.startsWith('radio/'))&&m!=='conversation')||(l.startsWith('lesen/')&&m!=='conversation'&&m!=='writing')
     const target=drop?'':js&&l===selection&&m!=='code'?topic!.id:l
     location.hash='tutor/'+m+'/'+target
   }
+  const sourceTexts=useMemo(()=>talk?history.map((turn,i)=>
+    turn.correction&&history[i-1]?talkOriginal(history[i-1].text,turn.correction):''):[],[history,talk])
   function original(i:number){
     const value=history[i-1].text
+    if(talk)return sourceTexts[i]||value
     if(!js&&(!article||type!=='writing'))return value
     const marker=js?'\n\nMeine Nachricht\n':'\n\nMeine Kurzfassung\n'
     const at=value.lastIndexOf(marker)
@@ -178,6 +184,7 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
         </select></label>
         <label>Lektion<select value={selection} disabled={busy} onChange={e=>choose(type,e.target.value)}>
           {js&&<option value={selection}>JavaScript · {js.title}</option>}
+          {talk&&<option value={selection}>Kurzvortrag · {talk.title}</option>}
           {radio&&<option value={selection}>Hörstudio · {radio.title}</option>}
           {grammar&&<option value={selection}>Fehlersuche · {grammar.title}</option>}
           {article&&<option value={selection}>Lesestudio · {article.title}</option>}
@@ -207,7 +214,7 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
         </div>)}
         {pending&&<><div className="bubble user" role="group" aria-label="Du">{pending}</div><div className="muted">Codex antwortet …</div></>}
       </div>
-      {radio&&!pending?<div className="row wrap">
+      {talk&&!pending?<small>„{talk.title}“ · Nur Text, kein Audio. Entferne private Daten vor dem Senden.</small>:radio&&!pending?<div className="row wrap">
         {broadcast?.checked?<><button className="secondary" disabled={busy}
           onClick={()=>insert(radioPrompt(radio,broadcast.reply))}>Hörbeitrag einsetzen</button>
           <small>Transkript{broadcast.reply.trim()?' und deine Meinung':''}. Die Notizen bleiben auf deinem Gerät. Prüfe den Text vor dem Senden.</small></>:
@@ -271,7 +278,8 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
         <button disabled={busy} className="text-button" onClick={()=>showBook(true)}><BookMarked/>Korrekturheft ({notes.length})</button>
       </div>
     </div>}
-    {radio?<a className="text-button" href={'#radio/'+radio.id}>Zurück ins Hörstudio</a>:
+    {talk?<a className="text-button" href={'#vortrag/'+talk.id}>Zurück zum Kurzvortrag</a>:
+      radio?<a className="text-button" href={'#radio/'+radio.id}>Zurück ins Hörstudio</a>:
       js?<a className="text-button" href={'#js/'+js.id}>Zurück ins JavaScript-Labor</a>:
       git?<a className="text-button" href={'#git/'+git.id}>Zurück ins Git-Labor</a>:
       grammar?<a className="text-button" href={from==='plan'?'#plan':'#grammatik/'+(trackKeys.find(k=>k===from)??'mix')}>

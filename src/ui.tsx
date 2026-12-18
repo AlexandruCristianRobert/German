@@ -1,4 +1,4 @@
-import { FileCode2, BookOpen, Braces, Headphones, Languages, Mic, NotebookPen, SpellCheck, Bookmark, GitBranch, GitFork, CodeXml, AudioLines, ChevronRight, Blocks, ScanText } from 'lucide-react'
+import { Presentation, FileCode2, BookOpen, Braces, Headphones, Languages, Mic, NotebookPen, SpellCheck, Bookmark, GitBranch, GitFork, CodeXml, AudioLines, ChevronRight, Blocks, ScanText } from 'lucide-react'
 import type { Skill, Track } from './types'
 import { type Card, skills } from './content'
 import { useStudy } from './store'
@@ -28,6 +28,13 @@ export function ShadowLink({track}:{track?:Track}){
   return <a className="activity-link row" href={'#shadow/'+(track??'mix')}>
     <span className="row tile alltag"><Mic/></span>
     <div className="grow"><strong>Sprechtraining</strong><p className="muted">{due?due+' zur Wiederholung · ':''}Hör zu, sprich nach und vergleiche.</p></div>
+    <ChevronRight/>
+  </a>
+}
+export function TalkLink({track}:{track?:Track}){
+  return <a className="activity-link row" href={track?'#vortrag/'+track:'#vortrag'}>
+    <span className="row tile code"><Presentation/></span>
+    <div className="grow"><strong>Kurzvortrag</strong><p className="muted">Sprich zwei Minuten frei und antworte auf eine Rückfrage.</p></div>
     <ChevronRight/>
   </a>
 }

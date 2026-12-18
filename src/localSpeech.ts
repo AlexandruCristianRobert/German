@@ -27,7 +27,7 @@ const browser: SpeechIO = {
   fetch: (url, init) => fetch(url, init),
 }
 
-class SpeechError extends Error {}
+export class SpeechError extends Error {}
 const invalidAudio = 'Die Aufnahme lässt sich nicht lesen. Nimm deinen Text bitte erneut auf.'
 const interrupted = 'Die Aufnahme wurde unterbrochen. Versuche es bitte noch einmal.'
 const unavailable = 'Die lokale Spracherkennung ist nicht erreichbar. Prüfe, ob der lokale Dienst läuft.'
@@ -61,12 +61,34 @@ export function pcmBase64(audio: Decoded): string {
 function responseError(status: number) {
   switch (status) {
     case 400: case 413: return invalidAudio
-    case 422: return silence
     case 429: return 'Die Spracherkennung ist gerade beschäftigt. Versuche es gleich noch einmal.'
     case 503: return 'Die lokale Spracherkennung ist noch nicht eingerichtet.'
     case 408: case 504: return timeout
     default: return unavailable
   }
+}
+
+// Only an explicit 422 means the recognizer detected no speech. A malformed
+// success response must never be treated as a pause in a longer recording.
+export async function transcribePcm(pcm: string, signal: AbortSignal, io: Pick<SpeechIO, 'fetch'> = browser) {
+  signal.throwIfAborted()
+  const response = await io.fetch('./api/transcribe', {
+    method: 'POST', mode: 'same-origin', redirect: 'error', credentials: 'omit', cache: 'no-store',
+    headers: { 'Content-Type': 'application/json', 'X-Sprachwerk': '1' },
+    body: JSON.stringify({ pcm }), signal,
+  })
+  signal.throwIfAborted()
+  if (response.status === 422) return undefined
+  if (!response.ok) throw new SpeechError(responseError(response.status))
+  const result: unknown = await response.json()
+  signal.throwIfAborted()
+  if (!result || typeof result !== 'object' || !('text' in result) || typeof result.text !== 'string' ||
+    result.text.trim().length > 3000) {
+    throw new SpeechError('Die lokale Spracherkennung hat keine gültige Antwort geliefert.')
+  }
+  const text = result.text.trim()
+  if (!text) throw new SpeechError(silence)
+  return text
 }
 
 interface Session {
@@ -145,19 +167,8 @@ export class LocalSpeech {
       signal.throwIfAborted()
       const pcm = pcmBase64(decoded)
       fallback = unavailable
-      const response = await this.io.fetch('./api/transcribe', {
-        method: 'POST', mode: 'same-origin', redirect: 'error', credentials: 'omit', cache: 'no-store',
-        headers: { 'Content-Type': 'application/json', 'X-Sprachwerk': '1' },
-        body: JSON.stringify({ pcm }), signal,
-      })
+      const text = await transcribePcm(pcm, signal, this.io)
       signal.throwIfAborted()
-      if (!response.ok) throw new SpeechError(responseError(response.status))
-      const result: unknown = await response.json()
-      signal.throwIfAborted()
-      if (!result || typeof result !== 'object' || !('text' in result) || typeof result.text !== 'string') {
-        throw new SpeechError('Die lokale Spracherkennung hat keine gültige Antwort geliefert.')
-      }
-      const text = result.text.trim()
       if (!text) throw new SpeechError(silence)
       this.finish('', text)
     } catch (error) {

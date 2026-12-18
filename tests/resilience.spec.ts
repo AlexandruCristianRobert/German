@@ -4,6 +4,8 @@ import { initial, storageKey, keyFor } from '../src/learning'
 import { grammarIndex } from '../src/grammarIndex'
 import { dialogs } from '../src/content/dialogs'
 import { articles } from '../src/content/reader'
+import { talkIds } from '../src/talkLog'
+import { talkClip } from '../src/talkPractice'
 import { radioIds, radioFile } from '../src/radioTypes'
 import { articleClip } from '../src/readerTypes'
 import { fileName } from '../src/dialogLogic'
@@ -127,6 +129,10 @@ test('public app has no tutor and plays downloaded German audio after disconnect
   for(const d of dialogs)files.push(...d.lines.map((_,i)=>fileName(d.lesson,i)))
   for(const g of grammarIndex)files.push('form-'+g.id+'-fix.mp3','form-'+g.id+'-new.mp3')
   files.push(...radioIds.map(radioFile))
+  for(const id of talkIds){
+    files.push(talkClip(id,'model')+'.mp3')
+    for(const i of [0,1])files.push(talkClip(id,'ask',i)+'.mp3',talkClip(id,'reply',i)+'.mp3')
+  }
   for(const a of articles)files.push(...a.paragraphs.map((_,i)=>articleClip(a.id,i)))
   const failures=await page.evaluate(async list=>{
     const ctx=new OfflineAudioContext(1,22050,22050)
@@ -136,7 +142,8 @@ test('public app has no tutor and plays downloaded German audio after disconnect
       try{
         const clip=await fetch('./audio/'+file)
         const buffer=await ctx.decodeAudioData(await clip.arrayBuffer())
-        const minimum=file.startsWith('radio-')?40:file.includes('-word-')?0.25:file.includes('-shadow-')?0.8:file.includes('-dialog-')?1.7:file.startsWith('form-')?1:3
+        const minimum=file.startsWith('talk-')?(file.includes('-model')?75:file.includes('-reply')?6:1.75):
+          file.startsWith('radio-')?40:file.includes('-word-')?0.25:file.includes('-shadow-')?0.8:file.includes('-dialog-')?1.7:file.startsWith('form-')?1:3
         if(buffer.duration<minimum||!buffer.getChannelData(0).some(sample=>Math.abs(sample)>.02))errors.push(file)
       }catch{errors.push(file)}
     }
