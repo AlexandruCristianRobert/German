@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { useSearchReturn } from './useSearchReturn'
 import { Check, ChevronRight, Search } from 'lucide-react'
 import type { Lesson, Skill, Track } from './types'
 import { lessons, skills, steps, studyGuide, trackKeys, tracks } from './content'
-import { complete, finished, keyFor, normalize } from './learning'
+import { complete, finished, keyFor, normalize, recommended } from './learning'
 import { useStudy } from './store'
 import { ActivityLink, DialogLink, ReaderLink, ShadowLink, SkillIcon, SqlLink, SyntaxLink, YamlLink } from './ui'
 
@@ -23,16 +24,24 @@ export function LessonLink({lesson:l,skill,repeat=false}:{lesson:Lesson;skill?:S
 }
 
 export function Courses({track,skill}:{track?:Track;skill?:Skill}){
-  const [query,change]=useState('')
+  const {state}=useStudy()
+  const {main,saved,remember}=useSearchReturn()
+  const [query,change]=useState(saved?.query??'')
+  const dictation=skill==='listening'||(!skill&&track==='alltag')
+  const lessonId=dictation&&track?recommended({...state,focus:track}).id:undefined
+  const term=normalize(query)
   const list=lessons.filter(l=>(!track||l.track===track)&&(!skill||steps(l).includes(skill))&&
-    normalize([l.title,l.intro,l.reading,l.grammar.sentence,l.lab?.code,...l.words.map(w=>w.de+' '+w.en)].join(' ')).includes(normalize(query)))
-  return <main className="narrow stack">
-    <h1>{skill?skills[skill]+' üben':'Lektionen'}</h1>
-    <div className="tabs row wrap">{[undefined,...trackKeys].filter(t=>!(skill==='lab'&&t==='alltag')).map(t=>
-      <a key={t||'all'} aria-current={track===t?'page':undefined} href={(skill?'#practice/'+skill:'#courses')+(t?'/'+t:'')}>{t?tracks[t].title:'Alle'}</a>)}</div>
+    normalize([l.title,l.intro,l.reading,l.grammar.sentence,l.lab?.code,...l.words.map(w=>w.de+' '+w.en)].join(' ')).includes(term))
+  return <main className="narrow stack" ref={main} onClick={remember({query})}>
+    <div className="row between wrap">
+      <h1>{skill?skills[skill]+' üben':'Lektionen'}</h1>
+      <a className="text-button" href={track?'#ueben/'+track:'#ueben'}>Übungen finden<ChevronRight aria-hidden="true"/></a>
+    </div>
+    <nav aria-label="Lernpfad wählen" className="tabs row wrap">{[undefined,...trackKeys].filter(t=>!(skill==='lab'&&t==='alltag')).map(t=>
+      <a key={t||'all'} aria-current={track===t?'page':undefined} href={(skill?'#practice/'+skill:'#courses')+(t?'/'+t:'')}>{t?tracks[t].title:'Alle'}</a>)}</nav>
     {track&&<p>{tracks[track].description} {track==='azure'&&<>Die Prüfung AZ-400 endet am 1. Februar 2027. <a className="text-button" target="_blank" rel="noreferrer" href={studyGuide}>Microsoft Learn</a></>}</p>}
     {((track&&!skill)||skill==='listening'||skill==='lab')&&<div className="panel rows">
-      {skill==='listening'?<ActivityLink track="alltag"/>:track?<ActivityLink track={track}/>:<><ActivityLink track="code"/><ActivityLink track="azure"/></>}
+      {dictation?<ActivityLink track="alltag" lessonId={lessonId}/>:track?<ActivityLink track={track}/>:<><ActivityLink track="code"/><ActivityLink track="azure"/></>}
       {skill!=='listening'&&track!=='alltag'&&<SqlLink/>}
       {skill!=='listening'&&(!track||track==='azure')&&<YamlLink/>}
     </div>}

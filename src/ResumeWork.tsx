@@ -1,0 +1,91 @@
+import { BookOpen, Braces, ChevronRight, CodeXml, NotebookPen, type LucideIcon } from 'lucide-react'
+import { lessons } from './content'
+import { articles } from './content/reader'
+import { sqlExercises } from './content/sql'
+import { yamlTasks } from './content/yaml'
+import { keyFor } from './learning'
+import { useStudy } from './store'
+
+type Entry={
+  title:string
+  href:string
+  status?:string
+  completed:boolean
+  preview?:{id:string;text:string;original?:string}
+}
+
+function WorkLink({item}:{item:Entry}){
+  const {title,href,status,preview}=item
+  if(preview)return <div className="resume-writing">
+    <details>
+      <summary id={preview.id}>{title}</summary>
+      <p className="prewrap">{preview.text.trim()?preview.text:preview.original}</p>
+      {preview.original&&<p><small>Erste Fassung zum Vergleichen gespeichert.</small></p>}
+    </details>
+    <a className="text-button" href={href} aria-describedby={preview.id}>Bearbeiten</a>
+  </div>
+  return <a className="row resume-link" href={href}>
+    <span className="grow"><strong>{title}</strong><small>{status}</small></span>
+    <ChevronRight size={18} aria-hidden="true"/>
+  </a>
+}
+
+function Group({title,Icon,items}:{title:string;Icon:LucideIcon;items:Entry[]}){
+  if(!items.length)return null
+  const ordered=[...items.filter(x=>!x.completed),...items.filter(x=>x.completed)]
+  return <div className="resume-group">
+    <h3 className="row"><Icon size={19} aria-hidden="true"/>{title}</h3>
+    {ordered.slice(0,2).map(item=><WorkLink item={item} key={item.href}/>)}
+    {items.length>2&&<details className="resume-more">
+      <summary>Weitere anzeigen ({items.length-2})</summary>
+      {ordered.slice(2).map(item=><WorkLink item={item} key={item.href}/>)}
+    </details>}
+  </div>
+}
+
+// A credit date records an earlier success. The saved code may have changed since then.
+function labStatus(day?:string){
+  return day?'Zuletzt gelöst am '+day.split('-').reverse().join('.'):'Entwurf bearbeiten'
+}
+
+export default function ResumeWork(){
+  const {state}=useStudy()
+  const writing=lessons.flatMap(l=>{
+    const text=state.drafts[l.id]??''
+    const original=state.writingOriginals?.[l.id]
+    if(!text.trim()&&!original)return []
+    const key=keyFor(l,'writing')
+    return [{
+      title:l.title,href:'#drill/'+key,completed:!!state.done[key]&&!state.missed[key],
+      preview:{id:'draft-'+l.id,text,original},
+    }]
+  })
+  const reading=articles.flatMap(a=>{
+    const entry=state.reader?.[a.id]
+    if(!entry||(!entry.responses.length&&!entry.draft.trim()))return []
+    const remaining=entry.responses.length<a.questions.length
+    const status=remaining?'Frage '+(entry.responses.length+1)+' von '+a.questions.length:
+      entry.writingDay?'Kurzfassung überarbeiten':entry.draft.trim()?'Kurzfassung fortsetzen':'Kurzfassung schreiben'
+    return [{title:a.title,href:'#lesen/'+a.id,status,completed:!remaining&&!!entry.writingDay}]
+  })
+  const sql=sqlExercises.flatMap(item=>{
+    const entry=state.sql?.[item.id]
+    if(!entry||(!entry.day&&(!entry.query.trim()||entry.query===item.starter)))return []
+    return [{title:item.title,href:'#sql/'+item.id,status:labStatus(entry.day),completed:!!entry.day}]
+  })
+  const yaml=yamlTasks.flatMap(item=>{
+    const entry=state.yaml?.[item.id]
+    if(!entry||(!entry.day&&!entry.comment?.trim()&&(!entry.source.trim()||entry.source===item.starter)))return []
+    return [{title:item.title,href:'#yaml/'+item.id,status:labStatus(entry.day),completed:!!entry.day}]
+  })
+  if(!writing.length&&!reading.length&&!sql.length&&!yaml.length)return null
+  return <section className="panel stack resume-work" aria-labelledby="resume-heading">
+    <h2 id="resume-heading">Weiterarbeiten</h2>
+    <div className="resume-groups">
+      <Group title="Deine Texte" Icon={NotebookPen} items={writing}/>
+      <Group title="Lesestudio" Icon={BookOpen} items={reading}/>
+      <Group title="SQL-Labor" Icon={Braces} items={sql}/>
+      <Group title="YAML-Werkstatt" Icon={CodeXml} items={yaml}/>
+    </div>
+  </section>
+}

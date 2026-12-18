@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BookOpen, ChartNoAxesColumn, House, Layers, MessagesSquare, Settings as Gear } from 'lucide-react'
+import { BookOpen, ChartNoAxesColumn, House, Layers, MessagesSquare, Search, Settings as Gear } from 'lucide-react'
 import { Provider } from './store'
 import { findLesson, skills, steps, trackKeys } from './content'
 import type { Skill, Track } from './types'
@@ -22,6 +22,7 @@ const YamlLab=lazy(()=>import('./YamlLab'))
 const Shadow=lazy(()=>import('./Shadow'))
 const Dialogs=lazy(()=>import('./Dialogs'))
 const Reader=lazy(()=>import('./Reader'))
+const Finder=lazy(()=>import('./PracticeFinder'))
 const DailyRound=lazy(()=>import('./DailyRound'))
 const Pipelines=lazy(()=>import('./Pipelines').then(m=>({default:m.Pipelines})))
 const Workshop=lazy(()=>import('./Workshop').then(m=>({default:m.Workshop})))
@@ -40,13 +41,14 @@ function Page({path}:{path:string}){
   if(section==='check')return <Checkup/>
   if(section==='plan')return <Suspense fallback={<main>Deine Runde wird zusammengestellt …</main>}><DailyRound route={path.slice(5)}/></Suspense>
   if(section==='syntax')return <Suspense fallback={<main>Satzbau wird geladen …</main>}><Syntax filter={id}/></Suspense>
-  if(section==='workshop')return <Suspense fallback={<main>Code-Werkstatt wird geladen …</main>}><Workshop/></Suspense>
+  if(section==='ueben')return <Suspense fallback={<main>Übungen werden geladen …</main>}><Finder start={id}/></Suspense>
+  if(section==='workshop')return <Suspense fallback={<main>Code-Werkstatt wird geladen …</main>}><Workshop exercise={id}/></Suspense>
   if(section==='sql')return <Suspense fallback={<main>SQL-Labor wird geladen …</main>}><SqlLab exercise={id}/></Suspense>
   if(section==='yaml')return <Suspense fallback={<main>YAML-Werkstatt wird geladen …</main>}><YamlLab exercise={id}/></Suspense>
   if(section==='shadow')return <Suspense fallback={<main>Sprechtraining wird geladen …</main>}><Shadow start={id} topic={option}/></Suspense>
   if(section==='dialog')return <Suspense fallback={<main>Dialoge werden geladen …</main>}><Dialogs start={id} side={option}/></Suspense>
   if(section==='lesen')return <Suspense fallback={<main>Lesestudio wird geladen …</main>}><Reader start={id}/></Suspense>
-  if(section==='pipelines')return <Suspense fallback={<main>Pipeline-Labor wird geladen …</main>}><Pipelines/></Suspense>
+  if(section==='pipelines')return <Suspense fallback={<main>Pipeline-Labor wird geladen …</main>}><Pipelines exercise={id}/></Suspense>
   if(section==='dictation')return <Dictation lessonId={id}/>
   if(section==='courses')return <Courses track={track}/>
   if(section==='practice'&&Object.hasOwn(skills,id))return <Courses skill={id as Skill} track={track}/>
@@ -61,13 +63,13 @@ function Page({path}:{path:string}){
 const routeTitles:Record<string,string>={
   check:'B2-Kurzcheck',plan:'Tagesrunde',syntax:'Satzbau',workshop:'Code-Werkstatt',sql:'SQL-Labor',
   yaml:'YAML-Werkstatt',shadow:'Sprechtraining',dialog:'Dialogtraining',lesen:'Lesestudio',
-  pipelines:'Pipeline-Labor',dictation:'Diktat',settings:'Einstellungen',
+  pipelines:'Pipeline-Labor',dictation:'Diktat',settings:'Einstellungen',ueben:'Übungen finden',
 }
 const route=(hash:string)=>hash.slice(1)||'home'
 function App(){
   const [{path,visit},setRoute]=useState(()=>({path:route(location.hash),visit:0}))
   const section=path.split('/')[0]
-  const active=section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','sql','yaml','shadow','dialog','lesen'].includes(section)?'courses':section
+  const active=section==='plan'?'home':['lesson','drill','practice','check','pipelines','workshop','dictation','syntax','sql','yaml','shadow','dialog','lesen','ueben'].includes(section)?'courses':section
   useEffect(()=>{
     function navigate(event:HashChangeEvent){
       // Even a rapid round trip must unmount recordings and other temporary state.
@@ -91,6 +93,8 @@ function App(){
           {routes.map(({id,label,Icon})=><a href={'#'+id} key={id} aria-current={active===id?'page':undefined}><Icon/>{label}</a>)}
         </nav>
         <div className="tools row">
+          <a className="icon" aria-label="Übungen suchen" title="Übungen suchen" href="#ueben"
+            onClick={()=>{if(section==='ueben')document.getElementById('practice-search')?.focus()}}><Search/></a>
           <span className="level row"><i role="img" aria-label="Deutsch"/>B2</span>
           <a className="icon" aria-label="Einstellungen" title="Einstellungen" href="#settings"><Gear/></a>
         </div>

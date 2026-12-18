@@ -57,9 +57,9 @@ const workshops = {
   code: {icon:CodeXml,title:'Code-Werkstatt',label:'Behebe Fehler und prüfe deine Lösung.',link:'workshop'},
   azure: {icon:GitBranch,title:'Pipeline-Labor',label:'Teste deine YAML-Regeln an echten Beispielen.',link:'pipelines'},
 }
-export function ActivityLink({track}:{track:Track}){
+export function ActivityLink({track,lessonId}:{track:Track;lessonId?:string}){
   const {icon:Icon,title,label,link}=workshops[track]
-  return <a className="activity-link row" href={'#'+link}>
+  return <a className="activity-link row" href={'#'+link+(track==='alltag'&&lessonId?'/'+lessonId:'')}>
     <span className={'row tile '+track}><Icon/></span>
     <div className="grow"><strong>{title}</strong><p className="muted">{label}</p></div>
     <ChevronRight/>

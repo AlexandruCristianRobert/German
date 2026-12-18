@@ -1,10 +1,17 @@
 import { ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, Clock3, Flame, Layers, ListChecks, PencilLine, RotateCw, Sun, Target } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState, useSyncExternalStore } from 'react'
 import { byTrack, steps, trackKeys, tracks } from './content'
 import { complete, dayCard, dueCards, finished, localDay, offset, recommended, streak } from './learning'
 import { useStudy } from './store'
 import { Speaker } from './Media'
 import { ActivityLink, DialogLink, ReaderLink, SaveWord, ShadowLink, SkillLinks, SqlLink, SyntaxLink, YamlLink } from './ui'
+
+const Pins=lazy(()=>import('./PracticeFinder').then(m=>({default:m.Pins})))
+const compact=window.matchMedia('(max-width:1030px)')
+function subscribe(listener:()=>void){
+  compact.addEventListener('change',listener)
+  return ()=>compact.removeEventListener('change',listener)
+}
 
 export function Paths() {
   const {state}=useStudy()
@@ -83,12 +90,26 @@ export function PlanLink(){
   </a>
 }
 
+function ReviewLinks(){
+  const {state,now}=useStudy()
+  const due=dueCards(state,now.getTime()).length
+  const missed=Object.values(state.missed).filter(Boolean).length
+  const practiced=Object.keys(state.recall??{}).filter(id=>state.focus==='mix'||id.startsWith(state.focus+'-')).length
+  const extra=[...Object.values(state.syntax??{}),...Object.values(state.shadow??{})].filter(r=>r.due<=now.getTime()).length
+  return <div className="panel recap">
+    <a className="row" href={due?'#words/due':'#words'}><Layers/>Karteikarten <span>{due} fällig</span><ChevronRight/></a>
+    <a className="row" href={'#words/context/'+state.focus}><PencilLine/>Wörter im Satz <span>{practiced} geübt</span><ChevronRight/></a>
+    <a className="row" href="#progress"><RotateCw/>{extra?'Wiederholen':'Fehler üben'} <span>{missed+extra}</span><ChevronRight/></a>
+  </div>
+}
+
 export function Home(){
   const {state,now}=useStudy()
   const lesson=recommended(state)
   const active=complete(state,lesson)>0 && !finished(state,lesson)
-  const due=dueCards(state,now.getTime()).length
-  const missed=Object.values(state.missed).filter(Boolean).length
+  const mobile=useSyncExternalStore(subscribe,()=>compact.matches)
+  const focus=state.focus==='mix'?undefined:state.focus
+  const progress=<><Goal/><ReviewLinks/>{!!state.pinnedTasks?.length&&<Suspense fallback={null}><Pins/></Suspense>}</>
   const time=now.getHours()
   const hello=time<5?'Hallo':time<11?'Guten Morgen':time<18?'Guten Tag':'Guten Abend'
   return <main className="home">
@@ -107,6 +128,7 @@ export function Home(){
           <img className="scene" src={lesson.track==='alltag'?'./berlin.svg':'./'+lesson.track+'.svg'} alt=""/>
         </section>
         <PlanLink/>
+        {mobile&&<div className="today-mobile">{progress}</div>}
         <section className="paths-section">
           <div className="row between section-title"><h2>Deine Lernpfade</h2><a className="text-button" href="#courses">Alle Lektionen <ChevronRight/></a></div>
           <Paths/>
@@ -115,24 +137,30 @@ export function Home(){
           <div className="row between section-title"><h2>Gezielt üben</h2><a href="#check" className="text-button">B2-Kurzcheck <ChevronRight/></a></div>
           <SkillLinks/>
         </section>
-        <section className="panel rows"><h2>Praktische Übungen</h2>
-          <ReaderLink/>
-          <SyntaxLink track={state.focus==='mix'?undefined:state.focus}/>
-          <ShadowLink track={state.focus==='mix'?undefined:state.focus}/>
-          <DialogLink track={state.focus==='mix'?undefined:state.focus}/>
-          {trackKeys.map(track=><ActivityLink key={track} track={track}/>)}
-          <SqlLink/>
-          <YamlLink/>
+        <section className="home-tools">
+          <div className="row between section-title"><h2>Praktische Übungen</h2><a href="#ueben" className="text-button">Übungen finden <ChevronRight/></a></div>
+          <div className="tools-menu panel">
+            <section><h3>Sprachpraxis</h3>
+              <ReaderLink track={focus}/>
+              <SyntaxLink track={focus}/>
+              <ShadowLink track={focus}/>
+              <DialogLink track={focus}/>
+              <ActivityLink track="alltag"/>
+            </section>
+            <section><h3>Programmieren &amp; Azure</h3>
+              <ActivityLink track="code"/>
+              <SqlLink/>
+              <ActivityLink track="azure"/>
+              <YamlLink/>
+            </section>
+          </div>
         </section>
       </div>
       <aside className="home-side">
-        <Goal/>
+        {!mobile&&<Goal/>}
         <DailyWord/>
-        <div className="panel recap">
-          <a className="row" href={due?'#words/due':'#words'}><Layers/>Karteikarten <span>{due} fällig</span><ChevronRight/></a>
-          <a className="row" href={'#words/context/'+state.focus}><PencilLine/>Wörter im Satz <span>{Object.keys(state.recall??{}).length} geübt</span><ChevronRight/></a>
-          <a className="row" href="#progress"><RotateCw/>Fehler üben <span>{missed}</span><ChevronRight/></a>
-        </div>
+        {!mobile&&<ReviewLinks/>}
+        {!mobile&&!!state.pinnedTasks?.length&&<Suspense fallback={null}><Pins/></Suspense>}
       </aside>
     </div>
   </main>

@@ -17,6 +17,10 @@ A lesson counts one exercise per step. A standalone vocabulary session counts ea
 
 ## Learning paths
 
+Open [Übungen finden](https://alexandrucristianrobert.github.io/German/#ueben) with the magnifying glass in the header or from **Lektionen**. Search 240 activities across eleven formats by topic or expression. For example, try **Konjunktiv II**, **C# LINQ**, **CI/CD** or **hoefliche Bitte**. Filter by learning path and format. Press a pin to keep an exercise on **Heute**. The three most recent pins appear there, with a link to the full list. Pins are included in backups. Browser Back restores your search, scroll position and selected result.
+
+Visit **Fortschritt** for vocabulary, sentence and speaking reviews across all paths and for mistakes from lessons. **Weiterarbeiten** returns to saved lesson texts, articles, SQL queries and YAML drafts. A lab result records the last time you solved the exercise. After changing your code, run the checks again.
+
 **Lesestudio** has nine fictional articles about everyday decisions, programming and Azure delivery. For example, listen to Leo’s night train journey with **Nur hören**, then switch back to the text to identify evidence. Each of the 45 paragraphs has its own audio. Tap underlined expressions for explanations in German and English. Choose **Ausdruck merken** to practice the missing phrase under **Gemerkte Ausdrücke**.
 
 Each article asks three questions worth one point for the answer and another for the supporting paragraph. Review the highlighted evidence and write a 55–85 word summary for the specified reader. Compare it with the example and check the three criteria yourself. Completing the questions and reviewing your summary each count once per article per day. Your backup includes responses, best scores, saved expressions and drafts. Locally, you can insert the article in the AI tutor for discussion or request feedback on your summary. Review the message before you press **Senden**.

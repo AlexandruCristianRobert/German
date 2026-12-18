@@ -1,0 +1,27 @@
+.progress-reviews .review-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px;padding-bottom:12px}
+.progress-reviews .review-links a{border-radius:12px;padding:12px;background:var(--mint);color:var(--green)}
+.progress-reviews .review-links small{display:block;color:inherit}
+.progress-reviews .lesson-link{padding-block:12px}
+.progress-reviews .lesson-link .tile{height:44px;width:44px;border-radius:12px}
+.progress-reviews summary,.resume-work summary{min-height:44px;padding-block:10px}
+.progress-reviews details[open] summary,.resume-work details[open] summary{margin-bottom:0}
+.progress-reviews.panel details,.resume-work.panel .resume-more{padding-top:0}
+.resume-work .resume-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px 26px}
+.resume-group h3{color:var(--muted);font-size:1rem;margin-bottom:4px}
+.resume-group h3 svg,.resume-link svg{color:var(--green)}
+.resume-group .resume-link{padding-block:9px}
+.resume-group .resume-link small{display:block}
+.resume-group .resume-link+.resume-link,.resume-group .resume-writing+.resume-writing{border-top:1px solid var(--line)}
+.resume-writing{display:flex;align-items:baseline;gap:12px}
+.resume-writing .text-button{flex:none;min-height:44px}
+.resume-writing details{flex:1;min-width:0}
+.resume-work.panel .resume-writing details{padding:0;border:0}
+.resume-writing p{font-size:.94rem;padding-bottom:10px}
+@media(hover:hover){
+  .progress-reviews .review-links a:hover strong,.resume-work .resume-link:hover strong{text-decoration:underline;color:var(--green)}
+}
+@media(max-width:660px){
+  .progress-reviews .review-links{gap:7px}
+  .progress-reviews .review-links a{padding:10px 12px}
+  .progress-reviews .review-links .grow{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+}

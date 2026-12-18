@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { Download, Upload, Flame, BookOpen, Layers, Check } from 'lucide-react'
+import { lazy, Suspense, useState } from 'react'
+import { Download, Upload, Flame, BookOpen, Layers, Check, Blocks, Mic, ChevronRight } from 'lucide-react'
 import { useStudy } from './store'
-import { decode, finished, keyFor, localDay, offset, streak } from './learning'
+import { decode, dueCards, finished, keyFor, localDay, offset, streak } from './learning'
 import { deck, lessons, skills, steps, trackKeys, tracks } from './content'
 import type { Skill } from './types'
 import { LessonLink } from './Courses'
@@ -9,19 +9,50 @@ import { PlanLink } from './Home'
 import { DialogLink, ReaderLink, SkillIcon } from './ui'
 import { Offline } from './Offline'
 import { results } from './check'
+import './resume.css'
+
+const ResumeWork=lazy(()=>import('./ResumeWork'))
+
+function Reviews(){
+  const {state,now}=useStudy()
+  const time=now.getTime()
+  const due=[
+    {label:'Karteikarten',href:'#words/due',Icon:Layers,count:dueCards(state,time).length},
+    {label:'Satzbau',href:'#syntax/mix',Icon:Blocks,count:Object.values(state.syntax??{}).filter(m=>m.due<=time).length},
+    {label:'Sprechtraining',href:'#shadow/mix',Icon:Mic,count:Object.values(state.shadow??{}).filter(m=>m.due<=time).length},
+  ].filter(item=>item.count>0)
+  const missed=lessons.flatMap(l=>steps(l).filter(k=>state.missed[keyFor(l,k)])
+    .map(k=><LessonLink key={keyFor(l,k)} lesson={l} skill={k} repeat/>))
+  return <section className="panel rows progress-reviews" aria-labelledby="review-heading">
+    <h2 id="review-heading">Fehler und Wiederholungen</h2>
+    {!!due.length&&<div className="review-links">
+      {due.map(({label,href,Icon,count})=><a className="row" href={href} key={href}>
+        <Icon size={20} aria-hidden="true"/>
+        <span className="grow"><strong>{label}</strong><small>{count} fällig</small></span>
+        <ChevronRight size={17} aria-hidden="true"/>
+      </a>)}
+    </div>}
+    {missed.slice(0,2)}
+    {missed.length>2&&<details>
+      <summary>Weitere Aufgaben aus Lektionen ({missed.length-2})</summary>
+      {missed.slice(2)}
+    </details>}
+    {!missed.length&&!due.length&&<p className="muted">Keine offenen Aufgaben zum Wiederholen.</p>}
+  </section>
+}
 
 export function Progress(){
   const {state,now}=useStudy()
-  const missed=lessons.flatMap(l=>steps(l).filter(k=>state.missed[keyFor(l,k)]).map(k=>({l,k})))
   const days=Array.from({length:14},(_,i)=>offset(now,i-13))
   const max=Math.max(state.goal,...days.map(d=>state.days[localDay(d)]??0))
-  const drafts=lessons.filter(l=>state.drafts[l.id]?.trim()||state.writingOriginals?.[l.id])
+  const hasWork=Object.values(state.drafts).some(t=>t.trim())||Object.keys(state.writingOriginals??{}).length>0||
+    Object.values(state.reader??{}).some(r=>r.responses.length||r.draft.trim())||
+    Object.keys(state.sql??{}).length>0||Object.keys(state.yaml??{}).length>0
   return <main className="narrow stack">
     <h1>Fortschritt</h1>
     <PlanLink/>
-    {state.reader&&<div className="panel rows"><ReaderLink/></div>}
-    {state.dialogs&&<div className="panel rows"><h2>{Object.keys(state.dialogs).length} Rollen geübt</h2><DialogLink/></div>}
-    <a className="text-button" href="#check">{state.check?'B2-Kurzcheck · '+results(state.check.answers).score+' von 9 richtig · Auswertung ansehen':'B2-Kurzcheck starten'}</a>
+    <Reviews/>
+    {hasWork&&<Suspense fallback={<p role="status">Gespeicherte Aufgaben werden geladen …</p>}><ResumeWork/></Suspense>}
     <div className="numbers">
       <div className="panel"><Flame/><b>{streak(state,now)}</b>Tage in Folge</div>
       <div className="panel"><BookOpen/><b>{lessons.filter(l=>finished(state,l)).length} / {lessons.length}</b>Lektionen fertig</div>
@@ -35,10 +66,9 @@ export function Progress(){
           <span>{n}</span><div style={{height:Math.max(3,76*n/max)}}/><small>{d.getDate()}.</small></div>
       })}</div>
     </section>
-    <section className="panel rows"><h2>Fehler und Wiederholungen</h2>
-      {missed.length?missed.map(({l,k})=><LessonLink key={l.id+k} lesson={l} skill={k} repeat/>):
-      <p className="muted">Keine offenen Aufgaben. Falsche Antworten und offene Selbstchecks erscheinen hier.</p>}
-    </section>
+    <a className="text-button" href="#check">{state.check?'B2-Kurzcheck · '+results(state.check.answers).score+' von 9 richtig · Auswertung ansehen':'B2-Kurzcheck starten'}</a>
+    {state.reader&&<div className="panel rows"><ReaderLink/></div>}
+    {state.dialogs&&<div className="panel rows"><h2>{Object.keys(state.dialogs).length} Rollen geübt</h2><DialogLink/></div>}
     <section className="panel stack"><h2>Geübte Aufgaben</h2>
       {(Object.keys(skills) as Skill[]).map(skill=>{
         const pool=lessons.filter(l=>steps(l).includes(skill))
@@ -47,10 +77,6 @@ export function Progress(){
           <SkillIcon skill={skill}/><strong>{skills[skill]}</strong><div className="bar grow"><span style={{width:(n/pool.length*100)+'%'}}/></div>{n} / {pool.length}</a>
       })}
     </section>
-    {!!drafts.length&&<section className="panel stack"><h2>Deine Texte</h2>
-      {drafts.map(l=><details key={l.id}><summary>{l.title}</summary><p className="prewrap">{state.drafts[l.id]}</p>
-        {state.writingOriginals?.[l.id]&&<p><small>Erste Fassung zum Vergleichen gespeichert.</small></p>}
-        <a className="text-button" href={'#drill/'+l.id+'/writing'}>Bearbeiten</a></details>)}</section>}
   </main>
 }
 
@@ -94,7 +120,7 @@ export function Settings(){
     <section className="panel stack">
       <h2>Deine Daten</h2>
       <p>Der Lernstand und deine Texte bleiben in diesem Browser. Die lokale App und GitHub Pages haben getrennte Speicher. Mit einer Sicherung kannst du deinen Stand übertragen.</p>
-      <p>Die Sicherung enthält Lernstände, Entwürfe, erste Fassungen, SQL-Abfragen und YAML mit deinen Kommentaren. Gesprächsverläufe, Korrekturheft und Audioaufnahmen sind ausgenommen.</p>
+      <p>Die Sicherung enthält Lernstände, angeheftete Übungen, Entwürfe, erste Fassungen, SQL-Abfragen und YAML mit deinen Kommentaren. Gesprächsverläufe, Korrekturheft und Audioaufnahmen sind ausgenommen.</p>
       <div className="row wrap">
         <button className="primary" onClick={backup}><Download/>Sicherung laden</button>
         <label className="secondary file"><Upload/>Sicherung einlesen<input type="file" accept=".json" onChange={e=>{

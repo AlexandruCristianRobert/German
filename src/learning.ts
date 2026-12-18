@@ -12,6 +12,7 @@ export type SentenceReview = Memory & { day: string }
 export interface State {
   version: 1
   plan?:Plan
+  pinnedTasks?:string[]
   reader?:Record<string,ReadingLog>
   dialogs?:Record<string,{day:string;confident:number}>
   check?: {answers:number[];day:string}
@@ -124,6 +125,26 @@ function mapOf(obj: unknown, accept: (v: unknown) => boolean, validKey: (k: stri
   return obj && typeof obj === 'object' && !Array.isArray(obj) &&
     Object.entries(obj).every(([k,v]) => validKey(k) && accept(v))
 }
+const practiceIds=new Set([
+  ...lessons.flatMap(l=>['shadow','syntax','context','dictation','writing'].map(k=>k+':'+l.id)),
+  ...articleIds.map(id=>'lesen:'+id),
+  ...dialogLessons.map(id=>'dialog:'+id),
+  ...Object.keys(sqlLessons).map(id=>'sql:'+id),
+  ...yamlIds.map(id=>'yaml:'+id),
+  ...['code-01','code-03','code-07','code-08','code-09'].map(id=>'workshop:'+id),
+  ...['branches','paths','jobs','reports'].map(id=>'pipelines:'+id),
+])
+
+export function toggleTask(s:State,id:string):State{
+  if(!practiceIds.has(id))return s
+  const pinned=s.pinnedTasks??[]
+  return {...s,pinnedTasks:pinned.includes(id)?pinned.filter(item=>item!==id):[id,...pinned]}
+}
+
+function validPins(value:unknown){
+  return Array.isArray(value)&&value.length<=practiceIds.size&&new Set(value).size===value.length&&
+    value.every(id=>practiceIds.has(id))
+}
 export function decode(text: string): State {
   const s = JSON.parse(text)
   const isBool = (v: unknown) => typeof v === 'boolean'
@@ -132,6 +153,7 @@ export function decode(text: string): State {
   const validDrafts = (value:unknown) => mapOf(value, v => typeof v === 'string' && v.length <= 8000, k => Boolean(findLesson(k)))
   if (s?.version !== 1 || ![3,5,8,12].includes(s.goal) || typeof s.name !== 'string' || s.name.length > 32 ||
     (s.plan!==undefined&&!validPlan(s.plan)) ||
+    (s.pinnedTasks!==undefined&&!validPins(s.pinnedTasks)) ||
     (s.reader!==undefined&&!mapOf(s.reader,validArticle,k=>articleIds.includes(k))) ||
     (s.dialogs!==undefined&&!mapOf(s.dialogs,v=>{
       const m=v as {day:string;confident:number}

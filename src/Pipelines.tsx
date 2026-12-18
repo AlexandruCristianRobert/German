@@ -53,9 +53,9 @@ function Matrix({ results, tested }: { results: Results; tested: boolean }) {
   </ul>
 }
 
-export function Pipelines() {
+export function Pipelines({exercise}:{exercise?:string}) {
   const { set } = useStudy()
-  const [index, choose] = useState(0)
+  const [index, choose] = useState(()=>Math.max(0,challenges.findIndex(c=>c.id===exercise)))
   const [selections, edit] = useState(() => challenges.map(c => c.initial))
   const [tested, show] = useState(false)
   const [earned, award] = useState(false)
@@ -69,6 +69,7 @@ export function Pipelines() {
 
   function switchTask(i: number) {
     choose(i)
+    history.replaceState(history.state,'','#pipelines/'+challenges[i].id)
     show(false)
     requestAnimationFrame(() => title.current?.focus())
   }

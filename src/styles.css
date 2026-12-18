@@ -327,3 +327,84 @@ pre{overflow:auto;background:#182e41;color:#f6faf8;padding:22px;border-radius:14
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .vocab-ratings button,.vocab-answer button{width:100%}
 main.vocab-session{width:min(91%,760px)}
+
+.tools-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;padding:22px}
+.tools-menu h3{margin-bottom:5px}
+.tools-menu .activity-link{padding:12px 0;gap:12px}
+.tools-menu .tile{width:42px;height:42px}
+.tools-menu .activity-link>svg{width:17px}
+.tools-menu .activity-link p{font-size:.875rem}
+.tools-menu .activity-link strong{font-size:1rem}
+.today-mobile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.today-mobile .goal,.today-mobile .recap{padding:15px 20px}
+.today-mobile .recap{display:grid}
+.today-mobile .pinned-home{grid-column:1/-1}
+.today-mobile h2{font-size:1.08rem}
+.today-mobile .goal-progress{margin:8px 0 10px;gap:12px}
+.today-mobile .goal-progress .muted{display:none}
+.today-mobile h3{font-size:1rem}
+.today-mobile .ring{width:37px;height:37px}
+.today-mobile .ring svg:last-child{width:18px;height:18px}
+.today-mobile .week>div{gap:4px;font-size:.73rem}
+.today-mobile .week span{width:21px;height:21px}
+.today-mobile .week svg{width:13px}
+.today-mobile .streak{padding-top:7px;margin-top:8px;font-size:.84rem}
+.today-mobile .streak svg{width:17px;height:17px}
+@media(max-width:1100px){
+  .main-nav{gap:14px}
+  .shell{gap:12px}
+}
+@media(max-width:1030px){
+  .home-side{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:740px){
+  .today-mobile{grid-template-columns:minmax(0,1fr);gap:10px}
+  .today-mobile .goal{display:grid;grid-template-columns:1fr auto;align-items:center;padding:13px 17px}
+  .today-mobile .goal>.row:first-child{grid-column:1/-1}
+  .today-mobile .streak{grid-column:2;grid-row:2;border:0;margin:0;padding:0;gap:4px}
+  .today-mobile .goal .goal-progress{grid-column:1;flex-wrap:wrap;gap:8px}
+  .today-mobile .week{grid-column:1/-1}
+  .today-mobile .recap{padding:12px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .today-mobile .recap a{flex-direction:column;justify-content:center;min-height:48px;gap:3px;text-align:center;padding:0 3px;font-size:.82rem}
+  .today-mobile .recap a+a{border:0;border-left:1px solid var(--line)}
+  .today-mobile .recap svg:last-child{display:none}
+  .today-mobile .recap span{margin:0;font-size:.8rem}
+  .today-mobile .recap a>svg{height:20px}
+  .tools-menu{gap:14px;padding:18px}
+  .tools-menu .activity-link{gap:8px}
+  .tools-menu .activity-link>svg{display:none}
+}
+@media(max-width:620px){
+  .tools-menu{grid-template-columns:minmax(0,1fr);gap:22px;padding:18px 14px}
+  .tools-menu>section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tools-menu h3{grid-column:1/-1;font-size:1rem;margin:0}
+  .tools-menu .activity-link{flex-direction:column;align-items:flex-start;background:#f4f7f7;border-radius:12px;padding:10px 12px;border:0;gap:6px}
+  .tools-menu .activity-link .tile{height:31px;width:31px;border-radius:9px}
+  .tools-menu .activity-link .tile svg{width:19px}
+  .tools-menu .activity-link p{display:none}
+  .tools-menu .activity-link strong{font-size:.9rem}
+  .tools-menu .activity-link:last-child:nth-child(even){grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}
+  .tools-menu .activity-link:last-child:nth-child(even) p{display:block;font-size:.81rem}
+}
+@media(max-width:385px){
+  .today-mobile .recap a{font-size:.76rem}
+  .today-mobile .streak{font-size:.76rem}
+  .today-mobile .goal{padding:12px}
+  .today-mobile .goal-progress h3{font-size:.88rem}
+  .today-mobile .ring{width:31px;height:31px}
+  .tools-menu .activity-link{padding:9px 7px}
+  .tools-menu .activity-link strong{font-size:.83rem}
+  .tools{gap:0}
+  .level{padding:5px 7px;font-size:.83rem}
+  .level i{height:16px;width:16px}
+}
+@media(max-width:350px){
+  .shell{gap:4px}
+  .logo{font-size:1.12rem}
+  .logo img{width:30px;height:30px}
+  .level{gap:4px;padding:4px}
+  .today-mobile .streak{font-size:.72rem}
+  .today-mobile .goal-progress h3{font-size:.83rem}
+  .home-tools .section-title{flex-wrap:wrap}
+}
+.tools,.logo{white-space:nowrap}

@@ -132,9 +132,16 @@ function Exercise({ item, next }: { item: Challenge; next: () => void }) {
   </>
 }
 
-export function Workshop() {
+export function Workshop({exercise}:{exercise?:string}) {
   const { now } = useStudy()
-  const [index, open] = useState(() => Math.max(0, challenges.findIndex(item => !credits.done(item, now))))
+  const [index, choose] = useState(() => {
+    const direct=challenges.findIndex(item => item.lesson===exercise)
+    return direct>=0?direct:Math.max(0,challenges.findIndex(item => !credits.done(item, now)))
+  })
+  function open(i:number){
+    choose(i)
+    history.replaceState(history.state,'','#workshop/'+challenges[i].lesson)
+  }
   const picker = useRef<HTMLSelectElement>(null)
   const completed = challenges.filter(item => credits.done(item, now))
   return <main className="narrow stack">
