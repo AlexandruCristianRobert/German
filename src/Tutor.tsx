@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, BookMarked, Bookmark, MessagesSquare, Mic, Square, Trash2 } from 'lucide-react'
+import { ArrowUp, BookMarked, Bookmark, MessagesSquare, Square, Trash2 } from 'lucide-react'
 import { Notebook, useNotes, sameNote, type Note } from './Notebook'
 import { findLesson, lessons, tracks } from './content'
 import { sqlExercises } from './content/sql'
 import { yamlTasks } from './content/yaml'
-import { ReadReply } from './Media'
+import { ReadReply, stopTutorVoice } from './TutorVoice'
+import { TutorMic } from './TutorMic'
+import './tutor.css'
 import { useStudy } from './store'
 import { takeDialog } from './dialogBridge'
 import { articles } from './content/reader'
@@ -19,32 +21,6 @@ const modes = {
 }
 type Mode = keyof typeof modes
 type Turn = {role:'assistant'|'user';text:string;correction?:string;explanation?:string}
-interface Recognition {
-  lang:string; start():void; abort():void
-  onresult:(e:{results:{transcript:string}[][]})=>void
-  onerror:()=>void; onend:()=>void
-}
-type Voice = new () => Recognition
-const browser = window as Window & {SpeechRecognition?:Voice;webkitSpeechRecognition?:Voice}
-const RecognitionApi = browser.SpeechRecognition ?? browser.webkitSpeechRecognition
-
-function Dictate({onText}:{onText:(text:string)=>void}){
-  const mic = useRef<Recognition|null>(null)
-  const [status,set]=useState('')
-  useEffect(()=>()=>{mic.current?.abort()},[])
-  if(!RecognitionApi)return null
-  return <div className="row wrap"><button className="text-button" type="button" onClick={()=>{
-    if(mic.current){mic.current.abort();return}
-    const m=mic.current=new RecognitionApi()
-    m.lang='de-DE'
-    m.onresult=e=>onText(e.results[0][0].transcript)
-    m.onend=()=>{mic.current=null;set(v=>v==='error'?v:'')}
-    m.onerror=()=>set('error')
-    set('on')
-    try{m.start()}catch{mic.current=null;set('error')}
-  }}><Mic/>{status==='on'?'Abbrechen': 'Diktieren'}</button>
-    <small>{status==='error'?'Diktat nicht verfügbar. Bitte tippe deine Antwort.':status==='on'?'Ich höre zu …':'Beim Diktieren kann dein Browser Sprache online verarbeiten.'}</small></div>
-}
 
 function saved(id:string):Turn[]{
   try {
@@ -80,17 +56,42 @@ export default function Tutor({lesson,mode,contextId}:{lesson?:string;mode?:stri
   const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(article?'.reader.'+article.id:task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
   const sqlQuestion=task?['Ich übe SQL auf Deutsch. Stelle mir zuerst eine Rückfrage zu meiner Abfrage. Bitte gib mir einen Hinweis, ohne die Lösung vorwegzunehmen.',task.goal,task.schema,state.sql?.[task.id]?.query??task.starter].join('\n\n'):undefined
   const [history,save]=useState<Turn[]>(()=>saved(id))
+  const [nextIndex,increment]=useState(history.length)
   const [text,change]=useState(()=>dialog?takeDialog(topic!.id):'')
   const [handoff,labelDraft]=useState(Boolean(dialog&&text))
   const [pending,wait]=useState('')
+  const [dictating,lock]=useState(false)
+  const [autoRead,auto]=useState(false)
+  const [speed,pace]=useState(1)
+  const [spoken,speak]=useState<Turn>()
+  const busy=!!pending||dictating
   const [error,warn]=useState('')
   const controller=useRef<AbortController|null>(null)
   const editor=useRef<HTMLTextAreaElement>(null)
   const log=useRef<HTMLDivElement>(null)
-  useEffect(()=>()=>controller.current?.abort(),[])
+  useEffect(()=>{
+    function stop(){stopTutorVoice();speak(undefined)}
+    function onVisibility(){if(document.hidden)stop()}
+    window.addEventListener('pagehide',stop)
+    document.addEventListener('visibilitychange',onVisibility)
+    return ()=>{
+      controller.current?.abort()
+      window.removeEventListener('pagehide',stop)
+      document.removeEventListener('visibilitychange',onVisibility)
+    }
+  },[])
+  function showBook(start:Note|true){
+    speak(undefined)
+    openBook(start)
+  }
   useEffect(()=>{
     try{sessionStorage.setItem(id,JSON.stringify(history))}catch{/* In-memory fallback */}
-    if(log.current)log.current.scrollTop=log.current.scrollHeight
+    const view=log.current
+    if(view){
+      const last=view.lastElementChild
+      const tall=last&&last.getBoundingClientRect().height>view.clientHeight-8
+      view.scrollTop=tall?view.scrollTop+last.getBoundingClientRect().top-view.getBoundingClientRect().top-4:view.scrollHeight
+    }
   },[history,id,pending,notebook])
   const selection=article?'lesen/'+article.id:topic?.id??''
   function choose(m:string,l:string){
@@ -113,7 +114,9 @@ export default function Tutor({lesson,mode,contextId}:{lesson?:string;mode?:stri
   }
   async function submit(draft:string){
     const value=draft.trim()
-    if(!value||pending)return
+    if(!value||busy)return
+    stopTutorVoice()
+    speak(undefined)
     const user:Turn={role:'user',text:value}
     const context=[...history.slice(-20),user].map(t=>({role:t.role,text:t.text.slice(0,9000)}))
     while(JSON.stringify(context).length>30000 && context.length>1)context.splice(0,2)
@@ -124,78 +127,105 @@ export default function Tutor({lesson,mode,contextId}:{lesson?:string;mode?:stri
         signal:abort.signal,body:JSON.stringify({mode:type,lesson:topic?.id,messages:context})})
       if(!response.ok)throw Error(response.status.toString())
       const {reply,correction,explanation}=await response.json()
+      if(abort.signal.aborted)return
       labelDraft(false)
-      save(old=>[...old,user,{role:'assistant',text:reply,correction,explanation}].slice(-60) as Turn[])
+      const answer:Turn={role:'assistant',text:reply,correction,explanation}
+      if(autoRead&&!document.hidden)speak(answer)
+      increment(index=>index+2)
+      save(old=>[...old,user,answer].slice(-60))
     }catch(e){
       change(value)
       if(!abort.signal.aborted)warn((e as Error).message==='429'?'Ein Auftrag läuft noch. Bitte versuche es gleich erneut.':
         'Keine Antwort von Codex. Prüfe deine Internetverbindung, „codex login status“ und dein Nutzungslimit. Deine Nachricht steht unten bereit.')
-    }finally{wait('');requestAnimationFrame(()=>editor.current?.focus())}
+    }finally{
+      wait('')
+      requestAnimationFrame(()=>{
+        if(document.activeElement===document.body&&!document.hidden)editor.current?.focus({preventScroll:true})
+      })
+    }
   }
   return <main className="narrow stack chat">
     <div className="row between"><h1>Gespräch mit KI</h1><span className="badge"><MessagesSquare/>Codex · lokal</span></div>
-    <p className="muted">Nur auf diesem PC verfügbar. Beim Senden gehen die letzten zehn Gesprächsrunden, deine Nachricht und die gewählte Lektion an OpenAI. Es gilt dein Codex-Limit. Teile keine Geheimnisse oder privaten Daten.</p>
+    <p className="muted">Nur auf diesem PC verfügbar. Erst beim Senden erhält OpenAI deine Nachricht, bis zu zehn Gesprächsrunden und die gewählte Lektion. Codex erhält kein Audio. Es gilt dein Codex-Limit. Lass private Daten weg.</p>
     {unavailable&&<p role="alert" className="warning">Das Korrekturheft konnte nicht gelesen oder gespeichert werden.</p>}
     {notebook?<Notebook notes={notes} start={notebook===true?undefined:notebook} forget={forget} close={()=>openBook(false)}/>:<div className="panel stack">
       <div className="row chat-filters">
-        <label>Modus<select value={type} disabled={!!pending} onChange={e=>choose(e.target.value,selection)}>
+        <label>Modus<select value={type} disabled={busy} onChange={e=>choose(e.target.value,selection)}>
           {Object.entries(modes).map(([m,[label]])=><option key={m} value={m}>{label}</option>)}
         </select></label>
-        <label>Lektion<select value={selection} disabled={!!pending} onChange={e=>choose(type,e.target.value)}>
+        <label>Lektion<select value={selection} disabled={busy} onChange={e=>choose(type,e.target.value)}>
           {article&&<option value={selection}>Lesestudio · {article.title}</option>}
           <option value="">Ohne Lektion</option>{lessons.map(l=><option key={l.id} value={l.id}>{tracks[l.track].title} · {l.title}</option>)}
         </select></label>
-        <button className="icon" title="Verlauf dieses Gesprächs löschen" aria-label="Gespräch löschen" disabled={!!pending||!history.length} onClick={()=>{
-          if(confirm('Diesen Gesprächsverlauf im aktuellen Tab löschen?'))save([])
+        <button className="icon" title="Verlauf dieses Gesprächs löschen" aria-label="Gespräch löschen" disabled={busy||!history.length} onClick={()=>{
+          if(confirm('Diesen Gesprächsverlauf im aktuellen Tab löschen?')){speak(undefined);save([])}
         }}><Trash2/></button>
       </div>
       <div className="conversation stack" ref={log} role="log" aria-label="Gespräch">
-        {!history.length && <div className="bubble">{modes[type][1]}</div>}
-        {history.map((turn,i)=><div key={i} className={'bubble '+turn.role}>
+        {!history.length && <div className="bubble" role="group" aria-label="Tutor">{modes[type][1]}</div>}
+        {history.map((turn,i)=><div key={nextIndex-history.length+i} role="group" aria-label={turn.role==='user'?'Du':'Tutor'} className={'bubble '+turn.role}>
           <div className="prewrap"><Formatted text={turn.text}/></div>
           {turn.role==='assistant' && <>
             {(turn.correction||turn.explanation)&& <div className="correction">
-              {turn.correction && <div className="prewrap"><Formatted text={turn.correction}/></div>}
-              {turn.explanation && <div><Formatted text={turn.explanation}/></div>}
+              {turn.correction && <div role="group" aria-label="Korrektur" className="prewrap"><Formatted text={turn.correction}/></div>}
+              {turn.explanation && <div role="group" aria-label="Erklärung"><Formatted text={turn.explanation}/></div>}
               {turn.correction&&history[i-1]&&
                 (notes.some(note=>sameNote(note,{original:original(i),correction:turn.correction!}))?
-                <button className="text-button" onClick={()=>openBook({original:original(i),correction:turn.correction!,explanation:turn.explanation||''})}><BookMarked/>Im Korrekturheft</button>:
-                <button className="text-button" onClick={()=>remember({original:original(i),correction:turn.correction!,explanation:turn.explanation||''})}>
+                <button className="text-button" disabled={busy} onClick={()=>showBook({original:original(i),correction:turn.correction!,explanation:turn.explanation||''})}><BookMarked/>Im Korrekturheft</button>:
+                <button className="text-button" disabled={busy} onClick={()=>remember({original:original(i),correction:turn.correction!,explanation:turn.explanation||''})}>
                   <Bookmark/>Original und Korrektur lokal merken
                 </button>)}
             </div>}
-            <ReadReply text={turn.text}/>
+            <ReadReply text={turn.text} auto={autoRead&&spoken===turn} speed={speed} disabled={busy}/>
           </>}
         </div>)}
-        {pending&&<><div className="bubble user">{pending}</div><div className="muted">Codex antwortet …</div></>}
+        {pending&&<><div className="bubble user" role="group" aria-label="Du">{pending}</div><div className="muted">Codex antwortet …</div></>}
       </div>
       {article&&!pending?<div className="row wrap">
-        <button className="secondary" onClick={()=>insert(readingPrompt(article,summary))}>
+        <button className="secondary" disabled={busy} onClick={()=>insert(readingPrompt(article,summary))}>
           {summary?.trim()?'Text und Kurzfassung einsetzen':'Lesetext einsetzen'}
         </button>
         <small>„{article.title}“ · Prüfe den Entwurf vor dem Senden.</small>
       </div>:yamlQuestion&&!pending?<div className="row wrap">
-        <button className="secondary" onClick={()=>insert(yamlQuestion)}>YAML-Frage einsetzen</button>
+        <button className="secondary" disabled={busy} onClick={()=>insert(yamlQuestion)}>YAML-Frage einsetzen</button>
         <small>Aufgabe und YAML{draft?.comment?.trim()?' mit deinem Kommentar':''}. Entferne private Daten vor dem Senden.</small>
       </div>:sqlQuestion&&!pending?<div className="row wrap">
-        <button className="secondary" onClick={()=>insert(sqlQuestion)}>SQL-Frage einsetzen</button>
+        <button className="secondary" disabled={busy} onClick={()=>insert(sqlQuestion)}>SQL-Frage einsetzen</button>
         <small>Aufgabe, Schema und deine Abfrage</small>
       </div>:handoff&&text&&!pending?<small>Entwurf aus dem Dialogtraining. Prüfe deinen Text vor dem Senden.</small>:(!history.length||writingDraft)&&!pending&&<div className="row wrap">
-        {!history.length&&<button className="secondary" onClick={()=>insert(modes[type][2])}>Vorschlag einsetzen</button>}
-        {topic && <button className="secondary" onClick={()=>insert(writingDraft??(type==='writing'?topic.writing.task:topic.speaking.task+' Bitte spiele mein Gegenüber.'))}>{writingDraft?'Entwurf einsetzen':'Aufgabe einsetzen'}</button>}
+        {!history.length&&<button className="secondary" disabled={busy} onClick={()=>insert(modes[type][2])}>Vorschlag einsetzen</button>}
+        {topic && <button className="secondary" disabled={busy} onClick={()=>insert(writingDraft??(type==='writing'?topic.writing.task:topic.speaking.task+' Bitte spiele mein Gegenüber.'))}>{writingDraft?'Entwurf einsetzen':'Aufgabe einsetzen'}</button>}
       </div>}
       {error && <p role="alert" className="warning">{error}</p>}
-      <form className="row chat-input" onSubmit={e=>{e.preventDefault();submit(text)}}>
-        <textarea maxLength={8000} placeholder="Schreib auf Deutsch …" aria-label="Deine Nachricht" rows={3}
-          disabled={!!pending} value={text} ref={editor} onChange={e=>change(e.target.value)}
-          onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();submit(text)}}}/>
-        {pending?<button className="secondary" type="button" onClick={()=>controller.current?.abort()} aria-label="Antwort abbrechen"><Square/></button>:
-          <button className="primary" type="submit" disabled={!text.trim()} aria-label="Senden"><ArrowUp/></button>}
+      <form className="stack tutor-composer" onSubmit={e=>{e.preventDefault();submit(text)}}>
+        <div className="row chat-input">
+          <textarea enterKeyHint="send" aria-describedby="chat-key-hint" maxLength={8000} placeholder="Schreib auf Deutsch …" aria-label="Deine Nachricht" rows={3}
+            disabled={busy} value={text} ref={editor} onChange={e=>change(e.target.value)}
+            onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();if(!e.repeat)submit(text)}}}/>
+          {pending?<button className="secondary" type="button" onClick={()=>controller.current?.abort()} aria-label="Antwort abbrechen"><Square/></button>:
+            <button className="primary" type="submit" disabled={busy||!text.trim()} aria-label="Senden"><ArrowUp/></button>}
+        </div>
+        <small id="chat-key-hint">Eingabe sendet an OpenAI. Umschalt + Eingabe fügt einen Zeilenumbruch ein.</small>
       </form>
-      {!pending&&<Dictate onText={v=>change(t=>(t+' '+v).trim().slice(0,8000))}/>}
+      <div className="chat-speech stack">
+        {!pending&&<TutorMic text={text} change={change} lock={lock} editor={editor}/>}
+        <div className="row wrap between">
+          <label className="row checkbox">
+            <input type="checkbox" checked={autoRead} disabled={busy} onChange={event=>{
+              auto(event.target.checked)
+              if(!event.target.checked){stopTutorVoice();speak(undefined)}
+            }}/>Neue Antworten automatisch vorlesen
+          </label>
+          <label className="voice-speed">Sprechtempo
+            <select value={speed} disabled={busy} onChange={event=>pace(Number(event.target.value))}>
+              {[.75,.9,1,1.15,1.3].map(n=><option key={n} value={n}>{n.toLocaleString('de')}×</option>)}
+            </select>
+          </label>
+        </div>
+      </div>
       <div className="row between wrap">
         <small>Der Verlauf bleibt in diesem Tab. KI-Antworten können Fehler enthalten.</small>
-        <button disabled={!!pending} className="text-button" onClick={()=>openBook(true)}><BookMarked/>Korrekturheft ({notes.length})</button>
+        <button disabled={busy} className="text-button" onClick={()=>showBook(true)}><BookMarked/>Korrekturheft ({notes.length})</button>
       </div>
     </div>}
     {article?<a className="text-button" href={'#lesen/'+article.id}>Zurück zum Lesestudio</a>:

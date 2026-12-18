@@ -11,13 +11,16 @@ const list = (await readdir('dist',{recursive:true,withFileTypes:true})).filter(
 for(const file of list) {
   const name = (file.parentPath+'/'+file.name).replaceAll('\\','/').replace(/^dist\//,'')
   if(name==='sw.js')continue
+  if(/(^|\/)\./.test(name)||!(/\.(css|js|mp3|svg|txt|woff2|webmanifest|wasm|html|png)$/.test(name))){
+    throw Error('Unexpected public file '+name)
+  }
   const data = await readFile('dist/'+name)
   if (name.endsWith('.mp3')) {
     if(data.length<512)throw Error('Empty sound '+name)
     voice[name]=createHash('sha256').update(data).digest('hex').slice(0,16)
     continue
   }
-  if(name.endsWith('.js')&&/\/api\/(tutor|voice)|SPRACHWERK_PYTHON|--ignore-user-config|Freies Gespräch zu deinen Themen/.test(data.toString()))throw Error('Local-only code in production')
+  if(/\.(js|css|html|txt|svg|webmanifest)$/.test(name)&&/\/api\/(tutor|voice|transcribe)|SPRACHWERK_(PYTHON|VOICE|WHISPER)|Lokal diktieren|Browser-Diktat|--ignore-user-config|Freies Gespräch zu deinen Themen/.test(data.toString()))throw Error('Local-only code in production')
   hash.update(name).update(data)
   app.push(name)
 }

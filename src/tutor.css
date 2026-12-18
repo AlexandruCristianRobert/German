@@ -1,0 +1,19 @@
+.chat .panel.stack{gap:16px}
+.tutor-composer{gap:6px}
+.chat-speech{padding:14px 16px;background:#f1f6f5;border-radius:14px;gap:12px}
+.chat-speech label.voice-speed{display:flex;align-items:center;gap:10px;font-weight:500;flex-wrap:wrap}
+.voice-speed select{padding:7px 10px;width:auto}
+.mic-input{gap:10px}
+.mic-input small:empty{position:absolute}
+.chat-speech .checkbox{flex:1 1 270px}
+.mic-input>.row{gap:10px 14px}
+.mic-input button{min-height:42px}
+.mic-input .secondary,.mic-input .primary{padding:10px 14px}
+.mic-time{color:var(--green);font-variant-numeric:tabular-nums}
+.chat .conversation{overscroll-behavior:contain}
+@media(max-width:540px){
+  .chat-speech{padding:12px;gap:8px}
+  .chat-speech .mic-input{padding-bottom:10px;border-bottom:1px solid #d5e1dd}
+  .mic-input>.row{gap:6px 12px}
+  .chat .conversation{max-height:48dvh}
+}

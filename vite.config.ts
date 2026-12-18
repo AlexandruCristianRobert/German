@@ -1,11 +1,12 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
-import { tutor } from './local/tutor.ts'
+import { tutor, whisperReady } from './local/tutor.ts'
 
 export default defineConfig(({mode}) => {
   const env = loadEnv(mode, process.cwd(), 'SPRACHWERK_')
   return {
     base: './',
+    define: { __LOCAL_SPEECH__: mode === 'development' && whisperReady(env) },
     // Both dependencies first appear inside workers. Prebundle them
     // so the dev server never reloads during a learner's first run.
     optimizeDeps: { include: ['sql.js','yaml'] },
@@ -17,8 +18,7 @@ export default defineConfig(({mode}) => {
       name: 'local-tutor',
       apply: 'serve',
       configureServer(server) {
-        Object.assign(process.env, env)
-        if (server.httpServer) server.middlewares.use(tutor(server.httpServer))
+        if (server.httpServer) server.middlewares.use(tutor(server.httpServer,env))
       },
     }],
   }

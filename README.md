@@ -73,26 +73,35 @@ Open [the local tutor](http://127.0.0.1:5178/#tutor). For a new installation, in
 
 Choose **Freies Gespräch**, **Rollenspiel**, **Textkorrektur**, **Tech-Interview** or **AZ-400**. Select a lesson to ground the exchange. Try “Ich würde die Änderung lieber zurücknehmen. Spiel bitte meinen Kollegen und frag nach den Risiken.” Ask for English explanations if helpful. In a writing exercise, choose **Text mit KI besprechen**, then **Entwurf einsetzen**, edit if needed, and press **Senden**. Shift+Enter adds a line. AI feedback can be wrong.
 
+### Spoken practice with the tutor
+
+Choose **Lokal diktieren**, allow microphone access and speak a few sentences in German. Select **In Text umwandeln** or pause at the 45-second recording limit. Check the draft, fix any misunderstood terms or choose **Diktat rückgängig**. Use **Senden** or Enter to send the edited message. **Diktat abbrechen**, Escape or switching tabs discards an active recording. The app never submits the transcript automatically.
+
+Turn on **Neue Antworten automatisch vorlesen** to hear new replies, or select **Vorlesen** for an individual answer. Set **Sprechtempo** to slow down or speed up. Starting a new recording stops playback. Automatic playback starts off when you open a chat.
+
 ### Local access and privacy
 
 Use **Original und Korrektur lokal merken** to keep specific corrections and the corresponding messages in your **Korrekturheft**. Rewrite a message from memory, compare it with the suggestion, or delete an entry. The notebook is device-local and stays separate from tab history and learning backups. Clearing a chat does not delete notebook entries.
 
-- The development server binds to `127.0.0.1:5178`. Requests to its two local endpoints require that exact loopback origin, a JSON POST and a custom header. Use the fixed address. Do not tunnel it or expose it to other machines. Anyone with access to the local account and running app can use the tutor.
+- The development server binds to `127.0.0.1:5178`. Requests to its three local endpoints require that exact loopback origin, a JSON POST and a custom header. Use the fixed address. Do not tunnel it or expose it to other machines. Anyone with access to the local account and running app can use the tutor.
 - The tutor calls [Codex in non-interactive mode](https://developers.openai.com/codex/noninteractive/) with your existing sign-in, an ephemeral session, a temporary working directory and a read-only sandbox. Shell tools, app integrations, external search, plugins and additional agents are disabled for the tutoring call. Only fixed process arguments are used. Learner text goes through standard input.
 - The AI model runs online. Sending a message uses the signed-in account’s allowance and sends the current message, up to ten recent exchanges and selected lesson context to OpenAI. Leave sensitive code and personal data out. The app does not read other Codex conversations. Each topic and mode has a separate history in this tab, with a clear button.
-- Optional browser dictation can use the browser vendor’s online speech service. Review the transcript before sending it. A tutor receiving a transcript cannot evaluate pronunciation. **Vorlesen** uses local Piper, with a fallback to an installed local German browser voice.
+- **Lokal diktieren** sends the recording to a local Whisper model over loopback. Recognition runs on the CPU and the app keeps no audio files. Only the text you submit reaches Codex. The tutor cannot assess pronunciation. Whisper can miss words or invent them, especially with background noise or technical vocabulary.
+- On installations without the local model, supported browsers may offer a separate **Browser-Diktat** option. This can send audio to the browser vendor. A local recognition error never triggers that alternative. **Vorlesen** uses local Piper, with a fallback to an installed local German browser voice.
 - The public Pages build excludes the tutor UI and server. Settings, drafts and review schedules use browser storage. Local and hosted origins have separate progress. Use **Einstellungen** to transfer a JSON backup. Imports replace the current progress after confirmation. Backups exclude conversations and microphone audio.
 - On the hosted app, use **Einstellungen → Alle Audios speichern** to cache every recording. First open the site online. Check for the success message before going offline. Browser storage can be evicted. Close all tabs and reopen after a deployment to activate the latest service worker.
 
 ## Optional local speech setup on a new Windows machine
 
-The German lesson audio is bundled. Only dynamic tutor read-aloud needs the following optional setup. Run in PowerShell in the project directory.
+The German lesson audio is bundled. For tutor speech on a fresh checkout, use PowerShell in the project directory. If you already have a Piper environment, keep your current `.env.local` and run only the two faster-whisper lines. The model installer downloads the [multilingual small model](https://huggingface.co/Systran/faster-whisper-small) for [faster-whisper](https://github.com/SYSTRAN/faster-whisper) once, about 490 MB. It verifies the SHA-256 of every file. Skip those two steps if you only want read-aloud.
 
 ```powershell
 py -3.11 -m venv .voice
 .\.voice\Scripts\python.exe -m pip install piper-tts==1.9.2 imageio-ffmpeg==0.8.2
 .\.voice\Scripts\python.exe -m piper.download_voices --data-dir .voice de_DE-thorsten-high
 .\.voice\Scripts\python.exe -m piper.download_voices --data-dir .voice de_DE-kerstin-low
+.\.voice\Scripts\python.exe -m pip install --only-binary=:all: faster-whisper==1.2.1
+.\.voice\Scripts\python.exe -I scripts/whisper-model.py
 $dir = (Resolve-Path .voice).Path.Replace('\','/')
 Set-Content .env.local @("SPRACHWERK_PYTHON=$dir/Scripts/python.exe","SPRACHWERK_VOICE=$dir/de_DE-thorsten-high.onnx")
 ```

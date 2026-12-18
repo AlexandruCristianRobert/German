@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, BookMarked, Trash2 } from 'lucide-react'
-import { ReadReply } from './Media'
+import { ReadReply } from './TutorVoice'
 import { record } from './learning'
 import { ChangeDetails } from './ChangeView'
 import './change.css'

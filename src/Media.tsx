@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { initialRecorder, SentenceRecorder } from './recorderLogic'
-import { CircleStop, Mic, Play, RotateCcw, Square, Volume2 } from 'lucide-react'
+import { CircleStop, Mic, RotateCcw, Square, Volume2 } from 'lucide-react'
 
 let current: HTMLAudioElement | null = null
 export function Speaker({file,text}:{file:string; text:string}) {
@@ -96,44 +96,4 @@ export function Recorder({onBusy}:{onBusy:(busy:boolean)=>void}) {
     {error&&<p role="alert">{error}</p>}
     <small>Optional, bis zu 3 Minuten. Beim Tabwechsel stoppt die Aufnahme. Sie bleibt im Browser und wird beim Verlassen der Aufgabe verworfen.</small>
   </div>
-}
-
-export function ReadReply({text}:{text:string}) {
-  const [status,set]=useState('idle')
-  const sound=useRef<HTMLAudioElement|null>(null)
-  const abort=useRef<AbortController|null>(null)
-  function stop(){
-    abort.current?.abort()
-    if(sound.current){ sound.current.pause();URL.revokeObjectURL(sound.current.src);sound.current=null }
-    window.speechSynthesis?.cancel()
-  }
-  useEffect(()=>stop,[])
-  const playing=status==='playing'
-  async function speak(){
-    stop()
-    if(playing){set('idle');return}
-    const controller=abort.current=new AbortController()
-    set('playing')
-    try {
-      const r=await fetch('./api/voice',{method:'POST',headers:{'Content-Type':'application/json','X-Sprachwerk':'1'},
-        body:JSON.stringify({text:text.slice(0,1600)}),signal:controller.signal})
-      if(!r.ok)throw Error()
-      const blob=await r.blob()
-      if(controller.signal.aborted)return
-      const voice=sound.current=new Audio(URL.createObjectURL(blob))
-      voice.onended=()=>set('idle')
-      await voice.play()
-    } catch {
-      if(controller.signal.aborted)return
-      const german=window.speechSynthesis?.getVoices().find(v=>v.localService && /^de(-|$)/i.test(v.lang))
-      if(!german){set('failed');return}
-      const utterance=new SpeechSynthesisUtterance(text)
-      utterance.voice=german
-      utterance.lang='de-DE'
-      utterance.onend=()=>set('idle');utterance.onerror=()=>set('failed')
-      speechSynthesis.speak(utterance)
-    }
-  }
-  return <button className="text-button" onClick={speak}>{playing?<Square/>:<Play/>}
-    {playing?'Stopp':status==='failed'?'Ton erneut versuchen':'Vorlesen'}</button>
 }
