@@ -18,17 +18,18 @@ const recognition=browser.SpeechRecognition??browser.webkitSpeechRecognition
 
 type MicProps={
   text:string
+  overflow:string
+  extra:(value:string)=>void
   change:(value:string)=>void
   lock:(busy:boolean)=>void
   editor:RefObject<HTMLTextAreaElement|null>
 }
 const idle:SpeechState={phase:'idle',error:''}
 
-export function TutorMic({text,change,lock,editor}:MicProps){
+export function TutorMic({text,change,lock,editor,overflow,extra}:MicProps){
   const [state,update]=useState(idle)
   const [seconds,tick]=useState(0)
   const [inserted,mark]=useState<{before:string;after:string}>()
-  const [overflow,extra]=useState('')
   const session=useRef<LocalSpeech|null>(null)
   const online=useRef<SpeechRecognition|null>(null)
   const draft=useRef('')
@@ -36,6 +37,7 @@ export function TutorMic({text,change,lock,editor}:MicProps){
   const startButton=useRef<HTMLButtonElement>(null)
   const cancelButton=useRef<HTMLButtonElement>(null)
   const convertButton=useRef<HTMLButtonElement>(null)
+  const overflowFocus=useRef(false)
   const overflowField=useRef<HTMLTextAreaElement>(null)
   const active=state.phase!=='idle'
   const recording=state.phase==='recording'
@@ -63,13 +65,15 @@ export function TutorMic({text,change,lock,editor}:MicProps){
     }
     const after=before+(before&&!/\s$/.test(before)?' ':'')+next.transcript.trim()
     if(after.length>8000){
+      restoreFocus.current=null
+      overflowFocus.current=true
       extra(next.transcript)
       return
     }
     restoreFocus.current='editor'
     mark({before,after})
     change(after)
-  },[change,lock])
+  },[change,lock,extra])
 
   // Wait for React to re-enable the composer. The next animation frame
   // can run before the asynchronous transcript update reaches the DOM.
@@ -109,7 +113,7 @@ export function TutorMic({text,change,lock,editor}:MicProps){
   },[notify])
 
   useEffect(()=>{
-    if(overflow)overflowField.current?.focus()
+    if(overflow&&overflowFocus.current){overflowFocus.current=false;overflowField.current?.focus()}
     else if(recording&&__LOCAL_SPEECH__)convertButton.current?.focus()
     else if(active)cancelButton.current?.focus()
   },[active,recording,overflow])

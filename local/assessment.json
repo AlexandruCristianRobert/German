@@ -1,0 +1,98 @@
+{
+  "type": "object",
+  "properties": {
+    "goal1": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "met",
+            "partial",
+            "open"
+          ]
+        },
+        "quote": {
+          "type": "string"
+        },
+        "tip": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "quote",
+        "tip"
+      ],
+      "additionalProperties": false
+    },
+    "goal2": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "met",
+            "partial",
+            "open"
+          ]
+        },
+        "quote": {
+          "type": "string"
+        },
+        "tip": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "quote",
+        "tip"
+      ],
+      "additionalProperties": false
+    },
+    "goal3": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "met",
+            "partial",
+            "open"
+          ]
+        },
+        "quote": {
+          "type": "string"
+        },
+        "tip": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "quote",
+        "tip"
+      ],
+      "additionalProperties": false
+    },
+    "strength": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string"
+    },
+    "challenge": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "goal1",
+    "goal2",
+    "goal3",
+    "strength",
+    "language",
+    "challenge"
+  ],
+  "additionalProperties": false
+}

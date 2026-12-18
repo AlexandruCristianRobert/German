@@ -145,6 +145,29 @@ test('silent or oversized dictation keeps typed work and never initiates browser
   expect(await page.evaluate(()=>document.body.dataset.browser)).toBeUndefined()
 })
 
+test('overflow words survive a failed send and a retry until explicitly discarded',async({page})=>{
+  const {messages}=await setup(page)
+  test.skip(!await localButton(page).count(),'Local model not configured')
+  await input(page).fill('x'.repeat(7990))
+  await convert(page)
+  const overflow=page.getByRole('textbox',{name:'Erkanntes Diktat'})
+  await expect(overflow).toBeFocused()
+  await page.route('**/api/tutor',r=>r.fulfill({status:502}),{times:1})
+  await button(page,'Senden').click()
+  await expect(page.getByText(/Keine Antwort von Codex/)).toBeVisible()
+  await expect(input(page)).toHaveValue('x'.repeat(7990))
+  await expect(overflow).toHaveValue('Wir rollen die Änderung zurück.')
+  await button(page,'Senden').click()
+  await expect(page.locator('.assistant')).toBeVisible()
+  expect(messages[0].messages).toEqual([{role:'user',text:'x'.repeat(7990)}])
+  await expect(overflow).toHaveValue('Wir rollen die Änderung zurück.')
+  page.once('dialog',d=>d.dismiss())
+  await page.getByRole('combobox',{name:'Modus'}).selectOption('mission')
+  await expect(overflow).toHaveValue('Wir rollen die Änderung zurück.')
+  await button(page,'Diktat verwerfen').click()
+  await expect(overflow).toHaveCount(0)
+})
+
 test('holding Enter through cancellation never submits a restored draft again',async({page})=>{
   const {messages}=await setup(page)
   let calls=0

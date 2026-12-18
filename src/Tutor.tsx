@@ -1,5 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUp, BookMarked, Bookmark, MessagesSquare, Square, Trash2 } from 'lucide-react'
+import {MissionBrief, MissionLink, MissionPicker, RequestFeedback, AssessmentPanel} from './MissionPanel'
+import {missions,findMission} from './missions'
+import {conversation,isDebrief,readConversation,type Turn} from './conversation'
+import type {Debrief} from './missionTypes'
 import { Notebook, useNotes, sameNote, type Note } from './Notebook'
 import { findLesson, lessons, tracks, trackKeys } from './content'
 import { radioById } from './content/radio'
@@ -26,18 +30,17 @@ import { readingPrompt } from './readerLogic'
 
 const modes = {
   conversation: ['Freies Gespräch','Was hat dich diese Woche überrascht?', 'Ich möchte mich über meinen Alltag unterhalten. Stell mir eine Einstiegsfrage.'],
+  mission: ['Gesprächstraining','',''],
   role: ['Rollenspiel','Übe eine Situation mit mir. Ich übernehme die andere Rolle.', 'Lass uns ein Rollenspiel beginnen. Gib mir zuerst eine Rolle und sprich mich dann an.'],
   writing: ['Textkorrektur','Schick mir deinen Text für eine Korrektur mit konkreten Tipps.', 'Wie kann ich eine freundliche, aber bestimmte Beschwerde formulieren?'],
   code: ['Tech-Interview','Erkläre mir ein Problem, das du kürzlich im Code gelöst hast.', 'Stelle mir eine kurze Aufgabe für ein Code-Review und frage nach meiner Lösung.'],
   azure: ['AZ-400','Üben wir ein technisches Gespräch über DevOps?', 'Stelle mir eine realistische Frage zu einer CI/CD-Pipeline auf Deutsch.'],
 }
 type Mode = keyof typeof modes
-type Turn = {role:'assistant'|'user';text:string;correction?:string;explanation?:string}
 
 function saved(id:string):Turn[]{
   try {
-    const data=JSON.parse(sessionStorage.getItem(id)??'[]')
-    return Array.isArray(data)?data:[]
+    return readConversation(sessionStorage.getItem(id)??'[]')
   }catch{return []}
 }
 function Formatted({text}:{text:string}){
@@ -52,8 +55,10 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
   const {notes,save:remember,forget,unavailable}=useNotes()
   const [notebook,openBook]=useState<Note|boolean>(false)
   const {state}=useStudy()
-  const topic=findLesson(lesson||'')
   const type:Mode=mode && Object.hasOwn(modes,mode)?mode as Mode:'conversation'
+  const [defaultMission]=useState(()=>missions.find(m=>m.track===state.focus)??missions[0])
+  const mission=type==='mission'?findMission(lesson)??defaultMission:undefined
+  const topic=mission?undefined:findLesson(lesson||'')
   const task=type==='code'?sqlExercises.find(x=>x.id===contextId&&x.lesson===topic?.id):undefined
   const js=type==='code'?jsTasks.find(t=>'js-'+t.id===contextId&&jsLessons[t.id]===topic?.id):undefined
   const git=type==='code'?gitTasks.find(t=>'git-'+t.id===contextId&&gitLessons[t.id]===topic?.id):undefined
@@ -72,7 +77,7 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
   const grammar=lesson==='grammatik'&&type==='conversation'?findGrammar(contextId):undefined
   const article=lesson==='lesen'&&(type==='conversation'||type==='writing')?articles.find(a=>a.id===contextId):undefined
   const summary=type==='writing'&&article?state.reader?.[article.id]?.draft:undefined
-  const id='sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(talk?'.talk.'+talk.id:radio?'.radio.'+radio.id:js?'.js.'+js.id:git?'.git.'+git.id:grammar?'.grammatik.'+grammar.id:article?'.reader.'+article.id:task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
+  const id=mission?'sprachwerk.chat.mission.'+mission.id:'sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(talk?'.talk.'+talk.id:radio?'.radio.'+radio.id:js?'.js.'+js.id:git?'.git.'+git.id:grammar?'.grammatik.'+grammar.id:article?'.reader.'+article.id:task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
   const sqlQuestion=task?['Ich übe SQL auf Deutsch. Stelle mir zuerst eine Rückfrage zu meiner Abfrage. Bitte gib mir einen Hinweis, ohne die Lösung vorwegzunehmen.',task.goal,task.schema,state.sql?.[task.id]?.query??task.starter].join('\n\n'):undefined
   const [history,save]=useState<Turn[]>(()=>saved(id))
   const [nextIndex,increment]=useState(history.length)
@@ -80,10 +85,14 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
   const [handoff,labelDraft]=useState(Boolean(dialog&&text))
   const [pending,wait]=useState('')
   const [dictating,lock]=useState(false)
+  const [overflow,extra]=useState('')
   const [autoRead,auto]=useState(false)
   const [speed,pace]=useState(1)
   const [spoken,speak]=useState<Turn>()
-  const busy=!!pending||dictating
+  const [reviewing,review]=useState(false)
+  const [latest,showLatest]=useState<Debrief>()
+  const exchanges=useMemo(()=>mission?conversation(history):[],[mission,history])
+  const busy=!!pending||dictating||reviewing
   const [error,warn]=useState('')
   const controller=useRef<AbortController|null>(null)
   const editor=useRef<HTMLTextAreaElement>(null)
@@ -123,7 +132,14 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
   },[history,id,pending,notebook])
   const selection=talk?'vortrag/'+talk.id:js?topic!.id+'/js-'+js.id:radio?'radio/'+radio.id:grammar?'grammatik/'+grammar.id:article?'lesen/'+article.id:topic?.id??''
   function choose(m:string,l:string){
-    if(text.trim()&&!confirm('Die ungesendete Nachricht verwerfen und das Gespräch wechseln?'))return
+    if(busy)return
+    if(overflow?!confirm('Diktat und Entwurf verwerfen und das Gespräch wechseln?'):
+       text.trim()&&!confirm('Die ungesendete Nachricht verwerfen und das Gespräch wechseln?'))return
+    if(m==='mission'){
+      const chosen=findMission(l)??missions.find(v=>v.track===topic?.track)??defaultMission
+      location.hash='tutor/mission/'+chosen.id
+      return
+    }
     const drop=((l.startsWith('vortrag/')||l.startsWith('grammatik/')||l.startsWith('radio/'))&&m!=='conversation')||(l.startsWith('lesen/')&&m!=='conversation'&&m!=='writing')
     const target=drop?'':js&&l===selection&&m!=='code'?topic!.id:l
     location.hash='tutor/'+m+'/'+target
@@ -144,22 +160,47 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
     change(value)
     editor.current?.focus()
   }
+  async function assess(){
+    if(!mission||busy||!exchanges.length||history.at(-1)?.report)return
+    stopTutorVoice()
+    speak(undefined)
+    warn('')
+    review(true)
+    const abort=controller.current=new AbortController()
+    try{
+      const response=await fetch('./api/assessment',{method:'POST',mode:'same-origin',redirect:'error',cache:'no-store',
+        headers:{'Content-Type':'application/json','X-Sprachwerk':'1'},
+        signal:abort.signal,body:JSON.stringify({mode:type,mission:mission.id,messages:exchanges})})
+      if(!response.ok)throw Error(String(response.status))
+      const report=await response.json()
+      if(abort.signal.aborted)return
+      if(!isDebrief(report)||report.rounds!==exchanges.length/2)throw Error('response')
+      save(old=>old.map((turn,i)=>i===old.length-1?{...turn,report}:turn))
+      showLatest(report)
+    }catch(e){
+      if(!abort.signal.aborted)warn((e as Error).message==='429'?'Ein Auftrag läuft noch. Bitte versuche es gleich erneut.':
+        'Die Auswertung konnte nicht geladen werden. Dein Gespräch und dein Entwurf bleiben erhalten.')
+    }finally{
+      review(false)
+    }
+  }
   async function submit(draft:string){
     const value=draft.trim()
     if(!value||busy)return
     stopTutorVoice()
     speak(undefined)
     const user:Turn={role:'user',text:value}
-    const context=[...history.slice(-20),user].map(t=>({role:t.role,text:t.text.slice(0,9000)}))
-    while(JSON.stringify(context).length>30000 && context.length>1)context.splice(0,2)
+    const context=conversation(history,user)
     const abort=controller.current=new AbortController()
+    showLatest(undefined)
     warn(''); wait(value);change('')
     try{
-      const response=await fetch('./api/tutor',{method:'POST',headers:{'Content-Type':'application/json','X-Sprachwerk':'1'},
-        signal:abort.signal,body:JSON.stringify({mode:type,lesson:js?undefined:topic?.id,messages:context})})
+      const response=await fetch('./api/tutor',{method:'POST',mode:'same-origin',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json','X-Sprachwerk':'1'},
+        signal:abort.signal,body:JSON.stringify({mode:type,mission:mission?.id,lesson:js?undefined:topic?.id,messages:context})})
       if(!response.ok)throw Error(response.status.toString())
       const {reply,correction,explanation}=await response.json()
       if(abort.signal.aborted)return
+      if(typeof reply!=='string'||!reply.trim()||reply.length>9000||![correction,explanation].every(v=>v==null||typeof v==='string'))throw Error('response')
       labelDraft(false)
       const answer:Turn={role:'assistant',text:reply,correction,explanation}
       if(autoRead&&!document.hidden)speak(answer)
@@ -175,27 +216,33 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
   }
   return <main className="narrow stack chat">
     <div className="row between"><h1>Gespräch mit KI</h1><span className="badge"><MessagesSquare/>Codex · lokal</span></div>
-    <p className="muted">Nur auf diesem PC verfügbar. Erst beim Senden erhält OpenAI deine Nachricht, bis zu zehn Gesprächsrunden und die gewählte Lektion. Codex erhält kein Audio. Es gilt dein Codex-Limit. Lass private Daten weg.</p>
+    <p className="muted">{mission?'Beim Senden erhält OpenAI deine Nachricht. Für Antworten und Auswertungen gehen auch die Situation und bis zu zehn Gesprächsrunden an OpenAI.':'Nur auf diesem PC verfügbar. Erst beim Senden erhält OpenAI deine Nachricht, bis zu zehn Gesprächsrunden und die gewählte Lektion.'} Codex erhält kein Audio. Es gilt dein Codex-Limit. Lass private Daten weg.</p>
     {unavailable&&<p role="alert" className="warning">Das Korrekturheft konnte nicht gelesen oder gespeichert werden.</p>}
     {notebook?<Notebook notes={notes} start={notebook===true?undefined:notebook} forget={forget} close={()=>openBook(false)}/>:<div className="panel stack">
       <div className="row chat-filters">
         <label>Modus<select value={type} disabled={busy} onChange={e=>choose(e.target.value,selection)}>
           {Object.entries(modes).map(([m,[label]])=><option key={m} value={m}>{label}</option>)}
         </select></label>
-        <label>Lektion<select value={selection} disabled={busy} onChange={e=>choose(type,e.target.value)}>
+        {mission?<MissionPicker mission={mission} choose={id=>choose(type,id)} busy={busy}/>:<label>Lektion<select value={selection} disabled={busy} onChange={e=>choose(type,e.target.value)}>
           {js&&<option value={selection}>JavaScript · {js.title}</option>}
           {talk&&<option value={selection}>Kurzvortrag · {talk.title}</option>}
           {radio&&<option value={selection}>Hörstudio · {radio.title}</option>}
           {grammar&&<option value={selection}>Fehlersuche · {grammar.title}</option>}
           {article&&<option value={selection}>Lesestudio · {article.title}</option>}
           <option value="">Ohne Lektion</option>{lessons.map(l=><option key={l.id} value={l.id}>{tracks[l.track].title} · {l.title}</option>)}
-        </select></label>
+        </select></label>}
         <button className="icon" title="Verlauf dieses Gesprächs löschen" aria-label="Gespräch löschen" disabled={busy||!history.length} onClick={()=>{
-          if(confirm('Diesen Gesprächsverlauf im aktuellen Tab löschen?')){speak(undefined);save([])}
+          if(confirm('Diesen Gesprächsverlauf im aktuellen Tab löschen?')){stopTutorVoice();speak(undefined);showLatest(undefined);warn('');save([])}
         }}><Trash2/></button>
       </div>
+      {mission?<MissionBrief mission={mission} started={!!history.length||!!pending} insert={insert} busy={busy}/>:
+        !history.length&&!topic&&!lesson&&type==='conversation'&&<MissionLink open={()=>choose('mission','')} busy={busy}/>}
       <div className="conversation stack" ref={log} role="log" aria-label="Gespräch">
-        {!history.length && <div className="bubble" role="group" aria-label="Tutor">{modes[type][1]}</div>}
+        {mission?<div className="bubble" role="group" aria-label="Tutor">
+          <strong className="mission-person">{mission.role} · {mission.address==='du'?'per du':'per Sie'}</strong>
+          <p>{mission.opening}</p>
+          <ReadReply text={mission.opening} speed={speed} disabled={busy}/>
+        </div>:!history.length && <div className="bubble" role="group" aria-label="Tutor">{modes[type][1]}</div>}
         {history.map((turn,i)=><div key={nextIndex-history.length+i} role="group" aria-label={turn.role==='user'?'Du':'Tutor'} className={'bubble '+turn.role}>
           <div className="prewrap"><Formatted text={turn.text}/></div>
           {turn.role==='assistant' && <>
@@ -210,11 +257,14 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
                 </button>)}
             </div>}
             <ReadReply text={turn.text} auto={autoRead&&spoken===turn} speed={speed} disabled={busy}/>
+            {mission&&turn.report&&i!==history.length-1&&<AssessmentPanel mission={mission} report={turn.report} busy={busy}/>}
           </>}
         </div>)}
         {pending&&<><div className="bubble user" role="group" aria-label="Du">{pending}</div><div className="muted">Codex antwortet …</div></>}
       </div>
-      {talk&&!pending?<small>„{talk.title}“ · Nur Text, kein Audio. Entferne private Daten vor dem Senden.</small>:radio&&!pending?<div className="row wrap">
+      {mission?!!exchanges.length&&!pending&&<RequestFeedback mission={mission} report={history.at(-1)?.report}
+        rounds={exchanges.length/2} busy={busy} reviewing={reviewing} fresh={!!latest&&latest===history.at(-1)?.report}
+        request={assess} cancel={()=>controller.current?.abort()} resume={()=>{showLatest(undefined);editor.current?.focus()}}/>:talk&&!pending?<small>„{talk.title}“ · Nur Text, kein Audio. Entferne private Daten vor dem Senden.</small>:radio&&!pending?<div className="row wrap">
         {broadcast?.checked?<><button className="secondary" disabled={busy}
           onClick={()=>insert(radioPrompt(radio,broadcast.reply))}>Hörbeitrag einsetzen</button>
           <small>Transkript{broadcast.reply.trim()?' und deine Meinung':''}. Die Notizen bleiben auf deinem Gerät. Prüfe den Text vor dem Senden.</small></>:
@@ -257,8 +307,8 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
         </div>
         <small id="chat-key-hint">Eingabe sendet an OpenAI. Umschalt + Eingabe fügt einen Zeilenumbruch ein.</small>
       </form>
-      <div className="chat-speech stack">
-        {!pending&&<TutorMic text={text} change={change} lock={lock} editor={editor}/>}
+      <div className="chat-speech stack" inert={reviewing}>
+        {!pending&&<TutorMic text={text} change={change} lock={lock} editor={editor} overflow={overflow} extra={extra}/>}
         <div className="row wrap between">
           <label className="row checkbox">
             <input type="checkbox" checked={autoRead} disabled={busy} onChange={event=>{

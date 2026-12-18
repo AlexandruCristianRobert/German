@@ -7,8 +7,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findLesson } from '../src/content/index.ts'
+import {debrief, missionPrompt, scenario} from './mission.ts'
+import {isConversation} from '../src/conversation.ts'
 import { guidance } from '../src/content/writing.ts'
 
+const assessmentSchema = fileURLToPath(new URL('./assessment.json', import.meta.url))
 const schema = fileURLToPath(new URL('./reply.json', import.meta.url))
 const teacher = `You are a conversation partner and German tutor for a returning Goethe B2 learner working towards C1.
 Respond to the learner's actual message in natural, idiomatic German (du), engaging with the content.
@@ -36,10 +39,8 @@ export const modes = {
 }
 export function prompt(payload: unknown) {
   const {mode, lesson, messages} = (payload ?? {}) as Record<string,unknown>
-  if (typeof mode !== 'string' || !Object.hasOwn(modes, mode) || !Array.isArray(messages) ||
-      messages.length < 1 || messages.length > 21 || messages.length%2 === 0 ||
-      !messages.every((m,i) => m && m.role === ((messages.length-i)%2 ? 'user' : 'assistant') &&
-         typeof m.text === 'string' && m.text.trim() && m.text.length <= 9000)) throw new Error('request')
+  if(mode==='mission')return missionPrompt(scenario(payload,false),false)
+  if (typeof mode !== 'string' || !Object.hasOwn(modes, mode) || !isConversation(messages)) throw new Error('request')
   const l = typeof lesson === 'string' ? findLesson(lesson) : undefined
   if (lesson !== undefined && (typeof lesson !== 'string' || (lesson && !l))) throw new Error('request')
   return teacher + '\n' + JSON.stringify({
@@ -129,7 +130,7 @@ function transcript(output:Buffer) {
   return text
 }
 
-async function chat(input: string, signal: AbortSignal) {
+async function generate(input: string, signal: AbortSignal, outputSchema:string):Promise<unknown> {
   const dir = await mkdtemp(join(tmpdir(),'sprachwerk-'))
   try {
     const output = await run('codex', [
@@ -137,17 +138,15 @@ async function chat(input: string, signal: AbortSignal) {
       ...['shell_tool','unified_exec','multi_agent','apps','plugins','hooks','in_app_browser','memories','shell_snapshot']
         .flatMap(feature => ['--disable',feature]),
       '-c','web_search="disabled"','-c','model_reasoning_effort="low"',
-      '--output-schema',schema,'--json','-',
+      '--output-schema',outputSchema,'--json','-',
     ],input,dir,signal)
     const events = output.toString().trim().split(/\r?\n/).map(line => JSON.parse(line))
     const last = events.findLast(e => e.type === 'item.completed' && e.item?.type === 'agent_message')
-    const {reply,correction,explanation} = JSON.parse(last.item.text)
-    if (![reply,correction,explanation].every(v=>typeof v === 'string') || !reply) throw new Error('reply')
-    return {reply,correction,explanation}
+    return JSON.parse(last.item.text)
   } finally { await rmdir(dir).catch(()=>{}) }
 }
 
-export function tutor(server: Pick<Server,'address'>,env:SpeechConfig,transcribe=recognize) {
+export function tutor(server: Pick<Server,'address'>,env:SpeechConfig,transcribe=recognize,generateReply=generate) {
   let busy = false
   return async (req: IncomingMessage,res: ServerResponse,next: ()=>void) => {
     if (!req.url?.startsWith('/api/')) return next()
@@ -194,10 +193,21 @@ export function tutor(server: Pick<Server,'address'>,env:SpeechConfig,transcribe
         res.setHeader('Content-Type','audio/wav')
         return res.end(audio)
       }
+      if (req.url === '/api/assessment') {
+        const session=scenario(payload,true)
+        const result=await generateReply(missionPrompt(session,true),controller.signal,assessmentSchema)
+        const report=debrief(result,session.messages)
+        res.setHeader('Content-Type','application/json; charset=utf-8')
+        return end(200,JSON.stringify(report))
+      }
       if (req.url !== '/api/tutor') return end(404)
-      const answer = await chat(prompt(payload),controller.signal)
+      const result=await generateReply(prompt(payload),controller.signal,schema)
+      const {reply,correction,explanation}=(result??{}) as Record<string,unknown>
+      if (typeof reply!=='string'||!reply.trim()||reply.length>9000||
+          typeof correction!=='string'||correction.length>16000||
+          typeof explanation!=='string'||explanation.length>9000) throw new Error('reply')
       res.setHeader('Content-Type','application/json; charset=utf-8')
-      end(200,JSON.stringify(answer))
+      end(200,JSON.stringify({reply,correction,explanation}))
     } catch (e) {
       end(controller.signal.aborted ? 504 : (e as Error).message === 'request' ? 400 : 502)
     } finally { clearTimeout(timer); busy = false }
