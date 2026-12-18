@@ -50,6 +50,7 @@ function complete(): Required<State> {
     reader: {hof: {responses: [{choice: 1, paragraph: 2}], pinned: [4, 1], draft: 'Im Hof …', best: 4, readDay: day, writingDay: day}},
     sql: {'ticket-filter': {query: 'SELECT 1', day}, 'versand-preis': {query: ''}},
     yaml: {'path-filter': {source: 'trigger: none\n', comment: 'Pfad prüfen.', day}},
+    incidents:{buchung:{selected:[1,3],initial:-1,observation:'Ein Kunde wartet.',hypothesis:'',revised:-1,note:'',stage:0}},
     javascript: {porto: {source: 'function porto(p) { return p }', gap: 'würde', note: 'Testen wir noch einmal.', day}},
     git: {versand: {commands: ['git status', 'git add app.ts'], day, gap: '', note: 'Die Datei fehlt.'}},
   }

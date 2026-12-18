@@ -5,7 +5,7 @@ import { byTrack, steps, trackKeys, tracks } from './content'
 import { complete, dayCard, dueCards, finished, localDay, offset, recommended, streak } from './learning'
 import { useStudy } from './store'
 import { Speaker } from './Media'
-import { ActivityLink, TalkLink, DialogLink, GitLink, JsLink, GrammarLink, RadioLink, ReaderLink, SaveWord, ShadowLink, SkillLinks, SqlLink, SyntaxLink, YamlLink } from './ui'
+import { IncidentLink, ActivityLink, TalkLink, DialogLink, GitLink, JsLink, GrammarLink, RadioLink, ReaderLink, SaveWord, ShadowLink, SkillLinks, SqlLink, SyntaxLink, YamlLink } from './ui'
 
 const Strengthen=lazy(()=>import('./Strengthen').then(m=>({default:m.Strengthen})))
 const Pins=lazy(()=>import('./PracticeFinder').then(m=>({default:m.Pins})))
@@ -162,6 +162,7 @@ export function Home(){
               <GitLink/>
               <ActivityLink track="azure"/>
               <YamlLink/>
+              <IncidentLink track={focus}/>
             </section>
           </div>
         </section>

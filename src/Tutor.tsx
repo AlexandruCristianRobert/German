@@ -14,6 +14,8 @@ import { draftFor as jsDraft, jsPrompt } from './jsPractice'
 import { gitTasks } from './content/git'
 import { gitLessons } from './gitTypes'
 import { gitPrompt } from './gitPractice'
+import { draftFor as incidentDraft } from './incidentLogic'
+import { incidentOriginal, incidentPrompt, tutorIncident } from './incidentPrompt'
 import { sqlExercises } from './content/sql'
 import { yamlTasks } from './content/yaml'
 import { ReadReply, stopTutorVoice } from './TutorVoice'
@@ -51,7 +53,25 @@ function Formatted({text}:{text:string}){
     return part
   })}</>
 }
-export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?:string;contextId?:string;from?:string}){
+type TutorProps={lesson?:string;mode?:string;contextId?:string;from?:string}
+type IncidentChat={id:string;title:string;question:string}
+
+export default function Tutor(props:TutorProps){
+  const {state}=useStudy()
+  if(!props.contextId?.startsWith('einsatz-'))return <Chat {...props}/>
+  const task=tutorIncident(props.mode,props.lesson,props.contextId)
+  const question=task&&incidentPrompt(task,incidentDraft(state,task))
+  // A stale or mismatched deep link must never open the lesson's other chat.
+  if(!task||!question)return <main className="narrow stack">
+    <h1>Störungsanalyse</h1>
+    <p>{task?'Halte zuerst deine Beobachtung und deine Vermutung fest. Sobald die neue Meldung vorliegt, kannst du den Fall hier besprechen.':
+      'Dieser Fall passt nicht zur gewählten Lektion. Öffne den KI-Tutor direkt aus der Störungsanalyse.'}</p>
+    <a className="text-button" href={task?'#einsatz/'+task.id:'#einsatz'}>Zurück zur Störungsanalyse</a>
+  </main>
+  return <Chat {...props} incident={{id:task.id,title:task.title,question}}/>
+}
+
+function Chat({lesson,mode,contextId,from,incident}:TutorProps&{incident?:IncidentChat}){
   const {notes,save:remember,forget,unavailable}=useNotes()
   const [notebook,openBook]=useState<Note|boolean>(false)
   const {state}=useStudy()
@@ -77,7 +97,8 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
   const grammar=lesson==='grammatik'&&type==='conversation'?findGrammar(contextId):undefined
   const article=lesson==='lesen'&&(type==='conversation'||type==='writing')?articles.find(a=>a.id===contextId):undefined
   const summary=type==='writing'&&article?state.reader?.[article.id]?.draft:undefined
-  const id=mission?'sprachwerk.chat.mission.'+mission.id:'sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(talk?'.talk.'+talk.id:radio?'.radio.'+radio.id:js?'.js.'+js.id:git?'.git.'+git.id:grammar?'.grammatik.'+grammar.id:article?'.reader.'+article.id:task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
+  const id=incident?'sprachwerk.chat.einsatz.'+incident.id:
+    mission?'sprachwerk.chat.mission.'+mission.id:'sprachwerk.chat.'+type+'.'+(topic?.id??'free')+(talk?'.talk.'+talk.id:radio?'.radio.'+radio.id:js?'.js.'+js.id:git?'.git.'+git.id:grammar?'.grammatik.'+grammar.id:article?'.reader.'+article.id:task?'.sql.'+task.id:yaml?'.yaml.'+yaml.id:dialog?'.'+contextId:'')
   const sqlQuestion=task?['Ich übe SQL auf Deutsch. Stelle mir zuerst eine Rückfrage zu meiner Abfrage. Bitte gib mir einen Hinweis, ohne die Lösung vorwegzunehmen.',task.goal,task.schema,state.sql?.[task.id]?.query??task.starter].join('\n\n'):undefined
   const [history,save]=useState<Turn[]>(()=>saved(id))
   const [nextIndex,increment]=useState(history.length)
@@ -130,7 +151,8 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
       view.scrollTop=tall?view.scrollTop+last.getBoundingClientRect().top-view.getBoundingClientRect().top-4:view.scrollHeight
     }
   },[history,id,pending,notebook])
-  const selection=talk?'vortrag/'+talk.id:js?topic!.id+'/js-'+js.id:radio?'radio/'+radio.id:grammar?'grammatik/'+grammar.id:article?'lesen/'+article.id:topic?.id??''
+  const selection=incident?topic!.id+'/'+contextId:
+    talk?'vortrag/'+talk.id:js?topic!.id+'/js-'+js.id:radio?'radio/'+radio.id:grammar?'grammatik/'+grammar.id:article?'lesen/'+article.id:topic?.id??''
   function choose(m:string,l:string){
     if(busy)return
     if(overflow?!confirm('Diktat und Entwurf verwerfen und das Gespräch wechseln?'):
@@ -141,14 +163,15 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
       return
     }
     const drop=((l.startsWith('vortrag/')||l.startsWith('grammatik/')||l.startsWith('radio/'))&&m!=='conversation')||(l.startsWith('lesen/')&&m!=='conversation'&&m!=='writing')
-    const target=drop?'':js&&l===selection&&m!=='code'?topic!.id:l
+    const target=drop?'':(js||incident)&&l===selection&&m!==type?topic!.id:l
     location.hash='tutor/'+m+'/'+target
   }
-  const sourceTexts=useMemo(()=>talk?history.map((turn,i)=>
-    turn.correction&&history[i-1]?talkOriginal(history[i-1].text,turn.correction):''):[],[history,talk])
+  const matchOriginal=talk?talkOriginal:incident?incidentOriginal:undefined
+  const sourceTexts=useMemo(()=>matchOriginal?history.map((turn,i)=>
+    turn.correction&&history[i-1]?matchOriginal(history[i-1].text,turn.correction):''):[],[history,matchOriginal])
   function original(i:number){
     const value=history[i-1].text
-    if(talk)return sourceTexts[i]||value
+    if(matchOriginal)return sourceTexts[i]||value
     if(!js&&(!article||type!=='writing'))return value
     const marker=js?'\n\nMeine Nachricht\n':'\n\nMeine Kurzfassung\n'
     const at=value.lastIndexOf(marker)
@@ -196,7 +219,7 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
     warn(''); wait(value);change('')
     try{
       const response=await fetch('./api/tutor',{method:'POST',mode:'same-origin',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json','X-Sprachwerk':'1'},
-        signal:abort.signal,body:JSON.stringify({mode:type,mission:mission?.id,lesson:js?undefined:topic?.id,messages:context})})
+        signal:abort.signal,body:JSON.stringify({mode:type,mission:mission?.id,lesson:js||incident?undefined:topic?.id,messages:context})})
       if(!response.ok)throw Error(response.status.toString())
       const {reply,correction,explanation}=await response.json()
       if(abort.signal.aborted)return
@@ -216,7 +239,8 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
   }
   return <main className="narrow stack chat">
     <div className="row between"><h1>Gespräch mit KI</h1><span className="badge"><MessagesSquare/>Codex · lokal</span></div>
-    <p className="muted">{mission?'Beim Senden erhält OpenAI deine Nachricht. Für Antworten und Auswertungen gehen auch die Situation und bis zu zehn Gesprächsrunden an OpenAI.':'Nur auf diesem PC verfügbar. Erst beim Senden erhält OpenAI deine Nachricht, bis zu zehn Gesprächsrunden und die gewählte Lektion.'} Codex erhält kein Audio. Es gilt dein Codex-Limit. Lass private Daten weg.</p>
+    <p className="muted">{incident?'Erst beim Senden erhält OpenAI deine Nachricht und bis zu zehn frühere Gesprächsrunden zu diesem Fall.':
+      mission?'Beim Senden erhält OpenAI deine Nachricht. Für Antworten und Auswertungen gehen auch die Situation und bis zu zehn Gesprächsrunden an OpenAI.':'Nur auf diesem PC verfügbar. Erst beim Senden erhält OpenAI deine Nachricht, bis zu zehn Gesprächsrunden und die gewählte Lektion.'} Codex erhält kein Audio. Es gilt dein Codex-Limit. Lass private Daten weg.</p>
     {unavailable&&<p role="alert" className="warning">Das Korrekturheft konnte nicht gelesen oder gespeichert werden.</p>}
     {notebook?<Notebook notes={notes} start={notebook===true?undefined:notebook} forget={forget} close={()=>openBook(false)}/>:<div className="panel stack">
       <div className="row chat-filters">
@@ -224,6 +248,7 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
           {Object.entries(modes).map(([m,[label]])=><option key={m} value={m}>{label}</option>)}
         </select></label>
         {mission?<MissionPicker mission={mission} choose={id=>choose(type,id)} busy={busy}/>:<label>Lektion<select value={selection} disabled={busy} onChange={e=>choose(type,e.target.value)}>
+          {incident&&<option value={selection}>Störungsanalyse · {incident.title}</option>}
           {js&&<option value={selection}>JavaScript · {js.title}</option>}
           {talk&&<option value={selection}>Kurzvortrag · {talk.title}</option>}
           {radio&&<option value={selection}>Hörstudio · {radio.title}</option>}
@@ -242,7 +267,8 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
           <strong className="mission-person">{mission.role} · {mission.address==='du'?'per du':'per Sie'}</strong>
           <p>{mission.opening}</p>
           <ReadReply text={mission.opening} speed={speed} disabled={busy}/>
-        </div>:!history.length && <div className="bubble" role="group" aria-label="Tutor">{modes[type][1]}</div>}
+        </div>:!history.length && <div className="bubble" role="group" aria-label="Tutor">{incident?
+          'Was weißt du schon sicher und was vermutest du noch? Erkläre mir, wie du die neue Meldung einordnest.':modes[type][1]}</div>}
         {history.map((turn,i)=><div key={nextIndex-history.length+i} role="group" aria-label={turn.role==='user'?'Du':'Tutor'} className={'bubble '+turn.role}>
           <div className="prewrap"><Formatted text={turn.text}/></div>
           {turn.role==='assistant' && <>
@@ -269,6 +295,9 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
           onClick={()=>insert(radioPrompt(radio,broadcast.reply))}>Hörbeitrag einsetzen</button>
           <small>Transkript{broadcast.reply.trim()?' und deine Meinung':''}. Die Notizen bleiben auf deinem Gerät. Prüfe den Text vor dem Senden.</small></>:
           <small>Beantworte zuerst die Fragen im Hörstudio, um das Gespräch einzusetzen.</small>}
+      </div>:incident&&!pending?<div className="row wrap">
+        <button className="secondary" disabled={busy} onClick={()=>insert(incident.question)}>Fall einsetzen</button>
+        <small>Ausgangslage, neue Meldung und deine Texte zu diesem Fall. Prüfe die Nachricht vor dem Senden. Dein Entwurf in der Störungsanalyse bleibt unverändert.</small>
       </div>:js&&!pending?<div className="row wrap">
         <button className="secondary" disabled={busy} onClick={()=>insert(jsPrompt(js,jsDraft(state,js)))}>JavaScript-Frage einsetzen</button>
         <small>„{js.title}“ · Nur diese Aufgabe, dein Code und ggf. deine Nachricht. Entferne private Daten vor dem Senden.</small>
@@ -328,7 +357,8 @@ export default function Tutor({lesson,mode,contextId,from}:{lesson?:string;mode?
         <button disabled={busy} className="text-button" onClick={()=>showBook(true)}><BookMarked/>Korrekturheft ({notes.length})</button>
       </div>
     </div>}
-    {talk?<a className="text-button" href={'#vortrag/'+talk.id}>Zurück zum Kurzvortrag</a>:
+    {incident?<a className="text-button" href={'#einsatz/'+incident.id}>Zurück zur Störungsanalyse</a>:
+      talk?<a className="text-button" href={'#vortrag/'+talk.id}>Zurück zum Kurzvortrag</a>:
       radio?<a className="text-button" href={'#radio/'+radio.id}>Zurück ins Hörstudio</a>:
       js?<a className="text-button" href={'#js/'+js.id}>Zurück ins JavaScript-Labor</a>:
       git?<a className="text-button" href={'#git/'+git.id}>Zurück ins Git-Labor</a>:

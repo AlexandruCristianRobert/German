@@ -1,3 +1,5 @@
+import { incidents } from './content/incidents'
+import { blocker, draftFor } from './incidentLogic'
 import type { JsId } from './jsTypes'
 import { deck } from './content'
 import type { State } from './learning'
@@ -10,6 +12,7 @@ export const formats:Record<PracticeKind,string>={
   yaml:'YAML-Werkstatt',
   radio:'Hörstudio',
   vortrag:'Kurzvortrag',
+  einsatz:'Störungsanalyse',
   js:'JavaScript-Labor',
   git:'Git-Labor',
   dialog:'Dialogtraining',
@@ -26,6 +29,7 @@ export const kinds=Object.keys(formats) as PracticeKind[]
 const hints:Record<PracticeKind,string>={
   vortrag:'speaking presentation talk',
   radio:'listening podcast Hörbeleg',
+  einsatz:'incident response handover monitoring troubleshooting Diagnose',
   js:'Entwicklung debug programmieren JavaScript Aufgaben',
   git:'version control Simulation staging',
   grammatik:'grammar error correction verbessern',
@@ -111,6 +115,12 @@ export function searchPractice(filters:Filters,pinned:string[]=[]){
 export function practiceStatus(s:State,item:PracticeItem,now:number){
   const id=item.id.split(':')[1]
   switch(item.kind){
+    case 'einsatz': {
+      const task=incidents.find(t=>t.id===id)
+      if(!task||!s.incidents?.[task.id])return ''
+      const draft=draftFor(s,task)
+      return draft.day&&draft.stage===4&&!blocker(task,draft)?'Geübt':'Schritt '+(draft.stage+1)+'/5'
+    }
     case 'grammatik':
     case 'shadow':
     case 'syntax': {

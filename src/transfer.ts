@@ -60,6 +60,12 @@ export function supplement(current: State, incoming: State): { state: State; row
     state.courseSentences = { ...state.courseSentences, [id]: sentence }
   }
 
+  for (const [id, draft, local] of missing(labs, current.incidents, incoming.incidents,
+    item => written(item.observation) || written(item.hypothesis) || written(item.note))) {
+    const {observation,hypothesis,note}=draft
+    const here=local??{selected:[],initial:-1,revised:-1,stage:0 as const}
+    state.incidents = {...state.incidents,[id]:{...here,observation,hypothesis,note}}
+  }
   for (const [id, { source, gap, note }, local] of missing(labs, current.javascript, incoming.javascript,
     item => written(item.source) || written(item.gap) || written(item.note))) {
     state.javascript = { ...state.javascript, [id]: { ...local, source, gap, note } }

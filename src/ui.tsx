@@ -1,4 +1,4 @@
-import { Presentation, FileCode2, BookOpen, Braces, Headphones, Languages, Mic, NotebookPen, SpellCheck, Bookmark, GitBranch, GitFork, CodeXml, AudioLines, ChevronRight, Blocks, ScanText } from 'lucide-react'
+import { Activity, Presentation, FileCode2, BookOpen, Braces, Headphones, Languages, Mic, NotebookPen, SpellCheck, Bookmark, GitBranch, GitFork, CodeXml, AudioLines, ChevronRight, Blocks, ScanText } from 'lucide-react'
 import type { Skill, Track } from './types'
 import { type Card, skills } from './content'
 import { useStudy } from './store'
@@ -72,6 +72,13 @@ export function GitLink({track}:{track?:Track}){
   return <a className="activity-link row" href={track==='azure'?'#git/ticket':track==='code'?'#git/versand':'#git'}>
     <span className="row tile code"><GitFork/></span>
     <div className="grow"><strong>Git-Labor</strong><p className="muted">Simuliere Git-Befehle und informiere dein Team.</p></div>
+    <ChevronRight/>
+  </a>
+}
+export function IncidentLink({track}:{track?:Track}){
+  return <a className="activity-link row" href={track==='code'?'#einsatz/wiederholung':track==='azure'?'#einsatz/buchung':'#einsatz'}>
+    <span className="row tile azure"><Activity/></span>
+    <div className="grow"><strong>Störungsanalyse</strong><p className="muted">Prüfe Messwerte und schreibe eine Übergabe.</p></div>
     <ChevronRight/>
   </a>
 }

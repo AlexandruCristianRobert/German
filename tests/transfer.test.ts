@@ -26,6 +26,19 @@ function transfer(here: Partial<State>, file: Partial<State>) {
   return result
 }
 
+test('incident transfers add only learner texts, retaining decisions and local credit without mixing attempts',()=>{
+  const blank={stage:0 as const,selected:[],initial:-1,revised:-1,observation:'',hypothesis:'',note:''}
+  const words={observation:'Die Antwort erscheint erst nach sieben Sekunden.',hypothesis:'Vielleicht wartet der Dienst auf die Verbindung.',note:'Prüft bitte die Protokolle.'}
+  const previous={...blank,stage:1 as const,selected:[1,3],day:local}
+  const incoming={...words,selected:[0,3,5],stage:4 as const,initial:1,revised:0,day}
+  const used={...blank,observation:'Eine erste Beobachtung.'}
+  const {state,rows}=transfer({incidents:{quote:previous,wiederholung:used}},
+    {incidents:{buchung:incoming,quote:incoming,wiederholung:incoming}})
+  assert.equal(rows.find(r=>r.label==='Laborentwürfe')?.added,2)
+  assert.deepEqual(state.incidents,{buchung:{...blank,...words},quote:{...previous,...words},wiederholung:used})
+  assert.deepEqual(state.days,{})
+})
+
 test('legacy profiles, whitespace and progress alone produce an empty five-row preview', () => {
   const { state, rows, full } = transfer({}, {
     name: 'Fremder Name', focus: 'azure', goal: 12, days: { [day]: 9 },

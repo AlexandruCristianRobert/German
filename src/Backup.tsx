@@ -102,6 +102,7 @@ function ImportPreview({data,close,refresh,finish}:PreviewProps){
         {replace?<div className="replace-box stack">
           <strong className="row"><ShieldAlert aria-hidden="true" size={21}/>Sichere zuerst deinen bisherigen Stand</strong>
           <p>Die Datei ersetzt deinen Lernstand, deine Einstellungen, Karten und Entwürfe. Deine bisherigen Daten werden dabei überschrieben.</p>
+          {import.meta.env.DEV&&<p>Gespräche in diesem Tab und das Korrekturheft bleiben erhalten. Für einen frischen Gesprächsverlauf wähle vor dem Senden „Gespräch löschen“.</p>}
           {recovery!==null&&<>
             <p>Auch die unlesbaren Daten werden überschrieben. Eine Wiederherstellung ist danach nur mit einer Kopie möglich.</p>
             <button className="secondary" onClick={()=>save(true)}><Download/>Rohdaten herunterladen</button>
@@ -200,7 +201,7 @@ export function Backup(){
     <small>Die JSON-Datei enthält deine Texte im Klartext. Bewahre sie privat auf. Gespräche, Korrekturheft und Audioaufnahmen sind ausgenommen.</small>
     <details>
       <summary>Was wird übertragen?</summary>
-      <p>Ein vollständiger Import übernimmt Einstellungen, Lernstand, Kursschritt, eigene Sätze und Karten, angeheftete Übungen, Entwürfe und erste Fassungen, Stichpunkte und Selbstchecks für Kurzvorträge, Notizen und Antworten im Hörstudio sowie deine Arbeit in den Programmierübungen.</p>
+      <p>Ein vollständiger Import übernimmt Einstellungen, Lernstand, Kursschritt, eigene Sätze und Karten, angeheftete Übungen, Entwürfe und erste Fassungen, Stichpunkte und Selbstchecks für Kurzvorträge, Notizen und Antworten im Hörstudio sowie deine Arbeit in den Programmierübungen und der Störungsanalyse.</p>
       <p>Beim Ergänzen haben deine bisherigen Einträge Vorrang. Lernstatistik und Einstellungen kommen nur beim Ersetzen mit.</p>
       {import.meta.env.PROD&&<p>Andere Seiten unter derselben Domain ({location.host}) können ebenfalls auf den lokalen Browserspeicher zugreifen. Lass vertrauliche Informationen weg.</p>}
     </details>

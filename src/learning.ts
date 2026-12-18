@@ -1,3 +1,4 @@
+import { incidentIds, validIncident, type IncidentId, type IncidentDraft } from './incidentTypes'
 import { validPosition, isChapter, sentenceLimit, type CoursePosition } from './routeTypes'
 import { talkIds, validTalkLog, type TalkLog } from './talkLog'
 import { validOwn } from './ownLogic'
@@ -24,6 +25,7 @@ export interface State {
   courseSentences?:Record<string,string>
   pinnedTasks?:string[]
   own?:OwnCard[]
+  incidents?:Partial<Record<IncidentId,IncidentDraft>>
   javascript?:Partial<Record<JsId,JsDraft>>
   talks?:Record<string,TalkLog>
   radio?:Record<string,RadioLog>
@@ -185,6 +187,7 @@ const practiceIds=new Set([
   ...dialogLessons.map(id=>'dialog:'+id),
   ...Object.keys(sqlLessons).map(id=>'sql:'+id),
   ...yamlIds.map(id=>'yaml:'+id),
+  ...incidentIds.map(id=>'einsatz:'+id),
   ...jsIds.map(id=>'js:'+id),
   ...gitIds.map(id=>'git:'+id),
   ...['code-01','code-03','code-07','code-08','code-09'].map(id=>'workshop:'+id),
@@ -216,7 +219,7 @@ function stripLegacyExtras(s:State) {
     drafts:1, writingOriginals:1, bookmarks:1, pinnedTasks:1, check:1, checkDraft:1, checkDraftText:1, plan:1,
     course:1, courseSentences:1, own:1, reviews:1, flashDays:1, recall:1,
     grammatik:1, syntax:1, shadow:1, dialogs:1, talks:1, reader:1, radio:1,
-    sql:1, yaml:1, git:1, javascript:1,
+    sql:1, yaml:1, git:1, javascript:1, incidents:1,
   })
   if (s.check) keepFields(s.check,{answers:1, day:1, withText:1, practice:1})
   if (s.plan) {
@@ -282,6 +285,7 @@ export function decode(text: string): State {
       return !!item&&validDay(item.day)&&isBool(item.independent)
     },isCard)) ||
     (s.sql!==undefined && !mapOf(s.sql,validSql,k=>Object.hasOwn(sqlLessons,k))) ||
+    (s.incidents!==undefined&&!mapOf(s.incidents,v=>validIncident(v,validDay),k=>incidentIds.includes(k as IncidentId))) ||
     (s.javascript!==undefined&&!mapOf(s.javascript,validJs,k=>Object.hasOwn(jsLessons,k))) ||
     (s.git!==undefined&&!mapOf(s.git,validGit,k=>Object.hasOwn(gitLessons,k))) ||
     (s.yaml!==undefined&&!mapOf(s.yaml,validYaml,k=>yamlIds.includes(k))) ||

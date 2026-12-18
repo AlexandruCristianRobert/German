@@ -10,6 +10,7 @@ import { articles } from '../src/content/reader'
 import { courses } from '../src/courseLogic'
 import { talkIds } from '../src/talkLog'
 import { talkClip } from '../src/talkPractice'
+import { incidentIds } from '../src/incidentTypes'
 import { radioIds, radioFile } from '../src/radioTypes'
 import { articleClip } from '../src/readerTypes'
 import { fileName } from '../src/dialogLogic'
@@ -18,6 +19,7 @@ test('all recordings are present and have a nontrivial MPEG audio payload',()=>{
   const names = lessons.flatMap(l=>['listening','speaking','reading','shadow-0','shadow-1','shadow-2',...l.words.map((_,i)=>'word-'+i)].map(part=>l.id+'-'+part+'.mp3'))
   for(const d of dialogs)names.push(...d.lines.map((_,i)=>fileName(d.lesson,i)))
   for(const g of grammarIndex)names.push('form-'+g.id+'-fix.mp3','form-'+g.id+'-new.mp3')
+  names.push(...incidentIds.map(id=>'einsatz-'+id+'.mp3'))
   names.push(...radioIds.map(radioFile))
   names.push(...courses.mix.map(c=>'kurs-'+c.id+'.mp3'))
   for(const id of talkIds){

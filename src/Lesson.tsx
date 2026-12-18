@@ -62,6 +62,7 @@ function Grammar({item,answer}:{item:Lesson['grammar'];answer:Answer}){
   </form>
 }
 
+const incidentByLesson:Record<string,string>={'azure-15':'buchung','azure-14':'quote','code-05':'wiederholung'}
 const Writing=lazy(()=>import('./Writing'))
 
 function Production({lesson:l,speaking,answer}:{lesson:Lesson;speaking:boolean;answer:Answer}){
@@ -160,6 +161,7 @@ export function Exercise({lesson:l,skill,advance}:{lesson:Lesson;skill:Skill;adv
     {skill==='lab'&&l.lab&&<>
       <pre tabIndex={0}><code>{l.lab.code}</code></pre>
       <Choice quiz={l.lab} answer={answer}/>
+      {incidentByLesson[l.id]&&<a className="text-button" href={'#einsatz/'+incidentByLesson[l.id]}>Störung untersuchen und übergeben</a>}
       {relatedJs(l.id)&&<a className="text-button" href={'#js/'+relatedJs(l.id)}>Passende JavaScript-Aufgabe lösen</a>}
       {relatedGit(l.id)&&<a className="text-button" href={'#git/'+relatedGit(l.id)}>Passende Git-Aufgabe lösen</a>}
       {relatedSql(l.id)&&<a className="text-button" href={'#sql/'+relatedSql(l.id)}>Passende SQL-Aufgabe lösen</a>}

@@ -1,3 +1,4 @@
+import { incidents } from './content/incidents'
 import { talks } from './content/talks'
 import { jsTasks } from './content/javascript'
 import { jsLessons } from './jsTypes'
@@ -10,7 +11,7 @@ import { lessons } from './content'
 import type { Lesson, Track } from './types'
 
 export type PracticeKind = 'lesen' | 'radio' | 'vortrag' | 'dialog' | 'shadow' | 'syntax' | 'grammatik' | 'dictation' | 'context' | 'writing'
-  | 'sql' | 'js' | 'yaml' | 'git' | 'workshop' | 'pipelines'
+  | 'einsatz' | 'sql' | 'js' | 'yaml' | 'git' | 'workshop' | 'pipelines'
 
 export type PracticeItem = {
   id: string
@@ -31,6 +32,7 @@ const activityTerms: Record<PracticeKind, string> = {
   dictation: 'Diktat Hörverstehen hören mitschreiben Rechtschreibung',
   context: 'Wörter im Satz Wortschatz Kontext Vokabeln Lückentext Ausdrücke Redemittel',
   writing: 'Schreiben Schreibaufgabe Textproduktion schriftlicher Ausdruck',
+  einsatz:'Störungsanalyse Ablauf Daten Betrieb Störung untersuchen Übergabe Fehleranalyse Messwerte Beobachtung Vermutung',
   sql: 'SQL Labor SQLite Datenbank Abfrage SELECT',
   js: 'JavaScript Labor Code Testfälle Funktion Grenzfall Teamnachricht',
   vortrag:'Kurzvortrag Vortrag Präsentation Sprechen freie Rede Rückfrage Diskussion Argumentation',
@@ -507,6 +509,8 @@ export const practiceIndex: PracticeItem[] = [
     'Hör zu, prüfe drei Aussagen am Tonbeleg und begründe deine Meinung.',b.intro+' '+radioLesson(b).title)),
   ...gitTasks.map(g=>item('git',g.id,gitLessons[g.id].startsWith('azure-')?'azure':'code',g.title,
     g.skill+' und dem Team auf Deutsch berichten.',gitTerms[g.id])),
+  ...incidents.map(t=>item('einsatz',t.id,t.lesson.startsWith('azure-')?'azure':'code',t.title,
+    'Prüfe die Messwerte, hör die neue Meldung und übergib den Fall an dein Team.',[t.intro,t.task,...t.columns].join(' '))),
   ...jsTasks.map(t=>item('js',t.id,jsLessons[t.id].startsWith('azure-')?'azure':'code',t.title,
     t.skill+' · Korrigiere den Code und erkläre die Änderung.',t.entry+' '+t.mission)),
   ...grammar.map(g=>item('grammatik',g.id,g.track,g.title,

@@ -1,6 +1,8 @@
+import { blocker, draftFor } from './incidentLogic'
+import { incidents } from './content/incidents'
 import { criteria } from './talkPractice'
 import { talks } from './content/talks'
-import { Presentation, FileCode2, BookOpen, Braces, Headphones, ChevronRight, CodeXml, GitFork, NotebookPen, type LucideIcon } from 'lucide-react'
+import { Activity, Presentation, FileCode2, BookOpen, Braces, Headphones, ChevronRight, CodeXml, GitFork, NotebookPen, type LucideIcon } from 'lucide-react'
 import { lessons } from './content'
 import { broadcasts } from './content/radio'
 import { jsTasks } from './content/javascript'
@@ -98,6 +100,12 @@ export default function ResumeWork(){
     const status=log.checked?'Auswertung · Bestwert '+log.best+'/3':log.choices.filter(n=>n>=0).length+' von 3 beantwortet'
     return [{title:b.title,href:'#radio/'+b.id,status,completed:log.checked}]
   })
+  const cases=incidents.flatMap(task=>{
+    const log=state.incidents?.[task.id]&&draftFor(state,task)
+    if(!log)return []
+    const completed=!!log.day&&log.stage===4&&!blocker(task,log)
+    return [{title:task.title,href:'#einsatz/'+task.id,status:completed?labStatus(log.day):'Schritt '+(log.stage+1)+' von 5',completed}]
+  })
   const javascript=jsTasks.flatMap(item=>{
     const draft=state.javascript?.[item.id]
     if(!draft)return []
@@ -122,7 +130,7 @@ export default function ResumeWork(){
   }
   const texts=separate(reading), episodes=separate(radio), presentations=separate(speeches)
   const review=<Strengthen expand statuses={statuses}/>
-  if(!writing.length&&!texts.length&&!sql.length&&!yaml.length&&!git.length&&!episodes.length&&!javascript.length&&!presentations.length)return review
+  if(!cases.length&&!writing.length&&!texts.length&&!sql.length&&!yaml.length&&!git.length&&!episodes.length&&!javascript.length&&!presentations.length)return review
   return <>{review}<section className="panel stack resume-work" aria-labelledby="resume-heading">
     <h2 id="resume-heading">Weiterarbeiten</h2>
     <div className="resume-groups">
@@ -131,6 +139,7 @@ export default function ResumeWork(){
       <Group title="Hörstudio" Icon={Headphones} items={episodes}/>
       <Group title="Lesestudio" Icon={BookOpen} items={texts}/>
       <Group title="SQL-Labor" Icon={Braces} items={sql}/>
+      <Group title="Störungsanalyse" Icon={Activity} items={cases}/>
       <Group title="JavaScript-Labor" Icon={FileCode2} items={javascript}/>
       <Group title="Git-Labor" Icon={GitFork} items={git}/>
       <Group title="YAML-Werkstatt" Icon={CodeXml} items={yaml}/>

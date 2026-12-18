@@ -20,7 +20,7 @@ for item in sorted(items, key=lambda item: (folder / (item['file'] + '.mp3')).ex
     presentation = file.name.startswith('talk-') and file.name.endswith('-model.mp3')
     if presentation:
         revision = ':length-1.10:pause-0.18:'
-    fingerprint = (pathlib.Path(model).name + revision if '-dialog-' in file.name or file.name.startswith('talk-') else '') + text
+    fingerprint = (pathlib.Path(model).name + revision if '-dialog-' in file.name or file.name.startswith(('talk-', 'einsatz-')) else '') + text
     key = hashlib.sha256(fingerprint.encode()).hexdigest()
     if fingerprints.get(file.name) == key and file.exists() and file.stat().st_size > 512:
         continue

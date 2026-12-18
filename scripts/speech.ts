@@ -1,3 +1,4 @@
+import { incidents } from '../src/content/incidents'
 import { courses } from '../src/courseLogic'
 import { talks } from '../src/content/talks'
 import { talkClip } from '../src/talkPractice'
@@ -20,6 +21,7 @@ const examples=grammar.flatMap(d=>[
   {file:'form-'+d.id+'-new',text:d.transfer.replace('___',d.answer[0])},
 ])
 const phrases=courses.mix.map(c=>({file:'kurs-'+c.id,text:c.phrase}))
+const updates=incidents.map(t=>({file:'einsatz-'+t.id,text:t.update,role:0}))
 const presentations=talks.flatMap(t=>[
   {file:talkClip(t.id,'model'),text:t.model,role:0},
   ...t.questions.map((text,i)=>({file:talkClip(t.id,'ask',i),text,role:1})),
@@ -34,7 +36,7 @@ const readings=articles.flatMap(a=>a.paragraphs.map((text,i)=>({
 })))
 if(!male||!female)throw new Error('Provide Python, Thorsten and Kerstin paths. See README.')
 for(const [i,model] of [male,female].entries()){
-  const clips=[...(i===0?[...parts,...readings,...examples,...phrases]:[]),...[...presentations,...conversation].filter(c=>c.role===i)]
+  const clips=[...(i===0?[...parts,...readings,...examples,...phrases]:[]),...[...updates,...presentations,...conversation].filter(c=>c.role===i)]
   const result = spawnSync(python, ['scripts/speech.py', model], {
     input: JSON.stringify(clips), stdio: ['pipe', 'inherit', 'inherit']
   })

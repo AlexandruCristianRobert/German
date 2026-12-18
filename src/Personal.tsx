@@ -55,7 +55,7 @@ export function Progress(){
   const hasWork=Object.values(state.drafts).some(t=>t.trim())||Object.keys(state.writingOriginals??{}).length>0||
     Object.values(state.reader??{}).some(r=>r.responses.length||r.draft.trim())||
     Object.keys(state.sql??{}).length>0||Object.keys(state.yaml??{}).length>0||Object.keys(state.git??{}).length>0||
-    Object.keys(state.javascript??{}).length>0||!!state.radio||Object.keys(state.talks??{}).length>0
+    Object.keys(state.javascript??{}).length>0||Object.keys(state.incidents??{}).length>0||!!state.radio||Object.keys(state.talks??{}).length>0
   return <main className="narrow stack">
     <h1>Fortschritt</h1>
     <PlanLink/>

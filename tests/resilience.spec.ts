@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { byTrack, steps, deck, lessons } from '../src/content'
 import { initial, storageKey, keyFor } from '../src/learning'
+import { incidentIds } from '../src/incidentTypes'
 import { grammarIndex } from '../src/grammarIndex'
 import { dialogs } from '../src/content/dialogs'
 import { articles } from '../src/content/reader'
@@ -129,6 +130,7 @@ test('public app has no tutor and plays downloaded German audio after disconnect
   const files=lessons.flatMap(l=>['listening','reading','speaking','shadow-0','shadow-1','shadow-2',...l.words.map((_,i)=>'word-'+i)].map(key=>l.id+'-'+key+'.mp3'))
   for(const d of dialogs)files.push(...d.lines.map((_,i)=>fileName(d.lesson,i)))
   for(const g of grammarIndex)files.push('form-'+g.id+'-fix.mp3','form-'+g.id+'-new.mp3')
+  files.push(...incidentIds.map(id=>'einsatz-'+id+'.mp3'))
   files.push(...radioIds.map(radioFile))
   files.push(...courses.mix.map(c=>'kurs-'+c.id+'.mp3'))
   for(const id of talkIds){
