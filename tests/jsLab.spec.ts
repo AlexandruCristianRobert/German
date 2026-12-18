@@ -141,8 +141,9 @@ test('imported JS is inert until run, cannot access browser globals, and executi
   const source='function porto(x){ console.log(typeof document, typeof fetch, typeof localStorage); return x >= 5000 ? 0 : 500 }'
   const state={...initial(),javascript:{porto:{source,note:'',gap:''}}}
   await page.goto('./#settings')
-  page.once('dialog',d=>d.accept())
   await page.locator('input[type=file]').setInputFiles({name:'js.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(state))})
+  await page.getByRole('button',{name:'Alles ersetzen'}).click()
+  await page.getByRole('button',{name:'Lernstand ersetzen'}).click()
   await expect(page.getByText('Sicherung eingelesen.')).toBeVisible()
   await page.goto('./#js/porto')
   await expect(code(page)).toHaveValue(source)

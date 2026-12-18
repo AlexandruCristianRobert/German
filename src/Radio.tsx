@@ -183,6 +183,8 @@ function Episode({b,scope}:{b:Broadcast;scope?:string}){
   const log=radioEntry(state,b.id)
   const player=useBroadcast(b,timing[b.id])
   const [page,go]=useState<Section>('quiz')
+  // An imported opinion can be revised before taking the quiz on this device.
+  const canWrite=!!log.day||!!log.reply.trim()||page==='opinion'
   const [index,setIndex]=useState(()=>Math.max(0,log.choices.findIndex(n=>n<0)))
   function show(n:number){
     if(n!==index)player.stopExcerpt()
@@ -208,8 +210,8 @@ function Episode({b,scope}:{b:Broadcast;scope?:string}){
   }
   // Another tab may have started a fresh attempt.
   useLayoutEffect(()=>{
-    if(!log.checked&&(page==='opinion'&&!log.day||page==='text'&&!log.withText))go('quiz')
-  },[log.checked,log.withText,log.day,page])
+    if(!log.checked&&page==='text'&&!log.withText)go('quiz')
+  },[log.checked,log.withText,page])
   return <main className="stack radio-studio">
     <div className="row wrap between">
       <a className="text-button" href={filter?'#radio/'+filter:'#radio'}><ChevronLeft/>Hörstudio</a>
@@ -236,11 +238,11 @@ function Episode({b,scope}:{b:Broadcast;scope?:string}){
             onClick={player.toggle}>{player.playing?<Pause size={17}/>:<Play size={17}/>}</button>
           <button aria-pressed={page==='quiz'} onClick={()=>change('quiz')}>{log.checked?'Auswertung':'Fragen'}</button>
           <button aria-pressed={page==='text'} onClick={()=>change('text')}>Transkript</button>
-          {log.day&&<button aria-pressed={page==='opinion'} onClick={()=>change('opinion')}>Antwort</button>}
+          {canWrite&&<button aria-pressed={page==='opinion'} onClick={()=>change('opinion')}>Antwort</button>}
         </div>
         <div ref={section} tabIndex={-1}>
           {page==='text'?<Transcript b={b} player={player} back={()=>change('quiz')}/>:
-            page==='opinion'&&log.day?<Opinion b={b} log={log} act={act}
+            page==='opinion'?<Opinion b={b} log={log} act={act}
               next={'#radio/'+next.id+(filter?'/'+filter:'')}/>:
               <Questions index={index} show={show} b={b} log={log} act={act} player={player} write={()=>change('opinion')}/>}
         </div>

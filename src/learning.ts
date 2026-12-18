@@ -199,6 +199,37 @@ function validPins(value:unknown){
   return Array.isArray(value)&&value.length<=practiceIds.size&&new Set(value).size===value.length&&
     value.every(id=>practiceIds.has(id))
 }
+
+// Some older v1 objects were open to additional properties. Keep those
+// backups readable without re-saving their unrecognised data. Apply only
+// to freshly parsed JSON, after checking every required field and map key.
+function keepFields<T extends object>(value:T, allowed:Record<keyof T,1>) {
+  for (const key of Object.keys(value)) {
+    if (!Object.hasOwn(allowed,key)) Reflect.deleteProperty(value,key)
+  }
+}
+function stripLegacyExtras(s:State) {
+  keepFields(s,{
+    version:1, goal:1, name:1, focus:1, last:1, days:1, done:1, missed:1,
+    drafts:1, writingOriginals:1, bookmarks:1, pinnedTasks:1, check:1, plan:1,
+    course:1, courseSentences:1, own:1, reviews:1, flashDays:1, recall:1,
+    grammatik:1, syntax:1, shadow:1, dialogs:1, talks:1, reader:1, radio:1,
+    sql:1, yaml:1, git:1, javascript:1,
+  })
+  if (s.check) keepFields(s.check,{answers:1, day:1})
+  if (s.plan) {
+    keepFields(s.plan,{day:1, focus:1, items:1, marks:1})
+    for (const item of s.plan.items) keepFields(item,{kind:1, id:1, reason:1})
+  }
+  for (const memory of Object.values(s.reviews)) keepFields(memory,{due:1, level:1})
+  for (const group of [s.syntax,s.shadow]) {
+    for (const memory of Object.values(group??{})) keepFields(memory,{due:1, level:1, day:1})
+  }
+  for (const entry of Object.values(s.recall??{})) keepFields(entry,{day:1, independent:1})
+  for (const entry of Object.values(s.sql??{})) keepFields(entry,{query:1, day:1})
+  // The other record types already reject extra fields in their validators.
+}
+
 export function decode(text: string): State {
   const s = JSON.parse(text)
   const isBool = (v: unknown) => typeof v === 'boolean'
@@ -243,6 +274,7 @@ export function decode(text: string): State {
     (s.yaml!==undefined&&!mapOf(s.yaml,validYaml,k=>yamlIds.includes(k))) ||
     (s.flashDays!==undefined&&!mapOf(s.flashDays,validDay,isCard)) ||
     !mapOf(s.reviews,validReview,isCard)) throw new Error('Ungültige Sicherung')
+  stripLegacyExtras(s)
   // Match textarea offsets for transferred Windows drafts.
   for(const entry of Object.values<JsDraft>(s.javascript??{})){
     entry.source=entry.source.replace(/\r\n?/g,'\n')

@@ -1,0 +1,48 @@
+.backup,.backup .warning{gap:15px}
+.backup>p.saved{background:var(--mint)}
+.backup>p[role=status]{border-radius:11px;padding:12px 15px;scroll-margin-block:110px}
+.backup>p[role=status]:empty{display:none}
+.backup details p+p{margin-top:9px}
+.backup .file input{width:100%;height:100%}
+.undo-import{gap:12px}
+.undo-import .grow{min-width:min(100%,215px)}
+body:has(.transfer-modal[open]){overflow:hidden}
+.transfer-modal{position:fixed;inset:0;max-height:92vh;max-height:92dvh;background:#fff;color:var(--ink);border:0;border-radius:22px;box-shadow:0 20px 70px #112c3940;padding:0;width:min(94vw,560px);max-width:94vw;overscroll-behavior:contain}
+.transfer-modal::backdrop{background:#102f40a1}
+.transfer-heading{position:sticky;z-index:2;top:0;padding:14px 20px 10px 24px;background:white;border-bottom:1px solid var(--line)}
+.transfer-heading h2:focus{outline:none}
+.transfer-body{padding:18px 24px 23px;gap:15px}
+.transfer-file{color:var(--green);font-size:.96rem}
+.transfer-body :is(button,[tabindex]){scroll-margin-block:90px 20px}
+.transfer-modal table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;font-size:.93rem;line-height:1.35}
+.transfer-modal th,.transfer-modal td{text-align:right;padding:8px 10px}
+.transfer-modal th:first-child{text-align:left}
+.transfer-modal thead{background:#eef3f4}
+.transfer-modal tbody th{font-weight:500}
+.transfer-modal tbody tr{border-bottom:1px solid var(--line)}
+.transfer-modal .new-count{font-weight:750;color:var(--green)}
+.add-box,.replace-box{padding:17px;border-radius:15px;gap:10px}
+.add-box{background:#e8f6f1}
+.replace-box{background:#fff2d6;color:#644319}
+.replace-box .primary{background:#884413}
+.add-box p,.replace-box p{font-size:.935rem}
+.transfer-body .warning{padding:12px 15px}
+.transfer-actions .text-button{min-height:44px}
+@media(max-width:540px){
+  .transfer-modal{border-radius:16px}
+  .transfer-heading{padding:8px 10px 8px 15px}
+  .transfer-heading h2{font-size:1.2rem}
+  .transfer-body{padding:14px;gap:13px}
+  .transfer-modal table{font-size:.86rem}
+  .transfer-modal th,.transfer-modal td{padding:8px 5px}
+  .transfer-modal :is(.primary,.secondary){padding-inline:12px}
+  .transfer-modal td{white-space:nowrap}
+  .backup>.row :is(.secondary,.primary),.replace-box :is(.primary,.secondary),.add-box .primary{width:100%}
+  .replace-box .transfer-actions{flex-direction:column;align-items:stretch}
+  .replace-box .text-button{align-self:flex-start}
+  .replace-box,.add-box{padding:13px}
+  .transfer-actions{gap:7px}
+}
+@media(max-height:440px){
+  .transfer-heading{position:static}
+}

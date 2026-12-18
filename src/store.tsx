@@ -1,68 +1,54 @@
-import { createContext, useContext, useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
-import { decode, initial, storageKey, type State } from './learning'
-
-function load() {
-  try {
-    const saved = localStorage.getItem(storageKey)
-    return { data: saved ? decode(saved) : initial(), error: false, saved }
-  } catch {
-    return { data: initial(), error: true, saved:null }
-  }
-}
+import { createContext, useCallback, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
+import { storageKey, type State } from './learning'
+import { StudyPersistence } from './persistence'
 
 const Store = createContext<{
   state: State
   error: boolean
+  recovery: string | null
   set: Dispatch<SetStateAction<State>>
   now: Date
-  restore: (s:State)=>void
+  restore: (data: State, expected?: State) => boolean
 } | null>(null)
 export function Provider({children}: {children: ReactNode}) {
-  const [start,restart] = useState(load)
-  const [state,set] = useState(start.data)
-  const [error,setError] = useState(start.error)
+  const [profile] = useState(() => new StudyPersistence(() => window.localStorage))
+  const [{state, problem, recovery}, display] = useState(profile.snapshot)
   const [now,tick] = useState(() => new Date())
-  const last = useRef(start.saved)
-  const conflict = useRef(false)
-  useEffect(()=>{
-    function sync(event:StorageEvent){
-      if(event.key!==storageKey || conflict.current || start.error)return
-      const remote=load()
-      if(remote.error){conflict.current=true;setError(true);return}
-      last.current=remote.saved
-      set(remote.data)
+  const set = useCallback((action: SetStateAction<State>) => {
+    profile.update(action)
+    display(profile.snapshot)
+  }, [profile])
+  useEffect(() => {
+    function sync(event?: StorageEvent) {
+      if (event && event.key !== storageKey && event.key !== null) return
+      profile.sync()
+      display(profile.snapshot)
     }
+    function onFocus() { sync(); tick(new Date()) }
     window.addEventListener('storage',sync)
-    return ()=>window.removeEventListener('storage',sync)
-  },[start])
-  useEffect(() => {
-    const id = setInterval(() => tick(new Date()), 30000)
-    const onFocus = () => tick(new Date())
     window.addEventListener('focus',onFocus)
-    return () => {clearInterval(id);window.removeEventListener('focus',onFocus)}
-  },[])
-  useEffect(() => {
-    if (start.error || conflict.current) return
-    try {
-      if (localStorage.getItem(storageKey)!==last.current) {
-        conflict.current=true
-        setError(true)
-        return
-      }
-      const snapshot=JSON.stringify(state)
-      if(snapshot!==last.current)localStorage.setItem(storageKey,snapshot)
-      last.current=snapshot
-      setError(false)
+    window.addEventListener('pageshow',onFocus)
+    profile.connect()
+    display(profile.snapshot)
+    const id = setInterval(() => tick(new Date()), 30000)
+    return () => {
+      clearInterval(id)
+      window.removeEventListener('storage',sync)
+      window.removeEventListener('focus',onFocus)
+      window.removeEventListener('pageshow',onFocus)
     }
-    catch { setError(true) }
-  },[state,start])
-  function restore(data:State){
-    try{last.current=localStorage.getItem(storageKey)}catch{setError(true)}
-    conflict.current=false
-    restart({data,error:false,saved:last.current});set(data)
+  },[profile])
+  function restore(data: State, expected = state) {
+    const saved = profile.restore(data, expected)
+    display(profile.snapshot)
+    return saved
   }
-  return <Store.Provider value={{state,set,now,restore,error}}>
-    {error && <div role="alert" className="warning">Lokales Speichern nicht möglich. Sichere deinen Stand vor dem Schließen über die Einstellungen.</div>}
+  return <Store.Provider value={{state,set,now,restore,error:!!problem,recovery}}>
+    {problem && <div role="alert" className="warning">
+      {recovery !== null ? <>Der gespeicherte Lernstand ist nicht lesbar. In den <a href="#settings">Einstellungen</a> kannst du die Originaldaten retten und eine Sicherung einlesen. Neue Eingaben bleiben vorerst in diesem Tab.</> :
+        problem === 'conflict' ? <>Der Lernstand hat sich in einem anderen Tab geändert. Sichere deine Eingaben in den <a href="#settings">Einstellungen</a> und lade die Seite neu.</> :
+        <>Lokales Speichern nicht möglich. Sichere deinen Stand vor dem Schließen über die <a href="#settings">Einstellungen</a>.</>}
+    </div>}
     {children}
   </Store.Provider>
 }

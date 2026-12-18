@@ -1,8 +1,9 @@
 import { CourseLink } from './CourseLink'
-import { lazy, Suspense, useState } from 'react'
-import { Download, Upload, CalendarDays, BookPlus, Flame, BookOpen, Layers, Check, ScanText, Blocks, Mic, ChevronRight } from 'lucide-react'
+import { lazy, Suspense } from 'react'
+import { Backup } from './Backup'
+import { CalendarDays, BookPlus, Flame, BookOpen, Layers, Check, ScanText, Blocks, Mic, ChevronRight } from 'lucide-react'
 import { useStudy } from './store'
-import { decode, dueCards, finished, keyFor, localDay, offset, streak } from './learning'
+import { dueCards, finished, keyFor, localDay, offset, streak } from './learning'
 import { deck, lessons, skills, steps, trackKeys, tracks } from './content'
 import type { Skill } from './types'
 import { LessonLink } from './Courses'
@@ -99,25 +100,7 @@ export function Progress(){
 }
 
 export function Settings(){
-  const {state,set,restore}=useStudy()
-  const [message,notify]=useState('')
-  function backup(){
-    const a=document.createElement('a')
-    a.download='sprachwerk-'+localDay()+'.json'
-    a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}))
-    a.click()
-    setTimeout(()=>URL.revokeObjectURL(a.href),1000)
-  }
-  async function importData(file:File){
-    try{
-      if(file.size>16*1024*1024){notify('Die Sicherung ist größer als 16 MB. Dein Stand bleibt erhalten.');return}
-      const data=decode(await file.text())
-      if(confirm('Aktuellen Lernstand und Entwürfe durch diese Sicherung ersetzen?')){
-        restore(data)
-        notify('Sicherung eingelesen.')
-      }
-    }catch{notify('Diese Datei ist keine gültige Sprachwerk-Sicherung. Dein Stand bleibt erhalten.')}
-  }
+  const {state,set,error}=useStudy()
   return <main className="narrow stack">
     <h1>Einstellungen</h1>
     <section className="panel stack">
@@ -133,20 +116,9 @@ export function Settings(){
         const focus=e.target.value as typeof state.focus;set(s=>({...s,focus}))
       }}><option value="mix">Abwechselnd alle Lernpfade</option>
         {trackKeys.map(t=><option key={t} value={t}>{tracks[t].full}</option>)}</select></label>
-      <small className="row"><Check size={17}/> Änderungen werden direkt übernommen.</small>
+      {!error&&<small className="row"><Check size={17}/> Änderungen werden direkt übernommen.</small>}
     </section>
-    <section className="panel stack">
-      <h2>Deine Daten</h2>
-      <p>Der Lernstand und deine Texte bleiben in diesem Browser. Die lokale App und GitHub Pages haben getrennte Speicher. Mit einer Sicherung kannst du deinen Stand übertragen.</p>
-      <p>Die Sicherung enthält Lernstände, den zuletzt geöffneten Kursschritt, eigene Sätze aus dem B2-Kurs, eigene Karten mit Beispielen, angeheftete Übungen, Entwürfe, erste Fassungen, Stichpunkte und Selbstchecks für Kurzvorträge, Notizen und Antworten im Hörstudio, SQL-Abfragen, JavaScript-Entwürfe, YAML mit Kommentaren sowie Git-Übungsschritte und Teamnachrichten. Gesprächsverläufe, Korrekturheft und Audioaufnahmen sind ausgenommen.</p>
-      <div className="row wrap">
-        <button className="primary" onClick={backup}><Download/>Sicherung laden</button>
-        <label className="secondary file"><Upload/>Sicherung einlesen<input type="file" accept=".json" onChange={e=>{
-          const file=e.target.files?.[0];if(file)importData(file);e.target.value=''
-        }}/></label>
-      </div>
-      <p role="status">{message}</p>
-    </section>
+    <Backup/>
     {import.meta.env.PROD&&<Offline/>}
     <a className="text-button" href="#home">Zurück zu Heute</a>
   </main>

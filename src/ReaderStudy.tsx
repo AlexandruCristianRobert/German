@@ -99,7 +99,10 @@ export function ReaderStudy({article:a}:{article:Article}){
   const entry=logFor(state,a.id)
   const [index,ask]=useState(entry.responses.length)
   const current=Math.min(index,entry.responses.length)
-  const [taskView,toggle]=useState(entry.responses.length>0)
+  const [taskView,toggle]=useState(entry.responses.length>0||!!entry.draft.trim())
+  // Keep the editor mounted while a transferred draft is cleared and rewritten.
+  // Native details toggle events may arrive after the first input event.
+  const [editing,edit]=useState(!!entry.draft.trim())
   const [listenOnly,hide]=useState(false)
   const voice=useNarration(a)
   const question=entry.responses[current]?a.questions[current]:undefined
@@ -155,7 +158,7 @@ export function ReaderStudy({article:a}:{article:Article}){
       <section id="reader-tasks" tabIndex={-1} aria-label="Aufgaben" className="panel stack reader-tasks">
         {taskView&&voice.active>=0&&<button className="secondary reader-pause" onClick={voice.pause}>Absatz {voice.active+1} pausieren</button>}
         <ReadingTasks key={current} article={a} index={current} showText={showText} move={showTasks}/>
-        {entry.readDay&&entry.responses.length<3&&<details>
+        {(entry.readDay||entry.draft.trim()||editing)&&entry.responses.length<3&&<details onFocusCapture={()=>edit(true)} onChangeCapture={()=>edit(true)}>
           <summary>Kurzfassung bearbeiten</summary>
           <div className="stack"><SummaryEditor article={a}/></div>
         </details>}

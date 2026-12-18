@@ -97,6 +97,17 @@ The lab accepts a single SELECT up to 4,000 characters, including subqueries. It
 
 **Schreiben** gives each assignment an audience, register, checklist and three sentence starters. Choose **Mit Beispiel vergleichen** to save a first version and read a model. Edit your draft and expand **Änderungen zur ersten Fassung** to compare versions, restore the original or delete just that version. Opening the tutor from a draft also keeps its first version locally. The backup includes both versions. Find drafts again under **Fortschritt → Deine Texte**.
 
+## Move between devices and the local tutor
+
+The [hosted app](https://alexandrucristianrobert.github.io/German/#settings) and [local app](http://127.0.0.1:5178/#settings) each use the current browser's storage. There is no account sync. For example, take your writing or code home from a phone for private editing on your PC.
+
+1. Open **Einstellungen → Sicherung laden**. Keep the downloaded JSON private. It contains your learner profile, including your drafts and code, as plain text. Conversations, the correction notebook and microphone recordings are excluded.
+2. On the other device or app, open **Einstellungen → Sicherung einlesen**. Choose the file and compare the two columns. The file stays in the browser. The preview does not run code or contact the tutor.
+3. Choose **Einträge ergänzen** to bring over missing drafts, notes, course sentences and new personal cards with their review dates. Existing work takes priority. If a local exercise already has text or code, the whole related entry stays together. The limit is 300 personal cards. This option keeps the destination's statistics, settings and exercise results.
+4. To transfer your entire learning record instead, choose **Alles ersetzen**. Save the outgoing version using **Aktuellen Stand sichern** before confirming **Lernstand ersetzen**. After a successful import, **Rückgängig** restores the previous readable version while you stay in settings and the profile is unchanged.
+
+If browser storage fills up or two tabs conflict, download your current work before reloading. The app verifies a replacement before displaying it. Simultaneous browser writes are not atomic. If saved data cannot be read, use **Rohdaten herunterladen** to keep an unvalidated text copy before replacing it. The raw copy may contain sensitive fields beyond the normal backup. Other pages on the same origin can access its browser storage, including other projects under the same GitHub Pages hostname. Use fictional examples.
+
 ## Run locally with the AI tutor
 
 On the configured Windows PC, double-click **Start German.cmd**. Keep the terminal open while using the tutor. To start manually from the project directory, use Node.js 24 or 26 and npm.
@@ -132,7 +143,7 @@ Use **Original und Korrektur lokal merken** to keep specific corrections and the
 - The AI model runs online. Sending a message or requesting an assessment uses the signed-in account’s allowance. A message sends the current text, up to ten recent exchanges and the selected lesson or situation to OpenAI. Leave sensitive code and personal data out. The app does not read other Codex conversations. Each topic and mode has a separate history in this tab, with a clear button.
 - **Lokal diktieren** sends the recording to a local Whisper model over loopback. Recognition runs on the CPU and the app keeps no audio files. Only the text you submit reaches Codex. The tutor cannot assess pronunciation. Whisper can miss words or invent them, especially with background noise or technical vocabulary.
 - On installations without the local model, supported browsers may offer a separate **Browser-Diktat** option. This can send audio to the browser vendor. A local recognition error never triggers that alternative. **Vorlesen** uses local Piper, with a fallback to an installed local German browser voice.
-- The public Pages build excludes the tutor UI and server. Settings, drafts and review schedules use browser storage. Local and hosted origins have separate progress. Use **Einstellungen** to transfer a JSON backup. Imports replace the current progress after confirmation. Backups exclude conversations and microphone audio.
+- The public Pages build excludes the tutor UI and server. Settings, drafts and review schedules use browser storage. Local and hosted origins have separate progress. Use **Einstellungen** to preview a JSON backup, add new material or confirm a full replacement. Backups exclude conversations and microphone audio.
 - On the hosted app, use **Einstellungen → Alle Audios speichern** to cache every recording. First open the site online. Check for the success message before going offline. Browser storage can be evicted. Close all tabs and reopen after a deployment to activate the latest service worker.
 
 ## Optional local speech setup on a new Windows machine
